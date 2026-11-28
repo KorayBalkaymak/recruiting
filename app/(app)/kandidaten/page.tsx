@@ -37,7 +37,7 @@ export default async function KandidatenPage({
         />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[36rem]">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8B96D9]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white">
               Talentpipeline
             </p>
             <h1 className="mt-3 text-[clamp(1.85rem,3vw,2.55rem)] font-normal leading-[1.05] tracking-[-0.04em]">
@@ -111,7 +111,7 @@ export default async function KandidatenPage({
 
       <section className="overflow-hidden rounded-xl bg-[#0B1038] text-white">
         <div className="flex items-center justify-between px-3 py-2">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/70">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">
             {missingActive ? "Fehlende Unterlagen" : candidateTabs.find((item) => item.value === tab)?.label ?? "Liste"}
           </p>
           <p className="text-xs text-white/55">{candidates.length} sichtbar</p>
