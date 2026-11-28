@@ -10,9 +10,11 @@ const fieldClass =
 export function MarketplaceInterestForm({
   candidateId,
   displayName,
+  roleLine,
 }: {
   candidateId: string;
   displayName: string;
+  roleLine?: string;
 }) {
   const router = useRouter();
   const [done, setDone] = useState(false);
@@ -39,7 +41,7 @@ export function MarketplaceInterestForm({
 
   return (
     <form
-      className="flex flex-col gap-3 bg-[#E4572E] p-5"
+      className="flex flex-col gap-3 bg-[#E4572E] p-5 text-white"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -55,6 +57,14 @@ export function MarketplaceInterestForm({
       }}
     >
       <input type="hidden" name="candidateId" value={candidateId} />
+      <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">
+        Interesse an diesem Kandidaten
+      </p>
+      <h1 className="text-[1.45rem] font-normal tracking-tight text-white">{displayName}</h1>
+      {roleLine ? <p className="text-[13px] text-white/80">{roleLine}</p> : null}
+      <p className="text-sm leading-6 text-white/85">
+        Formular ausfüllen — die Anfrage geht an das Recruiting-Team.
+      </p>
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium text-white">Firma</span>
         <input name="companyName" required className={fieldClass} />
