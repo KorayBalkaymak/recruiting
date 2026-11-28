@@ -48,6 +48,15 @@ function demoMarketplace(): PublicMarketplaceProfile[] {
   return profiles;
 }
 
+export async function getPublicMarketplaceProfile(
+  candidateId: string
+): Promise<PublicMarketplaceProfile | null> {
+  const id = candidateId.trim();
+  if (!id) return null;
+  const { profiles } = await listPublicMarketplace({});
+  return profiles.find((profile) => profile.id === id) ?? null;
+}
+
 export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}): Promise<{
   profiles: PublicMarketplaceProfile[];
   roles: string[];

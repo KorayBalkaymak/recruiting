@@ -178,6 +178,7 @@ export const RATE_LIMITS = {
   verifyEmail: { windowMs: 60 * 60 * 1000, max: 5 },
   cvUpload: { windowMs: 60 * 60 * 1000, max: 20 },
   authApi: { windowMs: 15 * 60 * 1000, max: 40 },
+  marketplaceInterest: { windowMs: 60 * 60 * 1000, max: 8 },
 } as const;
 
 export function clientIpFromHeaders(headerList: Headers): string {

@@ -31,7 +31,7 @@ async function getRequests() {
     const { data } = await supabase
       .from("vacancies")
       .select(
-        "id, title, source, employment_type, location, created_at, company:companies(id, name), assigned_recruiter:profiles(id, full_name)"
+        "id, title, source, employment_type, location, requirements, created_at, company:companies(id, name), assigned_recruiter:profiles(id, full_name)"
       )
       .eq("status", "neue_anfrage")
       .order("created_at", { ascending: false });
@@ -41,6 +41,7 @@ async function getRequests() {
   const rows = await getDb()
     .select({
       vacancy: vacancies,
+      requirements: vacancies.requirements,
       companyId: companies.id,
       companyName: companies.name,
       recruiterId: profiles.id,
@@ -58,6 +59,7 @@ async function getRequests() {
     source: r.vacancy.source,
     employment_type: r.vacancy.employmentType,
     location: r.vacancy.location,
+    requirements: r.vacancy.requirements,
     created_at: toIsoRequired(r.vacancy.createdAt),
     company: r.companyId ? { id: r.companyId, name: r.companyName } : null,
     assigned_recruiter: r.recruiterId ? { id: r.recruiterId, full_name: r.recruiterName } : null,
@@ -97,6 +99,9 @@ export default async function AnfragenPage() {
                         {r.company?.name ?? "Unbekannter Kunde"} · {sourceLabels[r.source]} ·{" "}
                         {employmentTypeLabels[r.employment_type]} · {r.location ?? "Ort offen"}
                       </p>
+                      {typeof r.requirements === "string" && r.requirements.includes("Marktplatz-Anfrage") ? (
+                        <p className="mt-1 text-xs text-brand">Talentinteresse vom Marktplatz</p>
+                      ) : null}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

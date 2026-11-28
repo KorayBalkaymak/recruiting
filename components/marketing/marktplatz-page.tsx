@@ -99,14 +99,19 @@ export async function MarktplatzPage({
                     <p className="text-[13px] text-ink-muted">
                       {[profile.city, profile.country].filter(Boolean).join(", ") || "Standort auf Anfrage"}
                     </p>
-                    {profile.hasExpose ? (
-                      <a
-                        href={`/marktplatz/${profile.id}/profil?preview=1`}
-                        className="landing-cta mt-4 inline-flex"
-                      >
-                        Überarbeitetes Profil öffnen
-                      </a>
-                    ) : null}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <Link href={`/marktplatz/${profile.id}`} className="landing-cta inline-flex">
+                        Profil ansehen
+                      </Link>
+                      {profile.hasExpose ? (
+                        <a
+                          href={`/marktplatz/${profile.id}/profil?preview=1`}
+                          className="inline-flex min-h-11 items-center border border-navy px-4 text-[13px] font-semibold uppercase tracking-[0.04em] text-navy"
+                        >
+                          Überarbeitetes Profil öffnen
+                        </a>
+                      ) : null}
+                    </div>
                   </li>
                 ))}
               </ul>
