@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Check, FileText, FileUp, Upload } from "lucide-react";
+import { Check, FileUp, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { DocumentPreview } from "@/components/kandidaten/document-preview";
 import { approveCandidateForPortalAction } from "@/app/(app)/kandidaten/actions";
 import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
 import { portalStatusLabels } from "@/lib/candidate/status-labels";
@@ -118,28 +119,14 @@ export function ProfileEditor({
         </p>
       </div>
 
-      {storedName ? (
-        <div className="overflow-hidden rounded-md border border-white/15 bg-[#0B1038]">
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
-            <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-white">
-              <FileText className="h-4 w-4 shrink-0 text-white" strokeWidth={1.75} />
-              <span className="truncate">Überarbeitetes Profil</span>
-            </p>
-            <a href={endpoint} className="shrink-0 text-xs font-medium text-white/75 hover:underline">
-              Herunterladen
-            </a>
-          </div>
-          <iframe
-            src={`${endpoint}?preview=1`}
-            title="Überarbeitetes Profil"
-            className="h-[420px] w-full bg-white"
-          />
-        </div>
-      ) : (
-        <div className="rounded-md border border-dashed border-white/20 px-4 py-8 text-center text-sm text-white/70">
-          Überarbeitetes Profil: noch keine Datei
-        </div>
-      )}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DocumentPreview
+          title="Überarbeitetes Profil"
+          fileName={storedName}
+          mimeType="application/pdf"
+          href={endpoint}
+        />
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <label

@@ -1,54 +1,7 @@
-import { FileText } from "lucide-react";
 import { portalStatusLabels } from "@/lib/candidate/status-labels";
 import type { CandidatePortalView } from "@/lib/candidate/portal-service";
+import { DocumentPreview } from "@/components/kandidaten/document-preview";
 import { formatCurrency, formatDate } from "@/lib/utils";
-
-function isPdf(mimeType: string | null | undefined, fileName: string) {
-  return (mimeType ?? "").includes("pdf") || fileName.toLowerCase().endsWith(".pdf");
-}
-
-function DocumentPreview({
-  title,
-  fileName,
-  mimeType,
-  href,
-}: {
-  title: string;
-  fileName: string | null;
-  mimeType?: string | null;
-  href: string;
-}) {
-  if (!fileName) {
-    return (
-      <div className="rounded-md border border-dashed border-white/20 px-4 py-8 text-center text-sm text-white/60">
-        {title}: noch keine Datei
-      </div>
-    );
-  }
-
-  const previewHref = `${href}?preview=1`;
-
-  return (
-    <div className="overflow-hidden rounded-md border border-white/15 bg-[#0B1038]">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
-        <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-white">
-          <FileText className="h-4 w-4 shrink-0 text-[#E4572E]" strokeWidth={1.75} />
-          <span className="truncate">{title}</span>
-        </p>
-        <a href={href} className="shrink-0 text-xs font-medium text-[#8B96D9] hover:underline">
-          Herunterladen
-        </a>
-      </div>
-      {isPdf(mimeType, fileName) ? (
-        <iframe src={previewHref} title={title} className="h-[420px] w-full bg-white" />
-      ) : (
-        <p className="px-4 py-6 text-sm text-white/65">
-          {fileName} — Vorschau nur für PDF. Datei über „Herunterladen“ öffnen.
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function PortalSubmissionPanel({
   profile,
