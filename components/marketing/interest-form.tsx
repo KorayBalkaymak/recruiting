@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitCompanyInterestAction } from "@/app/marktplatz/actions";
 
+const fieldClass =
+  "h-10 border border-white/30 bg-white px-3 text-[#0A111B] placeholder:text-[#0A111B]/45";
+
 export function MarketplaceInterestForm({
   candidateId,
   displayName,
@@ -18,12 +21,16 @@ export function MarketplaceInterestForm({
 
   if (done) {
     return (
-      <div className="border border-surface-border bg-white px-5 py-6">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-navy">Gesendet</p>
-        <p className="mt-2 text-sm leading-6 text-ink">
+      <div className="border border-white/25 bg-[#c94a26] px-5 py-6">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Gesendet</p>
+        <p className="mt-2 text-sm leading-6 text-white">
           Danke. Ihre Anfrage zu {displayName} ist beim Recruiting-Team eingegangen.
         </p>
-        <button type="button" className="landing-cta mt-5" onClick={() => router.push("/marktplatz")}>
+        <button
+          type="button"
+          className="mt-5 inline-flex min-h-11 items-center bg-[#141414] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white"
+          onClick={() => router.push("/marktplatz")}
+        >
           Zurück zum Marktplatz
         </button>
       </div>
@@ -32,7 +39,7 @@ export function MarketplaceInterestForm({
 
   return (
     <form
-      className="flex flex-col gap-3 border border-surface-border bg-white p-5"
+      className="flex flex-col gap-3 border border-white/20 bg-[#c94a26]/40 p-5"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -49,49 +56,40 @@ export function MarketplaceInterestForm({
     >
       <input type="hidden" name="candidateId" value={candidateId} />
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-ink">Firma</span>
-        <input
-          name="companyName"
-          required
-          className="h-10 border border-surface-border bg-surface-subtle px-3 text-ink"
-        />
+        <span className="font-medium text-white">Firma</span>
+        <input name="companyName" required className={fieldClass} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-ink">Ansprechpartner</span>
-        <input
-          name="contactName"
-          required
-          className="h-10 border border-surface-border bg-surface-subtle px-3 text-ink"
-        />
+        <span className="font-medium text-white">Ansprechpartner</span>
+        <input name="contactName" required className={fieldClass} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-ink">E-Mail</span>
-          <input
-            name="email"
-            type="email"
-            required
-            className="h-10 border border-surface-border bg-surface-subtle px-3 text-ink"
-          />
+          <span className="font-medium text-white">E-Mail</span>
+          <input name="email" type="email" required className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-ink">Telefon</span>
-          <input name="phone" className="h-10 border border-surface-border bg-surface-subtle px-3 text-ink" />
+          <span className="font-medium text-white">Telefon</span>
+          <input name="phone" className={fieldClass} />
         </label>
       </div>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-ink">Ihre Anfrage</span>
+        <span className="font-medium text-white">Ihre Anfrage</span>
         <textarea
           name="message"
           required
           minLength={10}
           rows={4}
           placeholder="Wofür suchen Sie dieses Profil?"
-          className="border border-surface-border bg-surface-subtle px-3 py-2 text-ink"
+          className="border border-white/30 bg-white px-3 py-2 text-[#0A111B] placeholder:text-[#0A111B]/45"
         />
       </label>
-      {error ? <p className="text-sm text-status-danger">{error}</p> : null}
-      <button type="submit" className="landing-cta mt-1 w-full sm:w-auto" disabled={isPending}>
+      {error ? <p className="text-sm text-white">{error}</p> : null}
+      <button
+        type="submit"
+        disabled={isPending}
+        className="mt-1 inline-flex min-h-11 items-center justify-center bg-[#141414] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white disabled:opacity-50"
+      >
         {isPending ? "Wird gesendet…" : "Anfrage senden"}
       </button>
     </form>

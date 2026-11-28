@@ -25,19 +25,19 @@ export default async function MarketplaceInterestPage({ params }: { params: { id
         </div>
       </header>
 
-      <main className="flex-1 landing-light landing-on-light">
-        <div className="landing-wrap max-w-[36rem] py-8 md:py-10">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-navy">
+      <main className="flex-1 bg-[#E4572E]">
+        <div className="landing-wrap max-w-[36rem] py-8 text-white md:py-10">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">
             Interesse an diesem Kandidaten
           </p>
-          <h1 className="landing-ink font-heading mt-2 text-[1.45rem] font-normal tracking-tight">
+          <h1 className="mt-2 text-[1.45rem] font-normal tracking-tight text-white">
             {profile.displayName}
           </h1>
-          <p className="mt-1 text-[13px] text-ink-muted">
+          <p className="mt-1 text-[13px] text-white/80">
             {[profile.desiredRole, profile.city, profile.country].filter(Boolean).join(" · ") ||
               "Anonymisiertes Profil"}
           </p>
-          <p className="mt-3 mb-5 max-w-[46ch] text-sm leading-6 text-ink-muted">
+          <p className="mt-3 mb-5 max-w-[46ch] text-sm leading-6 text-white/85">
             Formular ausfüllen — die Anfrage geht an das Recruiting-Team.
           </p>
           <MarketplaceInterestForm candidateId={profile.id} displayName={profile.displayName} />
