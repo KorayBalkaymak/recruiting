@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+
+export const dynamic = "force-dynamic";
+
 import { peekCandidateSession, peekStaffSession } from "@/lib/auth/public-session";
 import { DEMO_CANDIDATE_LOGIN_HINT } from "@/lib/demo/candidate-accounts";
 import { isDemoMode } from "@/lib/demo/mode";

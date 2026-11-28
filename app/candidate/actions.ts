@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isRedirectError } from "next/dist/client/components/redirect";
+import { isNextRuntimeControlError } from "@/lib/auth/next-runtime-error";
 import {
   CANDIDATE_VERIFY_EMAIL_PATH,
   decideCandidateLoginAccess,
@@ -269,7 +269,7 @@ export async function submitProfileAction(): Promise<{ ok: true } | { ok: false;
     revalidatePath("/uebersicht");
     return { ok: true };
   } catch (error) {
-    if (isRedirectError(error)) throw error;
+    if (isNextRuntimeControlError(error)) throw error;
     return {
       ok: false,
       error: error instanceof Error && error.message ? error.message : "Einreichung fehlgeschlagen.",

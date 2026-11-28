@@ -36,7 +36,7 @@ export function HomePage() {
               <Link href="/marktplatz" className="landing-cta-ghost">
                 Mandate entdecken
               </Link>
-              <Link href="/candidate/register" className="landing-cta">
+              <Link href="/candidate/register" prefetch={false} className="landing-cta">
                 Als Talent registrieren
               </Link>
             </div>
