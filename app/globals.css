@@ -372,3 +372,62 @@
     }
   }
 }
+
+/* Recruiter desk: same dark blue–cyan wash as the public home hero. */
+.crm-desk {
+  background-color: #0a111b;
+  background-image: linear-gradient(180deg, #050505 0%, #0a111b 46%, #0f1d2c 100%);
+  color: #fafbfc;
+}
+
+.crm-desk .crm-panel {
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: none;
+  color: #fafbfc;
+}
+
+.crm-desk .crm-panel table thead tr {
+  background: rgb(255 255 255 / 0.04);
+  border-bottom-color: rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.5);
+}
+
+.crm-desk .bg-white,
+.crm-desk .bg-surface,
+.crm-desk .bg-surface-subtle {
+  background-color: rgb(255 255 255 / 0.05) !important;
+}
+
+.crm-desk .border-surface-border {
+  border-color: rgb(255 255 255 / 0.12) !important;
+}
+
+.crm-desk .text-ink {
+  color: #fafbfc !important;
+}
+
+.crm-desk .text-ink-muted {
+  color: rgb(255 255 255 / 0.55) !important;
+}
+
+.crm-desk .shadow-panel {
+  box-shadow: none !important;
+}
+
+.crm-desk input,
+.crm-desk textarea,
+.crm-desk select {
+  background-color: rgb(255 255 255 / 0.07) !important;
+  border-color: rgb(255 255 255 / 0.14) !important;
+  color: #fafbfc !important;
+}
+
+.crm-desk input::placeholder,
+.crm-desk textarea::placeholder {
+  color: rgb(255 255 255 / 0.4) !important;
+}
+
+.crm-desk .scrollbar-thin {
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+}

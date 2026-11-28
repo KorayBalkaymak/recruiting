@@ -25,13 +25,13 @@ export function Header({ currentUser, unreadNotifications = 0 }: HeaderProps) {
   const [firstName, lastName] = (currentUser?.fullName ?? "").split(" ");
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-surface-border bg-white px-6">
+    <header className="flex h-16 shrink-0 items-center gap-4 border-b border-white/10 bg-transparent px-6">
       <div className="relative flex-1 max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
         <input
           type="search"
           placeholder="Suche nach Kandidaten, Kunden, Vakanzen…"
-          className="h-9 w-full rounded-md border border-surface-border bg-surface-subtle py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand"
+          className="h-9 w-full rounded-md border border-white/15 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/40 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
         />
       </div>
 
