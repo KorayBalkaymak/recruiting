@@ -109,14 +109,14 @@ export default async function KandidatenPage({
         </Link>
       </div>
 
-      <section className="overflow-hidden rounded-lg border border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B]">
-        <div className="flex items-center justify-between border-b border-[#E4572E] px-2.5 py-1.5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]">
+      <section className="overflow-hidden rounded-lg bg-[#E4572E] text-white">
+        <div className="flex items-center justify-between border-b border-white/20 px-2.5 py-1.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">
             {missingActive ? "Fehlende Unterlagen" : candidateTabs.find((item) => item.value === tab)?.label ?? "Liste"}
           </p>
-          <p className="text-[11px] text-[#5EC8D8]">{candidates.length} sichtbar</p>
+          <p className="text-[11px] text-white">{candidates.length} sichtbar</p>
         </div>
-        <CandidateTable candidates={candidates} tab={tab} />
+        <CandidateTable candidates={candidates} tab={tab} inverted />
       </section>
     </div>
   );

@@ -70,7 +70,7 @@ export function CandidateTable({
                 <span
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold tracking-wide text-white",
-                    inverted ? "bg-[#E4572E]" : "bg-[#141C6B]"
+                    inverted ? "bg-[#0A111B]" : "bg-[#141C6B]"
                   )}
                 >
                   {initials(candidate.first_name, candidate.last_name)}
