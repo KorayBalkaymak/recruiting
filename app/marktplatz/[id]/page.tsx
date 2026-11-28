@@ -40,12 +40,17 @@ export default async function MarketplaceProfilePage({ params }: { params: { id:
 
         <section className="landing-light landing-on-light">
           <div className="landing-wrap py-8 md:py-10">
-            {profile.hasExpose ? (
-              <a href={`/marktplatz/${profile.id}/profil?preview=1`} className="landing-cta">
-                Überarbeitetes Profil öffnen
-              </a>
-            ) : null}
-            <MarketplaceInterestForm candidateId={profile.id} displayName={profile.displayName} />
+            <div className="flex flex-col items-start gap-2">
+              {profile.hasExpose ? (
+                <a
+                  href={`/marktplatz/${profile.id}/profil?preview=1`}
+                  className="inline-flex min-h-11 items-center border border-navy px-4 text-[13px] font-semibold uppercase tracking-[0.04em] text-navy"
+                >
+                  Überarbeitetes Profil öffnen
+                </a>
+              ) : null}
+              <MarketplaceInterestForm candidateId={profile.id} displayName={profile.displayName} />
+            </div>
           </div>
         </section>
       </main>

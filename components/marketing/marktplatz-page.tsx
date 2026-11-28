@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicMarketplaceFilter } from "@/lib/marketplace/public-profiles";
 import { listPublicMarketplace } from "@/lib/queries/public-marketplace";
+import { MarketplaceInterestForm } from "@/components/marketing/interest-form";
 
 export async function MarktplatzPage({
   searchParams,
@@ -99,10 +100,7 @@ export async function MarktplatzPage({
                     <p className="text-[13px] text-ink-muted">
                       {[profile.city, profile.country].filter(Boolean).join(", ") || "Standort auf Anfrage"}
                     </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Link href={`/marktplatz/${profile.id}`} className="landing-cta inline-flex">
-                        Profil ansehen
-                      </Link>
+                    <div className="mt-4 flex flex-col items-start gap-2">
                       {profile.hasExpose ? (
                         <a
                           href={`/marktplatz/${profile.id}/profil?preview=1`}
@@ -111,6 +109,10 @@ export async function MarktplatzPage({
                           Überarbeitetes Profil öffnen
                         </a>
                       ) : null}
+                      <MarketplaceInterestForm
+                        candidateId={profile.id}
+                        displayName={profile.displayName}
+                      />
                     </div>
                   </li>
                 ))}
