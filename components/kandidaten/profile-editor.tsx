@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Check, FileUp, Upload } from "lucide-react";
+import { Check, FileText, FileUp, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { approveCandidateForPortalAction } from "@/app/(app)/kandidaten/actions";
 import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
@@ -118,88 +118,59 @@ export function ProfileEditor({
         </p>
       </div>
 
-      <div className="bg-[#141414]/25 p-2.5">
-        {storedName ? (
-          <div className="flex gap-2.5">
-            <div className="h-[148px] w-[118px] shrink-0 overflow-hidden bg-white">
-              <iframe
-                src={`${endpoint}?preview=1`}
-                title="Überarbeitetes Profil"
-                className="h-[210%] w-[210%] origin-top-left scale-[0.48] border-0"
-              />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
-              <div>
-                <p className="truncate text-[13px] font-medium">{storedName}</p>
-                <p className="mt-0.5 text-[11px] text-white/65">Nur dieses PDF geht ins Portal.</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={`${endpoint}?preview=1`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-8 items-center bg-white/10 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white hover:bg-white/15"
-                >
-                  Öffnen
-                </a>
-                <label
-                  htmlFor="expose-file"
-                  className={cn(
-                    "inline-flex h-8 cursor-pointer items-center px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/80 hover:text-white",
-                    dragging && "text-white"
-                  )}
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    setDragging(false);
-                    pickFile(event.dataTransfer.files[0]);
-                  }}
-                >
-                  Ersetzen
-                </label>
-                <button
-                  type="button"
-                  disabled={isUploading || !pickedName}
-                  onClick={uploadPicked}
-                  className="inline-flex h-8 items-center gap-1.5 bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#141414] disabled:opacity-40"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  {isUploading ? "…" : pickedName ? "Speichern" : "PDF"}
-                </button>
-              </div>
-              {pickedName ? (
-                <p className="truncate text-[11px] text-white/70">{pickedName}</p>
-              ) : null}
-            </div>
+      {storedName ? (
+        <div className="overflow-hidden rounded-md border border-white/15 bg-[#0B1038]">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
+            <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-white">
+              <FileText className="h-4 w-4 shrink-0 text-white" strokeWidth={1.75} />
+              <span className="truncate">Überarbeitetes Profil</span>
+            </p>
+            <a href={endpoint} className="shrink-0 text-xs font-medium text-white/75 hover:underline">
+              Herunterladen
+            </a>
           </div>
-        ) : (
-          <label
-            htmlFor="expose-file"
-            className={cn(
-              "flex h-[72px] cursor-pointer items-center justify-center gap-3 border border-dashed border-white/35 text-center",
-              dragging && "border-white bg-black/20"
-            )}
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              pickFile(event.dataTransfer.files[0]);
-            }}
-          >
-            <FileUp className="h-4 w-4 text-white/80" strokeWidth={1.6} />
-            <span className="text-[12px] font-medium">
-              {pickedName ?? "PDF hierher ziehen oder wählen · max. 8 MB"}
-            </span>
-          </label>
-        )}
+          <iframe
+            src={`${endpoint}?preview=1`}
+            title="Überarbeitetes Profil"
+            className="h-[420px] w-full bg-white"
+          />
+        </div>
+      ) : (
+        <div className="rounded-md border border-dashed border-white/20 px-4 py-8 text-center text-sm text-white/70">
+          Überarbeitetes Profil: noch keine Datei
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          htmlFor="expose-file"
+          className={cn(
+            "inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-white/25 bg-black/10 px-3 text-xs font-medium text-white",
+            dragging && "border-white bg-black/20"
+          )}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            pickFile(event.dataTransfer.files[0]);
+          }}
+        >
+          <FileUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+          {pickedName ?? (storedName ? "PDF ersetzen" : "PDF wählen")}
+        </label>
+        <button
+          type="button"
+          disabled={isUploading || !pickedName}
+          onClick={uploadPicked}
+          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#141414] px-3 text-xs font-semibold text-white disabled:opacity-40"
+        >
+          <Upload className="h-3.5 w-3.5" />
+          {isUploading ? "Wird gespeichert…" : "Hochladen"}
+        </button>
         <input
           ref={inputRef}
           id="expose-file"
@@ -207,26 +178,10 @@ export function ProfileEditor({
           name="file"
           className="sr-only"
           accept="application/pdf,.pdf"
-          onChange={(event) => {
-            pickFile(event.target.files?.[0]);
-            if (!storedName) {
-              window.setTimeout(() => uploadPicked(), 0);
-            }
-          }}
+          onChange={(event) => pickFile(event.target.files?.[0])}
         />
-        {!storedName && pickedName ? (
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={uploadPicked}
-            className="mt-2 inline-flex h-8 items-center gap-1.5 bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#141414]"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            {isUploading ? "Wird gespeichert…" : "PDF hochladen"}
-          </button>
-        ) : null}
-        {uploadError ? <p className="mt-2 text-[12px] text-white">{uploadError}</p> : null}
       </div>
+      {uploadError ? <p className="text-[12px] text-white">{uploadError}</p> : null}
 
       {approved ? (
         <div className="flex h-11 items-center justify-center gap-2 bg-[#141414] text-[12px] font-semibold uppercase tracking-[0.16em] text-white">
