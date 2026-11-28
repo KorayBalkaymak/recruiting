@@ -50,12 +50,12 @@ export default async function KandidatenPage({
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
             <form action="/kandidaten" className="relative min-w-0 flex-1 lg:w-72">
               {tab !== "alle" ? <input type="hidden" name="tab" value={tab} /> : null}
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0A111B]/40" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0A111B]/70" />
               <input
                 name="q"
                 defaultValue={query}
                 placeholder="Name, Titel, E-Mail…"
-                className="h-11 w-full rounded-full border border-[#0A111B]/10 bg-white pl-10 pr-4 text-sm text-[#0A111B] placeholder:text-[#0A111B]/40 outline-none focus:border-[#0A111B]/25"
+                className="talent-search h-11 w-full rounded-full border border-[#3BB8C9] bg-[#5EC8D8] pl-10 pr-4 text-sm text-[#0A111B] placeholder:text-[#0A111B]/55 outline-none focus:border-[#2AA7B8] focus:ring-1 focus:ring-[#5EC8D8]"
               />
             </form>
             <Link
@@ -109,14 +109,14 @@ export default async function KandidatenPage({
         </Link>
       </div>
 
-      <section className="overflow-hidden rounded-xl bg-[#0B1038] text-white">
-        <div className="flex items-center justify-between px-3 py-2">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">
+      <section className="overflow-hidden rounded-lg border border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B]">
+        <div className="flex items-center justify-between border-b border-[#E4572E] px-2.5 py-1.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]">
             {missingActive ? "Fehlende Unterlagen" : candidateTabs.find((item) => item.value === tab)?.label ?? "Liste"}
           </p>
-          <p className="text-xs text-white/55">{candidates.length} sichtbar</p>
+          <p className="text-[11px] text-[#5EC8D8]">{candidates.length} sichtbar</p>
         </div>
-        <CandidateTable candidates={candidates} tab={tab} inverted />
+        <CandidateTable candidates={candidates} tab={tab} />
       </section>
     </div>
   );
