@@ -21,14 +21,14 @@ export function MarketplaceInterestForm({
 
   if (done) {
     return (
-      <div className="border border-white/25 bg-[#c94a26] px-5 py-6">
+      <div className="bg-[#E4572E] px-5 py-6 text-white">
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Gesendet</p>
         <p className="mt-2 text-sm leading-6 text-white">
           Danke. Ihre Anfrage zu {displayName} ist beim Recruiting-Team eingegangen.
         </p>
         <button
           type="button"
-          className="mt-5 inline-flex min-h-11 items-center bg-[#141414] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white"
+          className="mt-5 inline-flex min-h-11 items-center bg-[#141C6B] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white"
           onClick={() => router.push("/marktplatz")}
         >
           Zurück zum Marktplatz
@@ -39,7 +39,7 @@ export function MarketplaceInterestForm({
 
   return (
     <form
-      className="flex flex-col gap-3 border border-white/20 bg-[#c94a26]/40 p-5"
+      className="flex flex-col gap-3 bg-[#E4572E] p-5"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -88,7 +88,7 @@ export function MarketplaceInterestForm({
       <button
         type="submit"
         disabled={isPending}
-        className="mt-1 inline-flex min-h-11 items-center justify-center bg-[#141414] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white disabled:opacity-50"
+        className="mt-1 inline-flex min-h-11 items-center justify-center bg-[#141C6B] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white disabled:opacity-50"
       >
         {isPending ? "Wird gesendet…" : "Anfrage senden"}
       </button>
