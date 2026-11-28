@@ -47,7 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         openRequestsCount={openRequestsCount}
         canManageUsers={canManageUsers(staff.role)}
       />
-      <div className="crm-desk flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden">
         <Header
           currentUser={{
             fullName: staff.fullName,
@@ -55,7 +55,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             role: staff.role,
           }}
         />
-        <main className="scrollbar-thin flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main className="scrollbar-thin flex-1 overflow-y-auto bg-surface-subtle p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

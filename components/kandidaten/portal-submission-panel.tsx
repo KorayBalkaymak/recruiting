@@ -18,7 +18,7 @@ export function PortalSubmissionPanel({
 }) {
   if (!profile) {
     return (
-      <section className="rounded-lg bg-[#141C6B] p-5 text-white shadow-panel">
+      <section className="rounded-lg bg-[linear-gradient(180deg,#050505_0%,#0a111b_46%,#0f1d2c_100%)] p-5 text-white shadow-panel">
         <h2 className="text-sm font-semibold text-white">Vom Kandidaten eingereicht</h2>
         <p className="mt-2 text-sm text-white/65">
           Zu diesem Datensatz gibt es noch keine Portal-Einreichung.
@@ -30,7 +30,7 @@ export function PortalSubmissionPanel({
   const id = profile.candidateId;
 
   return (
-    <section className="flex flex-col gap-5 rounded-lg bg-[#141C6B] p-5 text-white shadow-panel">
+    <section className="flex flex-col gap-5 rounded-lg bg-[linear-gradient(180deg,#050505_0%,#0a111b_46%,#0f1d2c_100%)] p-5 text-white shadow-panel">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-white">Vom Kandidaten eingereicht</h2>
