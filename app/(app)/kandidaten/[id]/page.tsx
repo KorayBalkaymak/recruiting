@@ -39,7 +39,7 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
         Zurück zur Kandidatenliste
       </Link>
 
-      <div className="flex flex-col gap-4 rounded-lg bg-[#1A1A1A] p-5 text-white shadow-panel sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-lg bg-[#0B1038] p-5 text-white shadow-panel sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-white">
             {initials(candidate.first_name, candidate.last_name)}

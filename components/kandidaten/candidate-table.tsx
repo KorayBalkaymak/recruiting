@@ -6,7 +6,7 @@ import {
   MISSING_DOCUMENTS_TAB,
   recruiterInactivity,
 } from "@/lib/candidate/recruiter-workflow";
-import { formatCurrency, formatDate, formatDateTime, initials } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, formatDateTime, initials } from "@/lib/utils";
 import type { CandidateListItem } from "@/lib/queries/candidates";
 
 export function CandidateTable({
@@ -59,15 +59,30 @@ export function CandidateTable({
           <li key={candidate.id}>
             <Link
               href={`/kandidaten/${candidate.id}`}
-              className="group grid grid-cols-1 items-center gap-2 rounded-md border border-[#E6E8F0] bg-white px-2.5 py-1.5 transition-colors hover:border-[#141C6B]/25 hover:bg-[#FAFBFF] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_auto] lg:grid-cols-[minmax(0,1.5fr)_128px_132px_118px_minmax(0,0.9fr)_24px]"
+              className={cn(
+                "group grid grid-cols-1 items-center gap-2 rounded-md px-2.5 py-1.5 transition-colors sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_auto] lg:grid-cols-[minmax(0,1.5fr)_128px_132px_118px_minmax(0,0.9fr)_24px]",
+                inverted
+                  ? "border border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+                  : "border border-[#E6E8F0] bg-white hover:border-[#141C6B]/25 hover:bg-[#FAFBFF]"
+              )}
             >
               <span className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#141C6B] text-[11px] font-semibold tracking-wide text-white">
+                <span
+                  className={cn(
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold tracking-wide text-white",
+                    inverted ? "bg-[#E4572E]" : "bg-[#141C6B]"
+                  )}
+                >
                   {initials(candidate.first_name, candidate.last_name)}
                 </span>
                 <span className="min-w-0">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span className="truncate text-sm font-medium tracking-tight text-ink">
+                    <span
+                      className={cn(
+                        "truncate text-sm font-medium tracking-tight",
+                        inverted ? "text-white" : "text-ink"
+                      )}
+                    >
                       {candidate.first_name} {candidate.last_name}
                     </span>
                     {inactivity.stale ? (
@@ -77,55 +92,95 @@ export function CandidateTable({
                       </span>
                     ) : null}
                   </span>
-                  <span className="block truncate text-[11px] text-ink-muted">
+                  <span
+                    className={cn(
+                      "block truncate text-[11px]",
+                      inverted ? "text-white/55" : "text-ink-muted"
+                    )}
+                  >
                     {candidate.anonymized_title ?? "Titel folgt im Exposé"}
                   </span>
                 </span>
               </span>
 
-              <span className="flex items-center gap-1 text-xs text-ink">
+              <span className={cn("flex items-center gap-1 text-xs", inverted ? "text-white/80" : "text-ink")}>
                 {missingDocs ? (
-                  <span className="truncate text-ink-muted">{candidate.email ?? "Keine E-Mail"}</span>
+                  <span className={cn("truncate", inverted ? "text-white/55" : "text-ink-muted")}>
+                    {candidate.email ?? "Keine E-Mail"}
+                  </span>
                 ) : (
                   <>
-                    <MapPin className="h-3 w-3 shrink-0 text-[#141C6B]" strokeWidth={1.75} />
+                    <MapPin
+                      className={cn("h-3 w-3 shrink-0", inverted ? "text-[#E4572E]" : "text-[#141C6B]")}
+                      strokeWidth={1.75}
+                    />
                     <span className="truncate">{candidate.location ?? "Standort offen"}</span>
                   </>
                 )}
               </span>
 
               <span className="justify-self-start">
-                <span className="inline-flex rounded-full bg-[#F4F5FB] px-2 py-0.5 text-[10px] font-medium text-[#141C6B]">
+                <span
+                  className={cn(
+                    "inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium",
+                    inverted ? "bg-white/10 text-white" : "bg-[#F4F5FB] text-[#141C6B]"
+                  )}
+                >
                   {statusInfo.label}
                 </span>
               </span>
 
               {missingDocs ? (
-                <span className="text-xs text-ink-muted">{formatDate(candidate.created_at)}</span>
+                <span className={cn("text-xs", inverted ? "text-white/55" : "text-ink-muted")}>
+                  {formatDate(candidate.created_at)}
+                </span>
               ) : (
                 <>
-                  <span className="text-xs font-medium tabular-nums text-ink">
+                  <span
+                    className={cn(
+                      "text-xs font-medium tabular-nums",
+                      inverted ? "text-white" : "text-ink"
+                    )}
+                  >
                     {candidate.hourly_rate_net ? `${formatCurrency(candidate.hourly_rate_net)}` : "Satz offen"}
                   </span>
-                  <span className="hidden items-center gap-1 text-xs text-ink-muted lg:flex">
-                    <Calendar className="h-3 w-3 text-[#141C6B]" strokeWidth={1.75} />
+                  <span
+                    className={cn(
+                      "hidden items-center gap-1 text-xs lg:flex",
+                      inverted ? "text-white/55" : "text-ink-muted"
+                    )}
+                  >
+                    <Calendar
+                      className={cn("h-3 w-3", inverted ? "text-[#E4572E]" : "text-[#141C6B]")}
+                      strokeWidth={1.75}
+                    />
                     {candidate.availability_date ? formatDate(candidate.availability_date) : "Datum offen"}
                   </span>
                 </>
               )}
 
               <span className="hidden min-w-0 lg:block">
-                <span className="block truncate text-xs text-ink">
+                <span className={cn("block truncate text-xs", inverted ? "text-white" : "text-ink")}>
                   {candidate.claimed_by
                     ? claimStatusLabel(candidate.claimed_by.full_name)
                     : candidate.assigned_recruiter?.full_name ?? "Noch unbesetzt"}
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
+                <span
+                  className={cn(
+                    "mt-0.5 block truncate text-[11px]",
+                    inverted ? "text-white/45" : "text-ink-muted"
+                  )}
+                >
                   {formatDateTime(candidate.last_recruiter_action_at)}
                 </span>
               </span>
 
-              <span className="hidden h-6 w-6 items-center justify-center rounded-full bg-[#F4F5FB] text-[#141C6B] transition-colors group-hover:bg-[#E4572E] group-hover:text-white lg:flex">
+              <span
+                className={cn(
+                  "hidden h-6 w-6 items-center justify-center rounded-full transition-colors group-hover:bg-[#E4572E] group-hover:text-white lg:flex",
+                  inverted ? "bg-white/10 text-white" : "bg-[#F4F5FB] text-[#141C6B]"
+                )}
+              >
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
               </span>
             </Link>

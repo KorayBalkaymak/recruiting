@@ -26,7 +26,7 @@ export default async function KandidatenPage({
     <div className="flex flex-col gap-5">
       <LiveRefresh />
 
-      <section className="relative overflow-hidden rounded-[1.35rem] bg-[#1A1A1A] px-6 py-7 text-white sm:px-8">
+      <section className="relative overflow-hidden rounded-[1.35rem] bg-[#0B1038] px-6 py-7 text-white sm:px-8">
         <div
           aria-hidden
           className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[#141C6B] blur-3xl"
@@ -109,28 +109,14 @@ export default async function KandidatenPage({
         </Link>
       </div>
 
-      <section
-        className={cn(
-          "overflow-hidden rounded-xl",
-          tab === "alle"
-            ? "bg-[#E4572E] text-white"
-            : "border border-[#E6E8F0] bg-[#F7F8FC]"
-        )}
-      >
+      <section className="overflow-hidden rounded-xl bg-[#0B1038] text-white">
         <div className="flex items-center justify-between px-3 py-2">
-          <p
-            className={cn(
-              "text-[11px] font-medium uppercase tracking-[0.16em]",
-              tab === "alle" ? "text-white" : "text-[#141C6B]"
-            )}
-          >
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/70">
             {missingActive ? "Fehlende Unterlagen" : candidateTabs.find((item) => item.value === tab)?.label ?? "Liste"}
           </p>
-          <p className={cn("text-xs", tab === "alle" ? "text-white/75" : "text-ink-muted")}>
-            {candidates.length} sichtbar
-          </p>
+          <p className="text-xs text-white/55">{candidates.length} sichtbar</p>
         </div>
-        <CandidateTable candidates={candidates} tab={tab} inverted={tab === "alle"} />
+        <CandidateTable candidates={candidates} tab={tab} inverted />
       </section>
     </div>
   );
