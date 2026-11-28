@@ -5,6 +5,7 @@ import { getPortalProfileForStaff } from "@/lib/candidate/portal-service";
 import { portalStatusLabels } from "@/lib/candidate/status-labels";
 import { PortalReviewActions } from "@/components/portal-pruefungen/review-actions";
 import { Badge } from "@/components/ui/badge";
+import { getStaffOriginalDocumentMeta } from "@/lib/candidate/cv-upload";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export default async function PortalPruefungDetailPage({
@@ -15,6 +16,9 @@ export default async function PortalPruefungDetailPage({
   const staff = await requireStaff();
   const profile = await getPortalProfileForStaff(staff, params.id);
   if (!profile) notFound();
+  const exposeMeta = await getStaffOriginalDocumentMeta(staff, params.id, "expose").catch(
+    () => null
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,7 +74,11 @@ export default async function PortalPruefungDetailPage({
           </div>
         </div>
 
-        <PortalReviewActions candidateId={profile.candidateId} status={profile.status} />
+        <PortalReviewActions
+          candidateId={profile.candidateId}
+          status={profile.status}
+          hasExposePdf={Boolean(exposeMeta?.fileName)}
+        />
       </div>
 
       <div className="rounded-lg border border-surface-border bg-white shadow-panel">

@@ -1,375 +1,206 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import {
-  Bold,
-  Italic,
-  Underline,
-  List,
-  Download,
-  Eye,
-  Plus,
-  X,
-  Save,
-} from "lucide-react";
+import { Check, FileUp, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  emptyProfile,
-  profileTemplates,
-  toProfile,
-  type AnonymizedProfile,
-  type ProfileTemplate,
-} from "@/lib/candidate-profile";
-import { saveAnonymizedProfile } from "@/app/(app)/kandidaten/actions";
-
-type ChipField = "qualifications" | "industry_experience" | "certificates" | "skills";
+import { approveCandidateForPortalAction } from "@/app/(app)/kandidaten/actions";
+import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
+import { portalStatusLabels } from "@/lib/candidate/status-labels";
+import { cn } from "@/lib/utils";
 
 export function ProfileEditor({
   candidateId,
   initialTitle,
-  initialProfile,
+  portalStatus,
+  exposeFileName,
 }: {
   candidateId: string;
   initialTitle: string | null;
-  initialProfile: unknown;
+  portalStatus: PortalProfileStatus | null;
+  exposeFileName: string | null;
 }) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initialTitle ?? "");
-  const [profile, setProfile] = useState<AnonymizedProfile>(
-    () => toProfile(initialProfile) ?? emptyProfile
-  );
-  const [template, setTemplate] = useState<ProfileTemplate>("standard");
-  const [chipDraft, setChipDraft] = useState<Record<ChipField, string>>({
-    qualifications: "",
-    industry_experience: "",
-    certificates: "",
-    skills: "",
-  });
-  const [savedState, setSavedState] = useState<"idle" | "saved">("idle");
-  const [isPending, startTransition] = useTransition();
-  const editorRef = useRef<HTMLDivElement>(null);
+  const [pickedName, setPickedName] = useState<string | null>(null);
+  const [storedName, setStoredName] = useState<string | null>(exposeFileName);
+  const [dragging, setDragging] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [approveError, setApproveError] = useState<string | null>(null);
+  const [approved, setApproved] = useState(portalStatus === "approved");
+  const [isUploading, startUpload] = useTransition();
+  const [isApproving, startApprove] = useTransition();
 
-  const pdfPreviewUrl = `/kandidaten/${candidateId}/pdf`;
+  const endpoint = `/api/kandidaten/${candidateId}/expose`;
+  const canApprove =
+    Boolean(storedName) &&
+    (portalStatus === "submitted" || portalStatus === "in_review" || portalStatus === "approved");
 
-  function addChip(field: ChipField, value: string) {
-    const trimmed = value.trim();
-    if (!trimmed) return;
-    setProfile((prev) =>
-      prev[field].includes(trimmed) ? prev : { ...prev, [field]: [...prev[field], trimmed] }
-    );
+  function pickFile(file: File | undefined) {
+    if (!file || !inputRef.current) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    inputRef.current.files = transfer.files;
+    setPickedName(file.name);
+    setUploadError(null);
   }
 
-  function removeChip(field: ChipField, value: string) {
-    setProfile((prev) => ({ ...prev, [field]: prev[field].filter((v) => v !== value) }));
+  function uploadPicked() {
+    const input = inputRef.current;
+    if (!input?.files?.[0]) {
+      setUploadError("Bitte zuerst eine PDF-Datei wählen.");
+      return;
+    }
+    const data = new FormData();
+    data.append("file", input.files[0]);
+    startUpload(async () => {
+      setUploadError(null);
+      const res = await fetch(endpoint, { method: "POST", body: data });
+      const json = (await res.json().catch(() => ({}))) as { error?: string; fileName?: string };
+      if (!res.ok) {
+        setUploadError(json.error ?? "Upload fehlgeschlagen.");
+        return;
+      }
+      setStoredName(json.fileName ?? pickedName);
+      setPickedName(null);
+      input.value = "";
+    });
   }
 
-  function addWorkHistoryEntry() {
-    setProfile((prev) => ({
-      ...prev,
-      work_history: [...prev.work_history, { role: "", period: "", description: "" }],
-    }));
-  }
-
-  function updateWorkHistoryEntry(index: number, patch: Partial<AnonymizedProfile["work_history"][number]>) {
-    setProfile((prev) => ({
-      ...prev,
-      work_history: prev.work_history.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)),
-    }));
-  }
-
-  function removeWorkHistoryEntry(index: number) {
-    setProfile((prev) => ({
-      ...prev,
-      work_history: prev.work_history.filter((_, i) => i !== index),
-    }));
-  }
-
-  function exec(command: "bold" | "italic" | "underline" | "insertUnorderedList") {
-    editorRef.current?.focus();
-    document.execCommand(command);
-  }
-
-  function handleEditorInput() {
-    setProfile((prev) => ({ ...prev, summary: editorRef.current?.innerHTML ?? "" }));
-  }
-
-  function handleSave() {
-    startTransition(async () => {
-      await saveAnonymizedProfile(candidateId, title, profile);
-      setSavedState("saved");
-      setTimeout(() => setSavedState("idle"), 2000);
+  function approve() {
+    startApprove(async () => {
+      setApproveError(null);
+      try {
+        await approveCandidateForPortalAction(candidateId, title);
+        setApproved(true);
+      } catch (error) {
+        setApproveError(error instanceof Error ? error.message : "Freigabe fehlgeschlagen.");
+      }
     });
   }
 
   return (
-    <div>
-      <div className="flex flex-col gap-4 rounded-lg bg-[#E4572E] p-5 text-white shadow-panel">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-white">Profil-Titel (anonymisiert)</label>
-          <Input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="z. B. Senior Java-Entwickler (m/w/d)"
+    <div className="flex flex-col gap-5 rounded-lg bg-[#E4572E] p-5 text-white shadow-panel">
+      <div>
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/70">
+          Portal-Freigabe
+        </p>
+        <h2 className="mt-1 text-lg font-semibold tracking-tight">Überarbeitetes Profil</h2>
+        <p className="mt-1.5 max-w-[52ch] text-sm leading-6 text-white/85">
+          Lade das anonymisierte, überarbeitete Profil als PDF hoch. Danach kannst du den
+          Kandidaten für die öffentliche Sicht im Kandidatenportal freigeben.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-medium text-white">Profil-Titel (anonymisiert)</label>
+        <Input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="z. B. Senior Java-Entwickler (m/w/d)"
+        />
+      </div>
+
+      <div>
+        <p className="text-sm font-medium text-white">Profil-PDF</p>
+        {storedName ? (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border border-white/25 bg-black/10 px-3 py-2.5">
+            <p className="text-sm text-white">{storedName}</p>
+            <a
+              href={`${endpoint}?preview=1`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-medium uppercase tracking-[0.12em] text-white/85 underline-offset-2 hover:underline"
+            >
+              Vorschau
+            </a>
+          </div>
+        ) : (
+          <p className="mt-2 text-sm text-white/80">Noch kein überarbeitetes Profil hinterlegt.</p>
+        )}
+
+        <label
+          htmlFor="expose-file"
+          className={cn(
+            "mt-3 flex min-h-[7.5rem] cursor-pointer flex-col items-center justify-center border border-dashed border-white/40 bg-black/10 px-6 text-center",
+            dragging && "border-white bg-black/20"
+          )}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            pickFile(event.dataTransfer.files[0]);
+          }}
+        >
+          <input
+            ref={inputRef}
+            id="expose-file"
+            type="file"
+            name="file"
+            className="sr-only"
+            accept="application/pdf,.pdf"
+            onChange={(event) => pickFile(event.target.files?.[0])}
+          />
+          <FileUp className="h-5 w-5 text-white/80" strokeWidth={1.6} />
+          <span className="mt-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-white">
+            PDF wählen oder hierher ziehen
+          </span>
+          <span className="mt-1 text-sm text-white/75">{pickedName ?? "Nur PDF, maximal 8 MB"}</span>
+        </label>
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-3"
+          disabled={isUploading}
+          onClick={uploadPicked}
+        >
+          <Upload className="h-4 w-4" />
+          {isUploading ? "Wird gespeichert…" : storedName ? "PDF ersetzen" : "PDF hochladen"}
+        </Button>
+        {uploadError ? <p className="mt-2 text-sm text-white">{uploadError}</p> : null}
+      </div>
+
+      {storedName ? (
+        <div className="overflow-hidden border border-white/20 bg-white">
+          <iframe
+            src={`${endpoint}?preview=1`}
+            title="Überarbeitetes Profil"
+            className="h-[420px] w-full"
           />
         </div>
+      ) : null}
 
-        <Tabs defaultValue="editor">
-          <TabsList className="border-white/25">
-            <TabsTrigger
-              value="editor"
-              className="text-white/75 hover:text-white data-[state=active]:text-white data-[state=active]:after:bg-white"
-            >
-              Editor
-            </TabsTrigger>
-            <TabsTrigger
-              value="details"
-              className="text-white/75 hover:text-white data-[state=active]:text-white data-[state=active]:after:bg-white"
-            >
-              Details & Historie
-            </TabsTrigger>
-            <TabsTrigger
-              value="vorschau"
-              className="text-white/75 hover:text-white data-[state=active]:text-white data-[state=active]:after:bg-white"
-            >
-              <Eye className="mr-1 h-3.5 w-3.5" />
-              PDF-Vorschau
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="editor" className="pt-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-white">Zusammenfassung</label>
-              <div className="rounded-md border border-surface-border">
-                <div className="flex items-center gap-1 border-b border-surface-border bg-surface-subtle px-2 py-1.5">
-                  <ToolbarButton icon={Bold} label="Fett" onClick={() => exec("bold")} />
-                  <ToolbarButton icon={Italic} label="Kursiv" onClick={() => exec("italic")} />
-                  <ToolbarButton icon={Underline} label="Unterstrichen" onClick={() => exec("underline")} />
-                  <ToolbarButton
-                    icon={List}
-                    label="Liste"
-                    onClick={() => exec("insertUnorderedList")}
-                  />
-                </div>
-                <div
-                  ref={editorRef}
-                  contentEditable
-                  suppressContentEditableWarning
-                  onInput={handleEditorInput}
-                  dangerouslySetInnerHTML={{ __html: profile.summary }}
-                  className="min-h-[140px] px-3 py-2.5 text-sm text-ink outline-none [&_ul]:list-disc [&_ul]:pl-5"
-                  data-placeholder="Kurzprofil des Kandidaten – keine Namen oder Kontaktdaten eintragen…"
-                />
-              </div>
-            </div>
-
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <ChipEditor
-                title="Qualifikationen"
-                field="qualifications"
-                values={profile.qualifications}
-                draft={chipDraft.qualifications}
-                onDraftChange={(v) => setChipDraft((p) => ({ ...p, qualifications: v }))}
-                onAdd={(v) => addChip("qualifications", v)}
-                onRemove={(v) => removeChip("qualifications", v)}
-              />
-              <ChipEditor
-                title="Branchenerfahrung"
-                field="industry_experience"
-                values={profile.industry_experience}
-                draft={chipDraft.industry_experience}
-                onDraftChange={(v) => setChipDraft((p) => ({ ...p, industry_experience: v }))}
-                onAdd={(v) => addChip("industry_experience", v)}
-                onRemove={(v) => removeChip("industry_experience", v)}
-              />
-              <ChipEditor
-                title="Zertifikate"
-                field="certificates"
-                values={profile.certificates}
-                draft={chipDraft.certificates}
-                onDraftChange={(v) => setChipDraft((p) => ({ ...p, certificates: v }))}
-                onAdd={(v) => addChip("certificates", v)}
-                onRemove={(v) => removeChip("certificates", v)}
-              />
-              <ChipEditor
-                title="Skills"
-                field="skills"
-                values={profile.skills}
-                draft={chipDraft.skills}
-                onDraftChange={(v) => setChipDraft((p) => ({ ...p, skills: v }))}
-                onAdd={(v) => addChip("skills", v)}
-                onRemove={(v) => removeChip("skills", v)}
-              />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="details" className="flex flex-col gap-3 pt-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-white">Berufserfahrung</h3>
-              <Button variant="secondary" size="sm" onClick={addWorkHistoryEntry}>
-                <Plus className="h-3.5 w-3.5" />
-                Station hinzufügen
-              </Button>
-            </div>
-            {profile.work_history.length === 0 && (
-              <p className="text-sm text-white/75">Noch keine Stationen erfasst.</p>
-            )}
-            {profile.work_history.map((entry, index) => (
-              <div key={index} className="rounded-md border border-surface-border p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <Input
-                    value={entry.role}
-                    onChange={(e) => updateWorkHistoryEntry(index, { role: e.target.value })}
-                    placeholder="Position, z. B. „Teamleiter Softwareentwicklung“"
-                    className="font-medium"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeWorkHistoryEntry(index)}
-                    className="shrink-0 rounded-md p-1.5 text-ink-muted hover:bg-surface-subtle hover:text-status-danger"
-                    aria-label="Station entfernen"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-                <Input
-                  value={entry.period}
-                  onChange={(e) => updateWorkHistoryEntry(index, { period: e.target.value })}
-                  placeholder="Zeitraum, z. B. „2019 – 2023“"
-                  className="mt-2"
-                />
-                <textarea
-                  value={entry.description}
-                  onChange={(e) => updateWorkHistoryEntry(index, { description: e.target.value })}
-                  placeholder="Kurzbeschreibung der Tätigkeit"
-                  rows={2}
-                  className="mt-2 w-full rounded-md border border-surface-border px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-                />
-              </div>
-            ))}
-          </TabsContent>
-
-          <TabsContent value="vorschau" className="pt-4">
-            <div className="overflow-hidden rounded-md border border-surface-border">
-              <iframe src={pdfPreviewUrl} title="PDF-Vorschau" className="h-[600px] w-full" />
-            </div>
-          </TabsContent>
-        </Tabs>
-
-        <div className="flex items-center justify-between border-t border-white/20 pt-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-white/80">Vorlage</span>
-            <Select value={template} onValueChange={(v) => setTemplate(v as ProfileTemplate)}>
-              <SelectTrigger className="w-52">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {profileTemplates.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>
-                    {t.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-2">
-            {savedState === "saved" && (
-              <span className="text-sm text-white">Gespeichert</span>
-            )}
-            <Button variant="secondary" asChild>
-              <a href={`${pdfPreviewUrl}?download=1`} target="_blank" rel="noreferrer">
-                <Download className="h-4 w-4" />
-                Als PDF exportieren
-              </a>
-            </Button>
-            <Button onClick={handleSave} disabled={isPending}>
-              <Save className="h-4 w-4" />
-              {isPending ? "Speichert…" : "Speichern"}
-            </Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ToolbarButton({
-  icon: Icon,
-  label,
-  onClick,
-}: {
-  icon: typeof Bold;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="flex h-7 w-7 items-center justify-center rounded text-ink-muted hover:bg-white hover:text-ink"
-    >
-      <Icon className="h-4 w-4" strokeWidth={1.75} />
-    </button>
-  );
-}
-
-function ChipEditor({
-  title,
-  values,
-  draft,
-  onDraftChange,
-  onAdd,
-  onRemove,
-}: {
-  title: string;
-  field: ChipField;
-  values: string[];
-  draft: string;
-  onDraftChange: (v: string) => void;
-  onAdd: (v: string) => void;
-  onRemove: (v: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-white">{title}</label>
-      <div className="flex flex-wrap gap-1.5">
-        {values.map((value) => (
-          <span
-            key={value}
-            className="flex items-center gap-1 rounded-full bg-brand-light px-2.5 py-1 text-xs font-medium text-brand"
-          >
-            {value}
-            <button type="button" onClick={() => onRemove(value)} aria-label={`${value} entfernen`}>
-              <X className="h-3 w-3" />
-            </button>
+      <div className="flex flex-col gap-2 border-t border-white/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-white/85">
+          {approved
+            ? "Sichtbar im Kandidatenportal / Marktplatz."
+            : portalStatus
+              ? `Aktueller Status: ${portalStatusLabels[portalStatus]}`
+              : "Noch keine Portal-Einreichung vorhanden."}
+        </p>
+        {approved ? (
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
+            <Check className="h-4 w-4" />
+            Freigegeben
           </span>
-        ))}
+        ) : (
+          <Button type="button" onClick={approve} disabled={isApproving || !canApprove}>
+            {isApproving ? "Gibt frei…" : "Fürs Kandidatenportal freigeben"}
+          </Button>
+        )}
       </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onAdd(draft);
-          onDraftChange("");
-        }}
-        className="flex gap-1.5"
-      >
-        <Input
-          value={draft}
-          onChange={(e) => onDraftChange(e.target.value)}
-          placeholder="Hinzufügen und Enter drücken…"
-          className="h-8 text-xs"
-        />
-      </form>
+      {approveError ? <p className="text-sm text-white">{approveError}</p> : null}
+      {!canApprove && !approved ? (
+        <p className="text-xs text-white/75">
+          {storedName
+            ? "Freigabe ist möglich, sobald das Profil vom Kandidaten zur Prüfung eingereicht wurde."
+            : "Zuerst das überarbeitete Profil-PDF hochladen, danach freigeben."}
+        </p>
+      ) : null}
     </div>
   );
 }

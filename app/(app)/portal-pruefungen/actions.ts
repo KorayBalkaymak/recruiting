@@ -22,4 +22,6 @@ export async function reviewPortalProfileAction(
   }
   revalidatePath("/portal-pruefungen");
   revalidatePath(`/portal-pruefungen/${candidateId}`);
+  revalidatePath(`/kandidaten/${candidateId}`);
+  revalidatePath("/marktplatz");
 }

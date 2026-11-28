@@ -26,8 +26,8 @@ test.describe("Staff-Review und Statusänderung (Demo)", () => {
       await expect(page.getByRole("button", { name: "Freigeben" })).toBeVisible({
         timeout: 15_000,
       });
-      await page.getByRole("button", { name: "Freigeben" }).click();
-      await expect(page.getByText(/Freigegeben/i).first()).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole("button", { name: "Freigeben" })).toBeDisabled();
+      await expect(page.getByText(/überarbeiteten Profil-PDFs/i)).toBeVisible();
     } else {
       // Already past submitted (prior e2e run mutated shared demo store) — still assert CV link.
       await expect(page.getByTestId("staff-cv-download")).toHaveAttribute(

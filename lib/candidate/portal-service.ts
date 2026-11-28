@@ -36,7 +36,10 @@ import {
   assertStaffActor,
 } from "@/lib/auth/actor-binding";
 import type { CandidateUser, StaffUser } from "@/lib/auth";
-import { assertRequiredCandidateUploads } from "@/lib/candidate/cv-upload";
+import {
+  assertExposePdfForApproval,
+  assertRequiredCandidateUploads,
+} from "@/lib/candidate/cv-upload";
 import { num } from "@/lib/db/crm";
 import {
   notifyCandidatePortalStatus,
@@ -768,10 +771,13 @@ export async function transitionPortalReview(
     if (!isStaffTransitionAllowed(current.status, toStatus)) {
       throw new Error("Ungültiger Statusübergang.");
     }
-    if ((toStatus === "changes_requested" || toStatus === "rejected") && !note?.trim()) {
-      throw new Error("Begründung ist erforderlich.");
-    }
-    return upsertDemoPortalProfile(
+  if ((toStatus === "changes_requested" || toStatus === "rejected") && !note?.trim()) {
+    throw new Error("Begründung ist erforderlich.");
+  }
+  if (toStatus === "approved") {
+    await assertExposePdfForApproval(staff, candidateId);
+  }
+  return upsertDemoPortalProfile(
       candidateId,
       {
         status: toStatus,
@@ -794,6 +800,9 @@ export async function transitionPortalReview(
   }
   if ((toStatus === "changes_requested" || toStatus === "rejected") && !note?.trim()) {
     throw new Error("Begründung ist erforderlich.");
+  }
+  if (toStatus === "approved") {
+    await assertExposePdfForApproval(staff, candidateId);
   }
 
   const reviewNote = note?.trim() || current.reviewNote;

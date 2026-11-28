@@ -18,7 +18,7 @@ import {
   getPrivateDocumentStorage,
 } from "@/lib/storage/private-documents";
 
-export type OriginalDocumentKind = "cv" | "certificate";
+export type OriginalDocumentKind = "cv" | "certificate" | "expose";
 
 type DemoDocMeta = {
   documentId: string;
@@ -141,6 +141,9 @@ export async function uploadOriginalDocument(
   file: { buffer: Buffer; mimeType: string; fileName: string; sizeBytes: number }
 ) {
   assertCandidateActor(candidate);
+  if (kind === "expose") {
+    throw new Error("Das überarbeitete Profil-PDF lädt nur das Recruiting-Team hoch.");
+  }
   const validated = assertSafeCvUpload({
     mimeType: file.mimeType,
     sizeBytes: file.sizeBytes,
@@ -217,6 +220,101 @@ export async function uploadCandidateCv(
   file: { buffer: Buffer; mimeType: string; fileName: string; sizeBytes: number }
 ) {
   return uploadOriginalDocument(candidate, "cv", file);
+}
+
+export async function uploadStaffOriginalDocument(
+  staff: StaffUser,
+  candidateId: string,
+  kind: OriginalDocumentKind,
+  file: { buffer: Buffer; mimeType: string; fileName: string; sizeBytes: number }
+) {
+  assertStaffActor(staff);
+  if (!candidateId.trim()) throw new Error("Ungültige Kandidaten-ID.");
+  if (kind !== "expose") {
+    throw new Error("Nur das überarbeitete Profil-PDF kann intern hochgeladen werden.");
+  }
+
+  const validated = assertSafeCvUpload({
+    mimeType: file.mimeType,
+    sizeBytes: file.sizeBytes,
+    fileName: file.fileName,
+    buffer: file.buffer,
+  });
+  if (validated.mimeType !== "application/pdf") {
+    throw new Error("Bitte nur ein PDF hochladen.");
+  }
+
+  const storage = getPrivateDocumentStorage();
+  if (!storage.isConfigured()) {
+    throw new Error(
+      "Upload ist noch nicht konfiguriert (privater Storage fehlt). Bitte B2-Umgebungsvariablen setzen."
+    );
+  }
+
+  const documentId = crypto.randomUUID();
+  const storagePath = buildPrivateStorageKey({
+    candidateId,
+    documentId,
+  });
+  const bucket = getConfiguredPrivateBucketName();
+  const checksum = sha256Hex(file.buffer);
+
+  await storage.put({
+    key: storagePath,
+    body: file.buffer,
+    contentType: validated.mimeType,
+  });
+
+  if (isDemoMode()) {
+    demoMeta().set(demoKey(candidateId, kind), {
+      documentId,
+      candidateId,
+      accountId: staff.id,
+      kind,
+      fileName: validated.fileName,
+      mimeType: validated.mimeType,
+      sizeBytes: validated.sizeBytes,
+      storagePath,
+    });
+    return { documentId, mimeType: validated.mimeType, fileName: validated.fileName };
+  }
+
+  const db = getDb();
+  await db
+    .delete(candidateDocuments)
+    .where(
+      and(
+        eq(candidateDocuments.candidateId, candidateId),
+        eq(candidateDocuments.kind, kind),
+        eq(candidateDocuments.sensitivity, "original")
+      )
+    );
+
+  await db.insert(candidateDocuments).values({
+    id: documentId,
+    candidateId,
+    kind,
+    sensitivity: "original",
+    storageBucket: bucket,
+    storagePath,
+    fileName: validated.fileName,
+    mimeType: validated.mimeType,
+    sizeBytes: validated.sizeBytes,
+    checksum,
+    reviewStatus: "uploaded",
+    uploadedByProfileId: staff.id,
+  });
+
+  return { documentId, mimeType: validated.mimeType, fileName: validated.fileName };
+}
+
+export async function assertExposePdfForApproval(staff: StaffUser, candidateId: string) {
+  const expose = await getStaffOriginalDocumentMeta(staff, candidateId, "expose");
+  if (!expose?.fileName) {
+    throw new Error(
+      "Bitte zuerst das überarbeitete Profil als PDF hochladen, bevor der Kandidat im Portal sichtbar wird."
+    );
+  }
 }
 
 export async function getOriginalDocumentAccess(

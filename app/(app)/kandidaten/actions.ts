@@ -15,6 +15,12 @@ import type { CandidateStatus } from "@/types/supabase";
 import { AuthError } from "@/lib/auth";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import { canManageUsers } from "@/lib/auth/roles";
+import { ConflictError } from "@/lib/auth/conflicts";
+import {
+  getPortalProfileForStaff,
+  transitionPortalReview,
+} from "@/lib/candidate/portal-service";
+import { assertExposePdfForApproval } from "@/lib/candidate/cv-upload";
 
 function revalidateCandidate(candidateId: string) {
   revalidatePath("/kandidaten");
@@ -87,6 +93,63 @@ export async function saveAnonymizedProfile(
 
   await markCandidateRecruiterAction(candidateId);
   revalidateCandidate(candidateId);
+}
+
+export async function approveCandidateForPortalAction(candidateId: string, title?: string) {
+  const staff = await requireCrmStaff();
+  await assertExposePdfForApproval(staff, candidateId);
+
+  if (title?.trim()) {
+    if (isDemoMode()) {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("candidates")
+        .update({ anonymized_title: title.trim() })
+        .eq("id", candidateId);
+      if (error) throw error;
+    } else {
+      await getDb()
+        .update(candidates)
+        .set({ anonymizedTitle: title.trim(), updatedAt: new Date() })
+        .where(eq(candidates.id, candidateId));
+    }
+  }
+
+  const portal = await getPortalProfileForStaff(staff, candidateId);
+  if (!portal) {
+    throw new Error(
+      "Dieser Kandidat hat noch kein Portal-Profil eingereicht. Freigabe ist erst nach der Einreichung möglich."
+    );
+  }
+  if (portal.status === "approved") {
+    revalidateCandidate(candidateId);
+    return { ok: true as const, already: true };
+  }
+
+  try {
+    if (portal.status === "submitted") {
+      await transitionPortalReview(staff, candidateId, "in_review");
+      await transitionPortalReview(staff, candidateId, "approved");
+    } else if (portal.status === "in_review") {
+      await transitionPortalReview(staff, candidateId, "approved");
+    } else {
+      throw new Error(
+        "In diesem Status kann der Kandidat nicht fürs Portal freigegeben werden. Bitte zuerst die Prüfung starten oder auf eine neue Einreichung warten."
+      );
+    }
+  } catch (error) {
+    if (error instanceof ConflictError) {
+      throw new Error(error.message);
+    }
+    throw error;
+  }
+
+  await markCandidateRecruiterAction(candidateId);
+  revalidateCandidate(candidateId);
+  revalidatePath("/portal-pruefungen");
+  revalidatePath(`/portal-pruefungen/${candidateId}`);
+  revalidatePath("/marktplatz");
+  return { ok: true as const, already: false };
 }
 
 export async function claimCandidate(candidateId: string) {

@@ -18,10 +18,11 @@ import { formatCurrency, formatDateTime, initials } from "@/lib/utils";
 export default async function CandidateDetailPage({ params }: { params: { id: string } }) {
   const staff = await requireCrmStaff();
   const candidate = await getCandidateById(params.id);
-  const [portal, cvMeta, certificateMeta] = await Promise.all([
+  const [portal, cvMeta, certificateMeta, exposeMeta] = await Promise.all([
     getPortalProfileForStaff(staff, params.id),
     getStaffOriginalDocumentMeta(staff, params.id, "cv").catch(() => null),
     getStaffOriginalDocumentMeta(staff, params.id, "certificate").catch(() => null),
+    getStaffOriginalDocumentMeta(staff, params.id, "expose").catch(() => null),
   ]);
   const inactivity = recruiterInactivity(candidate.last_recruiter_action_at);
   const claimedBy = candidate.claimed_by ?? null;
@@ -90,7 +91,8 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
       <ProfileEditor
         candidateId={candidate.id}
         initialTitle={candidate.anonymized_title}
-        initialProfile={candidate.anonymized_profile}
+        portalStatus={portal?.status ?? null}
+        exposeFileName={exposeMeta?.fileName ?? null}
       />
 
       <div className="crm-panel">

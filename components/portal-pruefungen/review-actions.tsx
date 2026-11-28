@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 export function PortalReviewActions({
   candidateId,
   status,
+  hasExposePdf = false,
 }: {
   candidateId: string;
   status: PortalProfileStatus;
+  hasExposePdf?: boolean;
 }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +44,11 @@ export function PortalReviewActions({
         />
       </label>
       {error && <p className="text-sm text-status-danger">{error}</p>}
+      {status === "in_review" && !hasExposePdf ? (
+        <p className="text-sm text-ink-muted">
+          Freigabe erst nach Upload des überarbeiteten Profil-PDFs auf der Kandidaten-Seite.
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {status === "submitted" && (
           <Button disabled={isPending} onClick={() => run("in_review")}>
@@ -50,7 +57,7 @@ export function PortalReviewActions({
         )}
         {status === "in_review" && (
           <>
-            <Button disabled={isPending} onClick={() => run("approved")}>
+            <Button disabled={isPending || !hasExposePdf} onClick={() => run("approved")}>
               Freigeben
             </Button>
             <Button
