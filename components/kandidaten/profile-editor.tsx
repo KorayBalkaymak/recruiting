@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import {
   Bold,
   Italic,
@@ -24,7 +24,6 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   emptyProfile,
-  profileBuildingBlocks,
   profileTemplates,
   toProfile,
   type AnonymizedProfile,
@@ -110,13 +109,8 @@ export function ProfileEditor({
     });
   }
 
-  const chipFieldMeta = useMemo(
-    () => profileBuildingBlocks.filter((block) => block.category !== undefined),
-    []
-  );
-
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
+    <div>
       <div className="flex flex-col gap-4 rounded-lg bg-[#E4572E] p-5 text-white shadow-panel">
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-white">Profil-Titel (anonymisiert)</label>
@@ -302,41 +296,6 @@ export function ProfileEditor({
           </div>
         </div>
       </div>
-
-      <aside className="flex flex-col gap-4 crm-panel p-4">
-        <div>
-          <h3 className="text-sm font-medium text-ink">Baustein-System</h3>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            Klicke auf einen Baustein, um ihn zum Profil hinzuzufügen.
-          </p>
-        </div>
-        {chipFieldMeta.map((block) => (
-          <div key={block.category}>
-            <p className="mb-1.5 text-xs font-medium text-ink-muted">{block.label}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {block.options.map((option) => {
-                const active = profile[block.category].includes(option);
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() =>
-                      active ? removeChip(block.category, option) : addChip(block.category, option)
-                    }
-                    className={
-                      active
-                        ? "rounded-full bg-brand px-2.5 py-1 text-xs font-medium text-white"
-                        : "rounded-full border border-surface-border px-2.5 py-1 text-xs text-ink-muted hover:border-brand hover:text-brand"
-                    }
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </aside>
     </div>
   );
 }
