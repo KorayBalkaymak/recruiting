@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { PublicMarketplaceFilter } from "@/lib/marketplace/public-profiles";
 import { listPublicMarketplace } from "@/lib/queries/public-marketplace";
-import { MarketplaceInterestForm } from "@/components/marketing/interest-form";
 
 export async function MarktplatzPage({
   searchParams,
@@ -109,10 +108,9 @@ export async function MarktplatzPage({
                           Überarbeitetes Profil öffnen
                         </a>
                       ) : null}
-                      <MarketplaceInterestForm
-                        candidateId={profile.id}
-                        displayName={profile.displayName}
-                      />
+                      <Link href={`/marktplatz/${profile.id}/interesse`} className="landing-cta inline-flex">
+                        Interesse an diesem Kandidaten
+                      </Link>
                     </div>
                   </li>
                 ))}
