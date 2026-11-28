@@ -26,36 +26,36 @@ export default async function KandidatenPage({
     <div className="flex flex-col gap-5">
       <LiveRefresh />
 
-      <section className="relative overflow-hidden rounded-[1.35rem] bg-[#0B1038] px-6 py-7 text-white sm:px-8">
+      <section className="relative overflow-hidden rounded-[1.35rem] border border-[#E8E4DC] bg-[#F7F4EE] px-6 py-7 text-[#0A111B] sm:px-8">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[#141C6B] blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-white/80 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-28 right-20 h-48 w-72 rounded-full bg-[#E4572E]/25 blur-3xl"
+          className="pointer-events-none absolute -bottom-28 right-20 h-48 w-72 rounded-full bg-[#E8E4DC]/80 blur-3xl"
         />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[36rem]">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-white">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#0A111B]/55">
               Talentpipeline
             </p>
             <h1 className="mt-3 text-[clamp(1.85rem,3vw,2.55rem)] font-normal leading-[1.05] tracking-[-0.04em]">
               Kandidaten
             </h1>
-            <p className="mt-3 max-w-[42ch] text-sm leading-6 text-white/60">
+            <p className="mt-3 max-w-[42ch] text-sm leading-6 text-[#0A111B]/65">
               {total} Profile in der Übersicht. Status, Satz und Verfügbarkeit auf einen Blick.
             </p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
             <form action="/kandidaten" className="relative min-w-0 flex-1 lg:w-72">
               {tab !== "alle" ? <input type="hidden" name="tab" value={tab} /> : null}
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0A111B]/40" />
               <input
                 name="q"
                 defaultValue={query}
                 placeholder="Name, Titel, E-Mail…"
-                className="h-11 w-full rounded-full border border-white/10 bg-white/10 pl-10 pr-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-white/30"
+                className="h-11 w-full rounded-full border border-[#0A111B]/10 bg-white pl-10 pr-4 text-sm text-[#0A111B] placeholder:text-[#0A111B]/40 outline-none focus:border-[#0A111B]/25"
               />
             </form>
             <Link
