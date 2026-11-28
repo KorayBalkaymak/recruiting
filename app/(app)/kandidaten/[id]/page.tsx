@@ -13,6 +13,7 @@ import { requireCrmStaff } from "@/lib/auth/crm-access";
 import { canManageUsers } from "@/lib/auth/roles";
 import { getPortalProfileForStaff } from "@/lib/candidate/portal-service";
 import { getStaffOriginalDocumentMeta } from "@/lib/candidate/cv-upload";
+import { readStoredPublicName } from "@/lib/marketplace/public-profiles";
 import { formatCurrency, formatDateTime, initials } from "@/lib/utils";
 
 export default async function CandidateDetailPage({ params }: { params: { id: string } }) {
@@ -93,6 +94,7 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
         initialTitle={candidate.anonymized_title}
         portalStatus={portal?.status ?? null}
         exposeFileName={exposeMeta?.fileName ?? null}
+        initialPublicName={readStoredPublicName(candidate.anonymized_profile)}
       />
 
       <div className="crm-panel">

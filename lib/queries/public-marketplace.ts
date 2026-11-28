@@ -1,14 +1,17 @@
 import "server-only";
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
+  candidateDocuments,
   candidatePortalProfiles,
   candidateSearchProfiles,
-  candidateTerms,
   candidates,
 } from "@/lib/db/schema";
 import { isDemoMode } from "@/lib/demo/mode";
+import { demoHasOriginalDocument } from "@/lib/candidate/cv-upload";
+import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
+import { getDemoStore } from "@/lib/demo/store";
 import {
   matchesPublicMarketplaceFilter,
   publicDisplayName,
@@ -17,38 +20,32 @@ import {
   type PublicMarketplaceProfile,
 } from "@/lib/marketplace/public-profiles";
 
-const DEMO_APPROVED: PublicMarketplaceProfile[] = [
-  {
-    displayName: "Clara K.",
-    desiredRole: "Senior Backend Developer",
-    summary: "Backend-Entwicklung mit Fokus auf Node.js, TypeScript und belastbare Schnittstellen.",
-    yearsExperience: 5,
-    city: "Köln",
-    country: "Deutschland",
-    skills: ["TypeScript", "Node.js", "PostgreSQL"],
-  },
-  {
-    displayName: "Jonas M.",
-    desiredRole: "Controller",
-    summary: "Operatives Controlling und Reporting in mittelständischen Strukturen.",
-    yearsExperience: 8,
-    city: "Düsseldorf",
-    country: "Deutschland",
-    skills: ["DATEV", "Excel", "Reporting"],
-  },
-  {
-    displayName: "Lea S.",
-    desiredRole: "Projektleiterin",
-    summary: "Steuerung von Umsetzungsprojekten zwischen Fachbereich und Technik.",
-    yearsExperience: 6,
-    city: "Frankfurt",
-    country: "Deutschland",
-    skills: ["Projektleitung", "Stakeholder", "Scrum"],
-  },
-];
-
 function applyFilter(profiles: PublicMarketplaceProfile[], filter: PublicMarketplaceFilter) {
   return profiles.filter((profile) => matchesPublicMarketplaceFilter(profile, filter));
+}
+
+function asText(value: unknown) {
+  return typeof value === "string" && value.trim() ? value : null;
+}
+
+function demoMarketplace(): PublicMarketplaceProfile[] {
+  const profiles: PublicMarketplaceProfile[] = [];
+  for (const row of getDemoStore().candidates) {
+    const id = asText(row.id);
+    if (!id) continue;
+    const portal = getDemoPortalProfile(id);
+    if (portal?.status !== "approved") continue;
+    if (!demoHasOriginalDocument(id, "expose")) continue;
+    profiles.push({
+      id,
+      displayName: publicDisplayName(id, row.anonymized_profile),
+      desiredRole: asText(row.anonymized_title),
+      city: asText(row.location),
+      country: "Deutschland",
+      hasExpose: true,
+    });
+  }
+  return profiles;
 }
 
 export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}): Promise<{
@@ -56,10 +53,8 @@ export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}
   roles: string[];
 }> {
   if (isDemoMode()) {
-    return {
-      profiles: applyFilter(DEMO_APPROVED, filter),
-      roles: uniqueDesiredRoles(DEMO_APPROVED),
-    };
+    const profiles = applyFilter(demoMarketplace(), filter);
+    return { profiles, roles: uniqueDesiredRoles(profiles) };
   }
 
   try {
@@ -67,16 +62,23 @@ export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}
     const rows = await db
       .select({
         candidateId: candidates.id,
-        firstName: candidates.firstName,
-        lastName: candidates.lastName,
-        summary: candidatePortalProfiles.summary,
-        yearsExperience: candidatePortalProfiles.yearsExperience,
-        desiredRole: candidateSearchProfiles.desiredRole,
+        anonymizedTitle: candidates.anonymizedTitle,
+        anonymizedProfile: candidates.anonymizedProfile,
         city: candidateSearchProfiles.city,
         country: candidateSearchProfiles.country,
+        location: candidates.location,
+        desiredRole: candidateSearchProfiles.desiredRole,
       })
       .from(candidatePortalProfiles)
       .innerJoin(candidates, eq(candidates.id, candidatePortalProfiles.candidateId))
+      .innerJoin(
+        candidateDocuments,
+        and(
+          eq(candidateDocuments.candidateId, candidates.id),
+          eq(candidateDocuments.kind, "expose"),
+          eq(candidateDocuments.sensitivity, "original")
+        )
+      )
       .leftJoin(
         candidateSearchProfiles,
         eq(candidateSearchProfiles.candidateId, candidates.id)
@@ -85,35 +87,13 @@ export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}
       .orderBy(desc(candidatePortalProfiles.updatedAt))
       .limit(100);
 
-    const ids = rows.map((row) => row.candidateId);
-    const skillRows =
-      ids.length === 0
-        ? []
-        : await db
-            .select({
-              candidateId: candidateTerms.candidateId,
-              term: candidateTerms.term,
-            })
-            .from(candidateTerms)
-            .where(
-              and(inArray(candidateTerms.candidateId, ids), eq(candidateTerms.kind, "skill"))
-            );
-
-    const skillsByCandidate = new Map<string, string[]>();
-    for (const row of skillRows) {
-      const list = skillsByCandidate.get(row.candidateId) ?? [];
-      if (list.length < 8) list.push(row.term);
-      skillsByCandidate.set(row.candidateId, list);
-    }
-
     const all: PublicMarketplaceProfile[] = rows.map((row) => ({
-      displayName: publicDisplayName(row.firstName, row.lastName),
-      desiredRole: row.desiredRole,
-      summary: row.summary,
-      yearsExperience: row.yearsExperience,
-      city: row.city,
+      id: row.candidateId,
+      displayName: publicDisplayName(row.candidateId, row.anonymizedProfile),
+      desiredRole: row.anonymizedTitle || row.desiredRole,
+      city: row.city || row.location,
       country: row.country,
-      skills: skillsByCandidate.get(row.candidateId) ?? [],
+      hasExpose: true,
     }));
 
     return {

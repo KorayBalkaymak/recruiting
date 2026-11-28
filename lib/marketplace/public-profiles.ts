@@ -1,11 +1,10 @@
 export type PublicMarketplaceProfile = {
+  id: string;
   displayName: string;
   desiredRole: string | null;
-  summary: string | null;
-  yearsExperience: number | null;
   city: string | null;
   country: string | null;
-  skills: string[];
+  hasExpose: boolean;
 };
 
 export type PublicMarketplaceFilter = {
@@ -13,10 +12,23 @@ export type PublicMarketplaceFilter = {
   q?: string;
 };
 
-export function publicDisplayName(firstName: string, lastName: string) {
-  const first = firstName.trim() || "Talent";
-  const initial = lastName.trim().charAt(0);
-  return initial ? `${first} ${initial.toUpperCase()}.` : first;
+/** Stable public alias — never the real first or last name. */
+export function createAnonymizedPublicName(candidateId: string) {
+  const token = candidateId.replace(/-/g, "").slice(0, 4).toUpperCase();
+  return token ? `CMS-${token}` : "CMS-TALENT";
+}
+
+export function readStoredPublicName(profile: unknown): string | null {
+  if (!profile || typeof profile !== "object") return null;
+  const name = (profile as Record<string, unknown>).publicName;
+  return typeof name === "string" && name.trim() ? name.trim() : null;
+}
+
+export function publicDisplayName(
+  candidateId: string,
+  storedProfile?: unknown
+) {
+  return readStoredPublicName(storedProfile) ?? createAnonymizedPublicName(candidateId);
 }
 
 export function normalizeBerufFilter(value: string | undefined | null) {
@@ -26,7 +38,7 @@ export function normalizeBerufFilter(value: string | undefined | null) {
 }
 
 export function matchesPublicMarketplaceFilter(
-  profile: Pick<PublicMarketplaceProfile, "desiredRole" | "summary" | "skills" | "city">,
+  profile: Pick<PublicMarketplaceProfile, "desiredRole" | "displayName" | "city">,
   filter: PublicMarketplaceFilter
 ): boolean {
   const beruf = normalizeBerufFilter(filter.beruf).toLowerCase();
@@ -37,12 +49,7 @@ export function matchesPublicMarketplaceFilter(
   const q = filter.q?.trim().toLowerCase() ?? "";
   if (!q) return true;
 
-  const haystack = [
-    profile.desiredRole,
-    profile.summary,
-    profile.city,
-    ...profile.skills,
-  ]
+  const haystack = [profile.desiredRole, profile.displayName, profile.city]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();

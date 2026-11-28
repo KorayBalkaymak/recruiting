@@ -1,22 +1,24 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  createAnonymizedPublicName,
   matchesPublicMarketplaceFilter,
   publicDisplayName,
   uniqueDesiredRoles,
 } from "./public-profiles.ts";
 
 describe("public marketplace listing", () => {
-  it("anonymizes last names to an initial", () => {
-    assert.equal(publicDisplayName("Clara", "Kandidat"), "Clara K.");
-    assert.equal(publicDisplayName("Max", ""), "Max");
+  it("never uses the real name on the public marketplace", () => {
+    const id = "a1b2c3d4-0000-4000-8000-000000000001";
+    assert.equal(createAnonymizedPublicName(id), "CMS-A1B2");
+    assert.equal(publicDisplayName(id), "CMS-A1B2");
+    assert.equal(publicDisplayName(id, { publicName: "CMS-9K2M" }), "CMS-9K2M");
   });
 
   it("filters only by exact desired role and optional search text", () => {
     const backend = {
       desiredRole: "Senior Backend Developer",
-      summary: "Node.js und TypeScript",
-      skills: ["TypeScript"],
+      displayName: "CMS-A1B2",
       city: "Köln",
     };
     assert.equal(
@@ -24,7 +26,7 @@ describe("public marketplace listing", () => {
       true
     );
     assert.equal(matchesPublicMarketplaceFilter(backend, { beruf: "Controller" }), false);
-    assert.equal(matchesPublicMarketplaceFilter(backend, { q: "typescript" }), true);
+    assert.equal(matchesPublicMarketplaceFilter(backend, { q: "cms-a1b2" }), true);
     assert.equal(matchesPublicMarketplaceFilter(backend, { q: "sap" }), false);
   });
 
@@ -32,31 +34,28 @@ describe("public marketplace listing", () => {
     assert.deepEqual(
       uniqueDesiredRoles([
         {
+          id: "1",
           displayName: "A",
           desiredRole: "Controller",
-          summary: null,
-          yearsExperience: null,
           city: null,
           country: null,
-          skills: [],
+          hasExpose: true,
         },
         {
+          id: "2",
           displayName: "B",
           desiredRole: "controller",
-          summary: null,
-          yearsExperience: null,
           city: null,
           country: null,
-          skills: [],
+          hasExpose: true,
         },
         {
+          id: "3",
           displayName: "C",
           desiredRole: "Projektleiterin",
-          summary: null,
-          yearsExperience: null,
           city: null,
           country: null,
-          skills: [],
+          hasExpose: true,
         },
       ]),
       ["Controller", "Projektleiterin"]

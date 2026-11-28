@@ -40,6 +40,7 @@ import {
   assertExposePdfForApproval,
   assertRequiredCandidateUploads,
 } from "@/lib/candidate/cv-upload";
+import { assignAnonymizedPublicName } from "@/lib/marketplace/assign-public-name";
 import { num } from "@/lib/db/crm";
 import {
   notifyCandidatePortalStatus,
@@ -771,13 +772,14 @@ export async function transitionPortalReview(
     if (!isStaffTransitionAllowed(current.status, toStatus)) {
       throw new Error("Ungültiger Statusübergang.");
     }
-  if ((toStatus === "changes_requested" || toStatus === "rejected") && !note?.trim()) {
-    throw new Error("Begründung ist erforderlich.");
-  }
-  if (toStatus === "approved") {
-    await assertExposePdfForApproval(staff, candidateId);
-  }
-  return upsertDemoPortalProfile(
+    if ((toStatus === "changes_requested" || toStatus === "rejected") && !note?.trim()) {
+      throw new Error("Begründung ist erforderlich.");
+    }
+    if (toStatus === "approved") {
+      await assertExposePdfForApproval(staff, candidateId);
+      await assignAnonymizedPublicName(candidateId);
+    }
+    return upsertDemoPortalProfile(
       candidateId,
       {
         status: toStatus,
@@ -803,6 +805,7 @@ export async function transitionPortalReview(
   }
   if (toStatus === "approved") {
     await assertExposePdfForApproval(staff, candidateId);
+    await assignAnonymizedPublicName(candidateId);
   }
 
   const reviewNote = note?.trim() || current.reviewNote;

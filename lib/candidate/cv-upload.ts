@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { candidateDocuments } from "@/lib/db/schema";
+import { candidateDocuments, candidatePortalProfiles } from "@/lib/db/schema";
 import type { CandidateUser, StaffUser } from "@/lib/auth";
 import {
   assertCandidateActor,
@@ -315,6 +315,59 @@ export async function assertExposePdfForApproval(staff: StaffUser, candidateId: 
       "Bitte zuerst das überarbeitete Profil als PDF hochladen, bevor der Kandidat im Portal sichtbar wird."
     );
   }
+}
+
+/** Public marketplace only: approved + recruiter exposé. Never CV or certificates. */
+export async function getPublicApprovedExpose(candidateId: string) {
+  const id = candidateId.trim();
+  if (!id) return null;
+
+  const storage = getPrivateDocumentStorage();
+  if (!storage.isConfigured()) return null;
+
+  if (isDemoMode()) {
+    const { getDemoPortalProfile } = await import("@/lib/demo/candidate-portal");
+    const portal = getDemoPortalProfile(id);
+    if (portal?.status !== "approved") return null;
+    const meta = demoMeta().get(demoKey(id, "expose"));
+    if (!meta) return null;
+    const object = await storage.get(meta.storagePath);
+    if (!object) return null;
+    return { ...meta, body: object.body, contentType: object.contentType };
+  }
+
+  const db = getDb();
+  const [portal] = await db
+    .select({ status: candidatePortalProfiles.status })
+    .from(candidatePortalProfiles)
+    .where(eq(candidatePortalProfiles.candidateId, id))
+    .limit(1);
+  if (portal?.status !== "approved") return null;
+
+  const [doc] = await db
+    .select()
+    .from(candidateDocuments)
+    .where(
+      and(
+        eq(candidateDocuments.candidateId, id),
+        eq(candidateDocuments.kind, "expose"),
+        eq(candidateDocuments.sensitivity, "original")
+      )
+    )
+    .limit(1);
+  if (!doc) return null;
+  const object = await storage.get(doc.storagePath);
+  if (!object) return null;
+  return {
+    documentId: doc.id,
+    candidateId: doc.candidateId,
+    fileName: doc.fileName,
+    mimeType: doc.mimeType,
+    sizeBytes: doc.sizeBytes,
+    storagePath: doc.storagePath,
+    body: object.body,
+    contentType: object.contentType,
+  };
 }
 
 export async function getOriginalDocumentAccess(

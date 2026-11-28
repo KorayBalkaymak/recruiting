@@ -21,6 +21,7 @@ import {
   transitionPortalReview,
 } from "@/lib/candidate/portal-service";
 import { assertExposePdfForApproval } from "@/lib/candidate/cv-upload";
+import { assignAnonymizedPublicName } from "@/lib/marketplace/assign-public-name";
 
 function revalidateCandidate(candidateId: string) {
   revalidatePath("/kandidaten");
@@ -98,15 +99,12 @@ export async function saveAnonymizedProfile(
 export async function approveCandidateForPortalAction(candidateId: string, title?: string) {
   const staff = await requireCrmStaff();
   await assertExposePdfForApproval(staff, candidateId);
-
   if (title?.trim()) {
     if (isDemoMode()) {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("candidates")
-        .update({ anonymized_title: title.trim() })
-        .eq("id", candidateId);
-      if (error) throw error;
+      const row = getDemoStore().candidates.find((candidate) => candidate.id === candidateId) as
+        | { anonymized_title?: string | null }
+        | undefined;
+      if (row) row.anonymized_title = title.trim();
     } else {
       await getDb()
         .update(candidates)
@@ -114,6 +112,7 @@ export async function approveCandidateForPortalAction(candidateId: string, title
         .where(eq(candidates.id, candidateId));
     }
   }
+  const publicName = await assignAnonymizedPublicName(candidateId);
 
   const portal = await getPortalProfileForStaff(staff, candidateId);
   if (!portal) {
@@ -123,7 +122,8 @@ export async function approveCandidateForPortalAction(candidateId: string, title
   }
   if (portal.status === "approved") {
     revalidateCandidate(candidateId);
-    return { ok: true as const, already: true };
+    revalidatePath("/marktplatz");
+    return { ok: true as const, already: true, publicName };
   }
 
   try {
@@ -149,7 +149,7 @@ export async function approveCandidateForPortalAction(candidateId: string, title
   revalidatePath("/portal-pruefungen");
   revalidatePath(`/portal-pruefungen/${candidateId}`);
   revalidatePath("/marktplatz");
-  return { ok: true as const, already: false };
+  return { ok: true as const, already: false, publicName };
 }
 
 export async function claimCandidate(candidateId: string) {

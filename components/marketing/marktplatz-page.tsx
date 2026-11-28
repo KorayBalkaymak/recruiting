@@ -33,8 +33,8 @@ export async function MarktplatzPage({
               Freigegebene Talente entdecken
             </h1>
             <p className="landing-muted mt-2 max-w-[62ch] text-[14px] leading-6">
-              Hier erscheinen ausschließlich Profile, die unser Recruiting-Team geprüft und freigegeben
-              hat. Filtern Sie nach Beruf — ohne Registrierung.
+              Hier erscheinen ausschließlich anonymisierte Profile mit dem vom Recruiting-Team
+              überarbeiteten PDF. Lebensläufe und Original-Unterlagen bleiben intern.
             </p>
           </div>
         </section>
@@ -89,10 +89,7 @@ export async function MarktplatzPage({
             ) : (
               <ul className="mt-8 grid gap-5 sm:grid-cols-2">
                 {profiles.map((profile) => (
-                  <li
-                    key={`${profile.displayName}-${profile.desiredRole}-${profile.city}`}
-                    className="landing-mandate-card"
-                  >
+                  <li key={profile.id} className="landing-mandate-card">
                     <p className="landing-gold text-[11px] font-medium uppercase tracking-[0.16em]">
                       {profile.desiredRole || "Profil"}
                     </p>
@@ -101,24 +98,14 @@ export async function MarktplatzPage({
                     </h2>
                     <p className="text-[13px] text-ink-muted">
                       {[profile.city, profile.country].filter(Boolean).join(", ") || "Standort auf Anfrage"}
-                      {profile.yearsExperience != null
-                        ? ` · ${profile.yearsExperience} Jahre Erfahrung`
-                        : ""}
                     </p>
-                    {profile.summary ? (
-                      <p className="text-[15px] leading-7 text-ink-muted">{profile.summary}</p>
-                    ) : null}
-                    {profile.skills.length > 0 ? (
-                      <ul className="mt-auto flex flex-wrap gap-2 pt-2">
-                        {profile.skills.map((skill) => (
-                          <li
-                            key={skill}
-                            className="border border-surface-border px-2 py-1 text-[11px] uppercase tracking-[0.08em] text-navy"
-                          >
-                            {skill}
-                          </li>
-                        ))}
-                      </ul>
+                    {profile.hasExpose ? (
+                      <a
+                        href={`/marktplatz/${profile.id}/profil?preview=1`}
+                        className="landing-cta mt-4 inline-flex"
+                      >
+                        Überarbeitetes Profil öffnen
+                      </a>
                     ) : null}
                   </li>
                 ))}

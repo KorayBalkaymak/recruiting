@@ -2,7 +2,6 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Check, FileUp, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { approveCandidateForPortalAction } from "@/app/(app)/kandidaten/actions";
 import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
@@ -14,16 +13,19 @@ export function ProfileEditor({
   initialTitle,
   portalStatus,
   exposeFileName,
+  initialPublicName,
 }: {
   candidateId: string;
   initialTitle: string | null;
   portalStatus: PortalProfileStatus | null;
   exposeFileName: string | null;
+  initialPublicName: string | null;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initialTitle ?? "");
   const [pickedName, setPickedName] = useState<string | null>(null);
   const [storedName, setStoredName] = useState<string | null>(exposeFileName);
+  const [publicName, setPublicName] = useState<string | null>(initialPublicName);
   const [dragging, setDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [approveError, setApproveError] = useState<string | null>(null);
@@ -33,8 +35,7 @@ export function ProfileEditor({
 
   const endpoint = `/api/kandidaten/${candidateId}/expose`;
   const canApprove =
-    Boolean(storedName) &&
-    (portalStatus === "submitted" || portalStatus === "in_review" || portalStatus === "approved");
+    Boolean(storedName) && (portalStatus === "submitted" || portalStatus === "in_review");
 
   function pickFile(file: File | undefined) {
     if (!file || !inputRef.current) return;
@@ -71,8 +72,9 @@ export function ProfileEditor({
     startApprove(async () => {
       setApproveError(null);
       try {
-        await approveCandidateForPortalAction(candidateId, title);
+        const result = await approveCandidateForPortalAction(candidateId, title);
         setApproved(true);
+        if (result.publicName) setPublicName(result.publicName);
       } catch (error) {
         setApproveError(error instanceof Error ? error.message : "Freigabe fehlgeschlagen.");
       }
@@ -86,9 +88,9 @@ export function ProfileEditor({
           Portal-Freigabe
         </p>
         <h2 className="mt-1 text-lg font-semibold tracking-tight">Überarbeitetes Profil</h2>
-        <p className="mt-1.5 max-w-[52ch] text-sm leading-6 text-white/85">
-          Lade das anonymisierte, überarbeitete Profil als PDF hoch. Danach kannst du den
-          Kandidaten für die öffentliche Sicht im Kandidatenportal freigeben.
+        <p className="mt-1.5 max-w-[54ch] text-sm leading-6 text-white/85">
+          Nur dieses PDF wird im Kandidatenportal sichtbar. Lebenslauf und Qualifikationen bleiben
+          intern in der Recruiter-Ansicht. Ohne bearbeitetes PDF gibt es keine Veröffentlichung.
         </p>
       </div>
 
@@ -101,8 +103,20 @@ export function ProfileEditor({
         />
       </div>
 
+      {publicName ? (
+        <div className="border border-white/25 bg-black/20 px-4 py-3">
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+            Öffentlicher Name
+          </p>
+          <p className="mt-1 text-xl font-semibold tracking-tight">{publicName}</p>
+          <p className="mt-1 text-xs text-white/70">
+            So erscheint das Talent im Portal — ohne Klarnamen.
+          </p>
+        </div>
+      ) : null}
+
       <div>
-        <p className="text-sm font-medium text-white">Profil-PDF</p>
+        <p className="text-sm font-medium text-white">Bearbeitetes Profil-PDF</p>
         {storedName ? (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border border-white/25 bg-black/10 px-3 py-2.5">
             <p className="text-sm text-white">{storedName}</p>
@@ -151,16 +165,15 @@ export function ProfileEditor({
           </span>
           <span className="mt-1 text-sm text-white/75">{pickedName ?? "Nur PDF, maximal 8 MB"}</span>
         </label>
-        <Button
+        <button
           type="button"
-          variant="secondary"
-          className="mt-3"
           disabled={isUploading}
           onClick={uploadPicked}
+          className="mt-3 inline-flex h-11 items-center justify-center gap-2 border border-white/35 bg-white/10 px-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-white/15 disabled:opacity-50"
         >
           <Upload className="h-4 w-4" />
           {isUploading ? "Wird gespeichert…" : storedName ? "PDF ersetzen" : "PDF hochladen"}
-        </Button>
+        </button>
         {uploadError ? <p className="mt-2 text-sm text-white">{uploadError}</p> : null}
       </div>
 
@@ -174,23 +187,33 @@ export function ProfileEditor({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-2 border-t border-white/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-white/20 pt-4">
         <p className="text-sm text-white/85">
           {approved
-            ? "Sichtbar im Kandidatenportal / Marktplatz."
+            ? "Sichtbar im Kandidatenportal — nur das bearbeitete PDF, mit anonymisiertem Namen."
             : portalStatus
               ? `Aktueller Status: ${portalStatusLabels[portalStatus]}`
               : "Noch keine Portal-Einreichung vorhanden."}
         </p>
         {approved ? (
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-white">
-            <Check className="h-4 w-4" />
-            Freigegeben
-          </span>
+          <div className="mt-4 flex h-14 items-center justify-center gap-2 bg-[#141414] text-[13px] font-semibold uppercase tracking-[0.18em] text-white">
+            <Check className="h-5 w-5 text-[#E4572E]" strokeWidth={2.2} />
+            Freigegeben{publicName ? ` · ${publicName}` : ""}
+          </div>
         ) : (
-          <Button type="button" onClick={approve} disabled={isApproving || !canApprove}>
-            {isApproving ? "Gibt frei…" : "Fürs Kandidatenportal freigeben"}
-          </Button>
+          <button
+            type="button"
+            onClick={approve}
+            disabled={isApproving || !canApprove}
+            className={cn(
+              "mt-4 flex h-14 w-full items-center justify-center gap-3 bg-[#141414] text-[13px] font-semibold uppercase tracking-[0.2em] text-white transition-colors",
+              canApprove
+                ? "hover:bg-black"
+                : "cursor-not-allowed opacity-45"
+            )}
+          >
+            {isApproving ? "Wird freigegeben…" : "Fürs Kandidatenportal freigeben"}
+          </button>
         )}
       </div>
       {approveError ? <p className="text-sm text-white">{approveError}</p> : null}
@@ -198,7 +221,7 @@ export function ProfileEditor({
         <p className="text-xs text-white/75">
           {storedName
             ? "Freigabe ist möglich, sobald das Profil vom Kandidaten zur Prüfung eingereicht wurde."
-            : "Zuerst das überarbeitete Profil-PDF hochladen, danach freigeben."}
+            : "Ohne bearbeitetes Profil-PDF darf nichts ins Portal."}
         </p>
       ) : null}
     </div>
