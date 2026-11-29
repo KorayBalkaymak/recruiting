@@ -208,7 +208,8 @@ export async function candidateLoginAction(formData: FormData) {
       });
     }
   } catch (error) {
-    console.error("[auth] candidate portal ensure after login failed", error);
+    const { summarizeDbError } = await import("@/lib/db/database-url");
+    console.error(`[auth] candidate portal ensure after login failed ${summarizeDbError(error)}`);
     redirect(
       `/candidate/login?error=${encodeURIComponent(
         "Dein Kandidatenkonto konnte nicht eingerichtet werden. Bitte erneut versuchen."

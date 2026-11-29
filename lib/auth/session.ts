@@ -119,7 +119,8 @@ export async function resolveCandidatePortalAccess(): Promise<CandidatePortalAcc
         email: session.user.email,
       });
     } catch (error) {
-      console.error("[auth] ensure candidate portal rows failed", error);
+      const { summarizeDbError } = await import("@/lib/db/database-url");
+      console.error(`[auth] ensure candidate portal rows failed ${summarizeDbError(error)}`);
       return { status: "incomplete" };
     }
 
