@@ -197,7 +197,31 @@ export async function candidateLoginAction(formData: FormData) {
     redirect(`/candidate/login?error=${encodeURIComponent("Ungültige Anmeldedaten.")}`);
   }
 
+  try {
+    const session = await getAuth().api.getSession({ headers: headers() });
+    if (session?.user?.id && session.user.email) {
+      const { ensureCandidatePortalRows } = await import("@/lib/auth/ensure-candidate-portal");
+      await ensureCandidatePortalRows({
+        id: session.user.id,
+        name: session.user.name || fullNameFromEmail(session.user.email),
+        email: session.user.email,
+      });
+    }
+  } catch (error) {
+    console.error("[auth] candidate portal ensure after login failed", error);
+    redirect(
+      `/candidate/login?error=${encodeURIComponent(
+        "Dein Kandidatenkonto konnte nicht eingerichtet werden. Bitte erneut versuchen."
+      )}`
+    );
+  }
+
   redirect("/candidate/dashboard");
+}
+
+function fullNameFromEmail(email: string) {
+  const local = email.split("@")[0] ?? "Kandidat";
+  return local.replace(/[._-]+/g, " ").trim() || "Kandidat";
 }
 
 export async function candidateResendVerificationAction(formData: FormData) {

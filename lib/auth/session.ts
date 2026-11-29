@@ -1,7 +1,7 @@
 import "server-only";
 
 import { headers } from "next/headers";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db";
 import { candidateAccounts, candidates, profiles } from "@/lib/db/schema";
@@ -15,6 +15,7 @@ import { verifyDemoStaffSessionToken } from "@/lib/demo/staff-session";
 import { findDemoCandidateByAccountId } from "@/lib/demo/candidate-accounts";
 import { findDemoUserById } from "@/lib/demo/store";
 import { getAuth } from "./auth";
+import { ensureCandidatePortalRows } from "./ensure-candidate-portal";
 import {
   CANDIDATE_ROLE,
   isCandidateRole,
@@ -107,10 +108,46 @@ export async function resolveCandidatePortalAccess(): Promise<CandidatePortalAcc
     })
     .from(candidateAccounts)
     .innerJoin(candidates, eq(candidates.id, candidateAccounts.candidateId))
-    .where(eq(candidateAccounts.id, session.user.id))
+    .where(sql`${candidateAccounts.id}::text = ${session.user.id}`)
     .limit(1);
 
-  if (!row) return { status: "incomplete" };
+  if (!row) {
+    try {
+      await ensureCandidatePortalRows({
+        id: session.user.id,
+        name: session.user.name ?? session.user.email,
+        email: session.user.email,
+      });
+    } catch (error) {
+      console.error("[auth] ensure candidate portal rows failed", error);
+      return { status: "incomplete" };
+    }
+
+    const [repaired] = await getDb()
+      .select({
+        accountId: candidateAccounts.id,
+        candidateId: candidateAccounts.candidateId,
+        email: candidates.email,
+        firstName: candidates.firstName,
+        lastName: candidates.lastName,
+      })
+      .from(candidateAccounts)
+      .innerJoin(candidates, eq(candidates.id, candidateAccounts.candidateId))
+      .where(sql`${candidateAccounts.id}::text = ${session.user.id}`)
+      .limit(1);
+
+    if (!repaired) return { status: "incomplete" };
+    return {
+      status: "ok",
+      user: {
+        accountId: repaired.accountId,
+        candidateId: repaired.candidateId,
+        email: repaired.email ?? session.user.email,
+        fullName: `${repaired.firstName} ${repaired.lastName}`.trim(),
+        role: CANDIDATE_ROLE,
+      },
+    };
+  }
 
   return {
     status: "ok",

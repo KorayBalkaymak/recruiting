@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildCandidateProvisionPlan,
+  isUuidString,
+  planCandidatePortalRepair,
   runProvisionBatchSimulation,
 } from "./provision-candidate.ts";
 
@@ -57,3 +59,41 @@ describe("candidate provision plan (F-03)", () => {
     assert.deepEqual(committed, [...plan.steps]);
   });
 });
+
+describe("planCandidatePortalRepair", () => {
+  it("keeps an existing portal account", () => {
+    const plan = planCandidatePortalRepair({
+      accountId: "11111111-1111-4111-8111-111111111111",
+      existingAccountCandidateId: "22222222-2222-4222-8222-222222222222",
+      emailCandidate: null,
+    });
+    assert.equal(plan.action, "noop");
+    assert.equal(plan.candidateId, "22222222-2222-4222-8222-222222222222");
+  });
+
+  it("links a CRM candidate that has no portal account yet", () => {
+    const plan = planCandidatePortalRepair({
+      accountId: "11111111-1111-4111-8111-111111111111",
+      existingAccountCandidateId: null,
+      emailCandidate: { id: "33333333-3333-4333-8333-333333333333", hasAccount: false },
+    });
+    assert.equal(plan.action, "link-existing");
+    assert.equal(plan.candidateId, "33333333-3333-4333-8333-333333333333");
+  });
+
+  it("creates a new candidate when the email row is already linked to someone else", () => {
+    const plan = planCandidatePortalRepair({
+      accountId: "11111111-1111-4111-8111-111111111111",
+      existingAccountCandidateId: null,
+      emailCandidate: { id: "33333333-3333-4333-8333-333333333333", hasAccount: true },
+    });
+    assert.equal(plan.action, "create-new");
+    assert.equal(isUuidString(plan.candidateId), true);
+  });
+
+  it("accepts UUID user ids only", () => {
+    assert.equal(isUuidString("11111111-1111-4111-8111-111111111111"), true);
+    assert.equal(isUuidString("not-a-uuid"), false);
+  });
+});
+

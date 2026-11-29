@@ -31,6 +31,32 @@ export function splitProvisionName(fullName: string) {
   return { firstName: parts[0]!, lastName: parts.slice(1).join(" ") };
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuidString(value: string): boolean {
+  return UUID_RE.test(value);
+}
+
+export type CandidateRepairPlan =
+  | { action: "noop"; candidateId: string }
+  | { action: "link-existing"; candidateId: string }
+  | { action: "create-new"; candidateId: string };
+
+export function planCandidatePortalRepair(input: {
+  accountId: string;
+  existingAccountCandidateId: string | null;
+  emailCandidate: { id: string; hasAccount: boolean } | null;
+}): CandidateRepairPlan {
+  if (input.existingAccountCandidateId) {
+    return { action: "noop", candidateId: input.existingAccountCandidateId };
+  }
+  if (input.emailCandidate && !input.emailCandidate.hasAccount) {
+    return { action: "link-existing", candidateId: input.emailCandidate.id };
+  }
+  return { action: "create-new", candidateId: crypto.randomUUID() };
+}
+
 export function buildCandidateProvisionPlan(
   user: ProvisionCandidateUser,
   candidateId = crypto.randomUUID()

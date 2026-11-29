@@ -11,7 +11,7 @@ import { isDemoMode } from "@/lib/demo/mode";
 import { isCandidateSignup } from "./candidate-context";
 import { isInternalInvite } from "./invite-context";
 import { CANDIDATE_ROLE, isInternalRole, type InternalRole } from "./roles";
-import { buildCandidateProvisionPlan } from "./provision-candidate";
+import { ensureCandidatePortalRows } from "./ensure-candidate-portal";
 import { deliverCandidateVerificationEmail, deliverPasswordSetupEmail } from "@/lib/mail/send";
 import { PASSWORD_TOKEN_TTL_SECONDS } from "@/lib/mail/secure-token";
 import { collectAuthTrustedOrigins, resolveAuthBaseUrl } from "./app-base-url";
@@ -30,47 +30,13 @@ function requireAuthEnv() {
 
 let authInstance: ReturnType<typeof createAuth> | null = null;
 
-/**
- * Creates all candidate domain rows in one Neon HTTP batch transaction.
- * Client-generated candidate UUID keeps inserts independent within the batch.
- * (drizzle neon-http `.transaction()` is unsupported; `.batch()` uses neon SQL transaction.)
- */
+/** Creates or repairs candidate domain rows for a Better Auth user. */
 export async function provisionCandidateAccount(user: {
   id: string;
   name: string;
   email: string;
 }) {
-  const db = getDb();
-  const plan = buildCandidateProvisionPlan(user);
-
-  await db.batch([
-    db.insert(schema.candidates).values({
-      id: plan.candidateId,
-      firstName: plan.firstName,
-      lastName: plan.lastName,
-      email: plan.email,
-      status: "neu_eingegangen",
-    }),
-    db.insert(schema.candidateAccounts).values({
-      id: plan.accountId,
-      candidateId: plan.candidateId,
-    }),
-    db.insert(schema.candidateSearchProfiles).values({
-      candidateId: plan.candidateId,
-      country: "Deutschland",
-    }),
-    db.insert(schema.candidatePortalProfiles).values({
-      candidateId: plan.candidateId,
-      status: "draft",
-    }),
-    db.insert(schema.candidateProfileReviewEvents).values({
-      candidateId: plan.candidateId,
-      actorCandidateAccountId: plan.accountId,
-      fromStatus: null,
-      toStatus: "draft",
-      note: "Profil angelegt",
-    }),
-  ]);
+  await ensureCandidatePortalRows(user);
 }
 
 function createAuth() {
