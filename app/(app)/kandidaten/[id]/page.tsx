@@ -5,7 +5,6 @@ import { ProfileEditor } from "@/components/kandidaten/profile-editor";
 import { PortalSubmissionPanel } from "@/components/kandidaten/portal-submission-panel";
 import { CandidateStatusSelect } from "@/components/kandidaten/status-select";
 import { CandidateClaimActions } from "@/components/kandidaten/claim-actions";
-import { LiveRefresh } from "@/components/kandidaten/live-refresh";
 import { Badge } from "@/components/ui/badge";
 import { submissionStatusLabels } from "@/lib/labels";
 import { recruiterInactivity } from "@/lib/candidate/recruiter-workflow";
@@ -30,7 +29,6 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
 
   return (
     <div className="flex flex-col gap-4">
-      <LiveRefresh />
       <Link
         href="/kandidaten"
         className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"

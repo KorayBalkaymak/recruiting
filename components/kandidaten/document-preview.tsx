@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { FileText } from "lucide-react";
 
 function isPdf(mimeType: string | null | undefined, fileName: string) {
@@ -15,6 +18,24 @@ export function DocumentPreview({
   mimeType?: string | null;
   href: string;
 }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [showPreview, setShowPreview] = useState(false);
+
+  useEffect(() => {
+    const node = frameRef.current;
+    if (!node || !fileName || !isPdf(mimeType, fileName)) return;
+
+    const root = node.closest("[data-crm-scroll]") ?? node.closest(".overflow-y-auto");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setShowPreview(true);
+      },
+      { root: root instanceof Element ? root : null, rootMargin: "160px", threshold: 0.01 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [fileName, mimeType]);
+
   if (!fileName) {
     return (
       <div className="rounded-md border border-dashed border-white/20 px-4 py-8 text-center text-sm text-white/60">
@@ -37,7 +58,20 @@ export function DocumentPreview({
         </a>
       </div>
       {isPdf(mimeType, fileName) ? (
-        <iframe src={previewHref} title={title} className="h-[420px] w-full bg-white" />
+        <div ref={frameRef} className="h-[420px] w-full bg-white">
+          {showPreview ? (
+            <iframe
+              src={previewHref}
+              title={title}
+              className="h-full w-full bg-white"
+              loading="lazy"
+            />
+          ) : (
+            <p className="flex h-full items-center justify-center text-sm text-ink-muted">
+              Vorschau erscheint beim Scrollen
+            </p>
+          )}
+        </div>
       ) : (
         <p className="px-4 py-6 text-sm text-white/65">
           {fileName} — Vorschau nur für PDF. Datei über „Herunterladen“ öffnen.
