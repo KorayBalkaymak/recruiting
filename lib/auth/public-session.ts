@@ -1,4 +1,4 @@
-import { getSessionCandidate, getSessionStaff } from "./session";
+import { getSessionStaff, resolveCandidatePortalAccess } from "./session";
 import { isNextRuntimeControlError } from "./next-runtime-error";
 import type { CandidateUser, StaffUser } from "./roles";
 
@@ -14,9 +14,20 @@ export async function peekStaffSession(): Promise<StaffUser | null> {
 
 export async function peekCandidateSession(): Promise<CandidateUser | null> {
   try {
-    return await getSessionCandidate();
+    const access = await resolveCandidatePortalAccess();
+    return access.status === "ok" ? access.user : null;
   } catch (error) {
     if (isNextRuntimeControlError(error)) throw error;
     return null;
+  }
+}
+
+export async function peekCandidateNeedsVerification(): Promise<boolean> {
+  try {
+    const access = await resolveCandidatePortalAccess();
+    return access.status === "unverified";
+  } catch (error) {
+    if (isNextRuntimeControlError(error)) throw error;
+    return false;
   }
 }

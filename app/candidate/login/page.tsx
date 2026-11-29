@@ -3,7 +3,12 @@ import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-import { peekCandidateSession, peekStaffSession } from "@/lib/auth/public-session";
+import { CANDIDATE_VERIFY_EMAIL_PATH } from "@/lib/auth";
+import {
+  peekCandidateNeedsVerification,
+  peekCandidateSession,
+  peekStaffSession,
+} from "@/lib/auth/public-session";
 import { DEMO_CANDIDATE_LOGIN_HINT } from "@/lib/demo/candidate-accounts";
 import { isDemoMode } from "@/lib/demo/mode";
 import { candidateLoginAction } from "../actions";
@@ -25,6 +30,7 @@ export default async function CandidateLoginPage({
 }) {
   const candidate = await peekCandidateSession();
   if (candidate) redirect("/candidate/dashboard");
+  if (await peekCandidateNeedsVerification()) redirect(CANDIDATE_VERIFY_EMAIL_PATH);
   const staff = await peekStaffSession();
 
   return (

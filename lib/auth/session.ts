@@ -65,28 +65,37 @@ export async function getSessionStaff(): Promise<StaffUser | null> {
   };
 }
 
-export async function getSessionCandidate(): Promise<CandidateUser | null> {
+export type CandidatePortalAccess =
+  | { status: "ok"; user: CandidateUser }
+  | { status: "unverified" }
+  | { status: "incomplete" }
+  | { status: "none" };
+
+export async function resolveCandidatePortalAccess(): Promise<CandidatePortalAccess> {
   if (isDemoMode()) {
     const token = cookies().get(DEMO_CANDIDATE_COOKIE)?.value;
     const payload = await verifyDemoCandidateSessionToken(token);
-    if (!payload) return null;
+    if (!payload) return { status: "none" };
     const demo = findDemoCandidateByAccountId(payload.accountId);
-    if (!demo) return null;
+    if (!demo) return { status: "none" };
     return {
-      accountId: demo.accountId,
-      candidateId: demo.candidateId,
-      email: demo.email,
-      fullName: demo.fullName,
-      role: CANDIDATE_ROLE,
+      status: "ok",
+      user: {
+        accountId: demo.accountId,
+        candidateId: demo.candidateId,
+        email: demo.email,
+        fullName: demo.fullName,
+        role: CANDIDATE_ROLE,
+      },
     };
   }
 
   const session = await getAuth().api.getSession({
     headers: headers(),
   });
-  if (!session?.user) return null;
-  if (!isCandidateRole(session.user.role)) return null;
-  if (session.user.emailVerified !== true) return null;
+  if (!session?.user) return { status: "none" };
+  if (!isCandidateRole(session.user.role)) return { status: "none" };
+  if (session.user.emailVerified !== true) return { status: "unverified" };
 
   const [row] = await getDb()
     .select({
@@ -101,13 +110,21 @@ export async function getSessionCandidate(): Promise<CandidateUser | null> {
     .where(eq(candidateAccounts.id, session.user.id))
     .limit(1);
 
-  if (!row) return null;
+  if (!row) return { status: "incomplete" };
 
   return {
-    accountId: row.accountId,
-    candidateId: row.candidateId,
-    email: row.email ?? session.user.email,
-    fullName: `${row.firstName} ${row.lastName}`.trim(),
-    role: CANDIDATE_ROLE,
+    status: "ok",
+    user: {
+      accountId: row.accountId,
+      candidateId: row.candidateId,
+      email: row.email ?? session.user.email,
+      fullName: `${row.firstName} ${row.lastName}`.trim(),
+      role: CANDIDATE_ROLE,
+    },
   };
+}
+
+export async function getSessionCandidate(): Promise<CandidateUser | null> {
+  const access = await resolveCandidatePortalAccess();
+  return access.status === "ok" ? access.user : null;
 }

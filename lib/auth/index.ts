@@ -57,4 +57,5 @@ export {
   type InternalRole,
   type StaffUser,
 } from "./roles";
-export { getSessionCandidate, getSessionStaff } from "./session";
+export { getSessionCandidate, getSessionStaff, resolveCandidatePortalAccess } from "./session";
+export type { CandidatePortalAccess } from "./session";

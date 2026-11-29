@@ -1,9 +1,13 @@
 import { getCookieCache, getSessionCookie } from "better-auth/cookies";
 import type { NextRequest } from "next/server";
-import { principalFromRole, type PrincipalKind } from "./route-policy";
+import {
+  principalFromCookieCache,
+  principalFromSessionUser,
+  type PrincipalKind,
+} from "./route-policy";
 
 type SessionPayload = {
-  user?: { role?: unknown } | null;
+  user?: { role?: unknown; emailVerified?: unknown } | null;
 } | null;
 
 /**
@@ -24,7 +28,7 @@ export async function resolveLivePrincipal(request: NextRequest): Promise<Princi
 
   try {
     const cached = await getCookieCache(request, { secret });
-    const fromCache = principalFromRole(cached?.user?.role);
+    const fromCache = principalFromCookieCache(cached?.user);
     if (fromCache) return fromCache;
   } catch {
     // Fall through to authoritative get-session.
@@ -42,7 +46,7 @@ export async function resolveLivePrincipal(request: NextRequest): Promise<Princi
     });
     if (!res.ok) return "anonymous";
     const data = (await res.json()) as SessionPayload;
-    return principalFromRole(data?.user?.role) ?? "anonymous";
+    return principalFromSessionUser(data?.user);
   } catch {
     return "anonymous";
   }

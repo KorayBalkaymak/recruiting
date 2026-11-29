@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import {
   classifyPath,
   decideRouteAccess,
+  principalFromCookieCache,
   principalFromRole,
+  principalFromSessionUser,
 } from "./route-policy.ts";
 
 describe("route classification (BA4.2)", () => {
@@ -33,6 +35,15 @@ describe("route classification (BA4.2)", () => {
     assert.equal(principalFromRole("admin"), "staff");
     assert.equal(principalFromRole("recruiter"), "staff");
     assert.equal(principalFromRole("unknown"), null);
+  });
+
+  it("does not treat unverified candidates as portal-ready", () => {
+    assert.equal(principalFromSessionUser({ role: "candidate", emailVerified: true }), "candidate");
+    assert.equal(principalFromSessionUser({ role: "candidate", emailVerified: false }), "anonymous");
+    assert.equal(principalFromCookieCache({ role: "candidate", emailVerified: true }), "candidate");
+    assert.equal(principalFromCookieCache({ role: "candidate", emailVerified: false }), "anonymous");
+    assert.equal(principalFromCookieCache({ role: "candidate" }), null);
+    assert.equal(principalFromCookieCache({ role: "recruiter" }), "staff");
   });
 });
 
@@ -130,10 +141,14 @@ describe("route access decisions (BA4.2)", () => {
       decideRouteAccess({ pathname: "/login/set-password", principal: "staff" }).action,
       "allow"
     );
-    assert.deepEqual(decideRouteAccess({ pathname: "/candidate/login", principal: "candidate" }), {
-      action: "redirect",
-      location: "/candidate/dashboard",
-    });
+    assert.equal(
+      decideRouteAccess({ pathname: "/candidate/login", principal: "candidate" }).action,
+      "allow"
+    );
+    assert.equal(
+      decideRouteAccess({ pathname: "/candidate/register", principal: "candidate" }).action,
+      "allow"
+    );
     assert.equal(
       decideRouteAccess({ pathname: "/candidate/verify-email", principal: "candidate" }).action,
       "allow"

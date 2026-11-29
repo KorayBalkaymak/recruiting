@@ -70,6 +70,34 @@ export function principalFromRole(role: unknown): PrincipalKind | null {
   return null;
 }
 
+type SessionUserHint = {
+  role?: unknown;
+  emailVerified?: unknown;
+} | null | undefined;
+
+/**
+ * Edge cookie cache: only trust a candidate principal when verification is explicit.
+ * `null` means fall through to Better Auth get-session.
+ */
+export function principalFromCookieCache(user: SessionUserHint): PrincipalKind | null {
+  if (!user) return null;
+  if (user.role === "candidate") {
+    if (user.emailVerified === true) return "candidate";
+    if (user.emailVerified === false) return "anonymous";
+    return null;
+  }
+  return principalFromRole(user.role);
+}
+
+/** Authoritative session payload (get-session). Unverified candidates are not portal-ready. */
+export function principalFromSessionUser(user: SessionUserHint): PrincipalKind {
+  if (!user) return "anonymous";
+  if (user.role === "candidate") {
+    return user.emailVerified === true ? "candidate" : "anonymous";
+  }
+  return principalFromRole(user.role) ?? "anonymous";
+}
+
 /**
  * Pure access decision. Layouts/actions remain additional enforcement.
  */
@@ -100,14 +128,9 @@ export function decideRouteAccess(input: {
   }
 
   if (route === "candidate_login") {
-    if (input.principal === "candidate") {
-      // Unverified sessions must still reach the confirmation page.
-      if (input.pathname === "/candidate/verify-email" || input.pathname.startsWith("/candidate/verify-email/")) {
-        return { action: "allow" };
-      }
-      return { action: "redirect", location: "/candidate/dashboard" };
-    }
-    // Staff cookies must not skip the candidate login action via redirect-home.
+    // Never bounce login/register/verify-email to the dashboard from Edge.
+    // Layouts decide after getSessionCandidate (verified + portal row).
+    // Redirecting here caused Safari ERR_TOO_MANY_REDIRECTS with leftover cookies.
     return { action: "allow" };
   }
 
