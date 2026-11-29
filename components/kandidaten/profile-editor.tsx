@@ -119,7 +119,7 @@ export function ProfileEditor({
         </p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="mx-auto w-full max-w-[44rem]">
         <DocumentPreview
           title="Überarbeitetes Profil"
           fileName={storedName}

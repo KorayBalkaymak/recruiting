@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const openRequestsCount = await getOpenRequestsCount();
 
   return (
-    <div className="flex h-dvh max-h-dvh overflow-hidden">
+    <div className="flex h-dvh max-h-dvh overflow-hidden overscroll-none">
       <Sidebar
         openRequestsCount={openRequestsCount}
         canManageUsers={canManageUsers(staff.role)}
@@ -57,7 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         />
         <main
           data-crm-scroll
-          className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-surface-subtle p-4 sm:p-6 lg:p-8"
+          className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain bg-surface-subtle p-4 pb-10 sm:p-6 sm:pb-12 lg:p-8"
         >
           {children}
         </main>
