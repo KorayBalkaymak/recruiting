@@ -73,10 +73,10 @@ function Chip({
           ? selected
             ? "border-white bg-white text-brand"
             : "border-white/25 bg-white/15 text-white hover:border-white/50 hover:bg-white/25"
-          : onDark
+            : onDark
             ? selected
-              ? "border-white bg-white text-[#141C6B]"
-              : "border-white/20 bg-[#1C2A8A] text-white hover:border-white/45 hover:bg-[#2436A0]"
+              ? "border-[#8B96D9] bg-[#8B96D9] text-[#080A12]"
+              : "border-white/15 bg-white/[0.06] text-white hover:border-white/40 hover:bg-white/12"
             : selected
               ? "border-[#141C6B] bg-[#141C6B] text-white"
               : "border-[#D8DCE8] bg-white text-ink hover:border-[#141C6B]/40",
@@ -161,14 +161,14 @@ export function KeywordCatalogPicker({
         <p className="text-xs text-ink-muted">Noch keine Keywords ausgewählt.</p>
       )}
 
-      <div className="flex flex-col gap-4 rounded-xl bg-[#141C6B] p-4 sm:p-5">
+      <div className="flex flex-col gap-4 rounded-xl bg-[#080A12] p-4 sm:p-5">
         <input
           type="search"
           value={query}
           disabled={disabled}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Position oder Gewerk suchen"
-          className="rounded-md border border-white/15 bg-[#0B1038] px-3 py-2 text-sm text-white placeholder:text-white/45 focus:border-[#8B96D9] focus:outline-none focus:ring-1 focus:ring-[#8B96D9] disabled:opacity-60"
+          className="rounded-md border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/45 focus:border-[#8B96D9] focus:outline-none focus:ring-1 focus:ring-[#8B96D9] disabled:opacity-60"
         />
 
         <section>
