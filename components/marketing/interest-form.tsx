@@ -11,29 +11,43 @@ export function MarketplaceInterestForm({
   candidateId,
   displayName,
   roleLine,
+  variant = "page",
+  onBack,
 }: {
   candidateId: string;
   displayName: string;
   roleLine?: string;
+  variant?: "page" | "card";
+  onBack?: () => void;
 }) {
   const router = useRouter();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const compact = variant === "card";
+  const inputClass = compact ? `${fieldClass} h-8 text-[13px]` : fieldClass;
+
+  function goBack() {
+    if (onBack) {
+      onBack();
+      return;
+    }
+    router.push("/marktplatz");
+  }
 
   if (done) {
     return (
-      <div className="bg-[#E4572E] px-5 py-6 text-white">
+      <div className={`bg-[#E4572E] text-white ${compact ? "px-3.5 py-4" : "px-5 py-6"}`}>
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Gesendet</p>
-        <p className="mt-2 text-sm leading-6 text-white">
+        <p className={`mt-2 text-white ${compact ? "text-[12px] leading-5" : "text-sm leading-6"}`}>
           Danke. Ihre Anfrage zu {displayName} ist beim Recruiting-Team eingegangen.
         </p>
         <button
           type="button"
-          className="mt-5 inline-flex min-h-11 items-center bg-[#141C6B] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white"
-          onClick={() => router.push("/marktplatz")}
+          className="mt-4 inline-flex min-h-8 w-full items-center justify-center bg-[#141C6B] px-4 text-[11px] font-semibold uppercase tracking-[0.04em] text-white"
+          onClick={goBack}
         >
-          Zurück zum Marktplatz
+          {compact ? "Profil wieder anschauen" : "Zurück zum Marktplatz"}
         </button>
       </div>
     );
@@ -41,7 +55,7 @@ export function MarketplaceInterestForm({
 
   return (
     <form
-      className="flex flex-col gap-3 bg-[#E4572E] p-5 text-white"
+      className={`flex flex-col bg-[#E4572E] text-white ${compact ? "gap-1.5 p-3.5" : "gap-3 p-5"}`}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -57,39 +71,54 @@ export function MarketplaceInterestForm({
       }}
     >
       <input type="hidden" name="candidateId" value={candidateId} />
+      {compact ? (
+        <button
+          type="button"
+          onClick={goBack}
+          className="self-start text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85 hover:text-white"
+        >
+          ← Profil wieder anschauen
+        </button>
+      ) : null}
       <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">
         Interesse an diesem Kandidaten
       </p>
-      <h1 className="text-[1.45rem] font-normal tracking-tight text-white">{displayName}</h1>
-      {roleLine ? <p className="text-[13px] text-white/80">{roleLine}</p> : null}
-      <p className="text-sm leading-6 text-white/85">
-        Formular ausfüllen — die Anfrage geht an das Recruiting-Team.
-      </p>
-      <label className="flex flex-col gap-1 text-sm">
+      {compact ? (
+        <p className="font-heading text-[1.05rem] leading-tight text-white">{displayName}</p>
+      ) : (
+        <h1 className="text-[1.45rem] font-normal tracking-tight text-white">{displayName}</h1>
+      )}
+      {roleLine ? <p className={compact ? "text-[11px] text-white/80" : "text-[13px] text-white/80"}>{roleLine}</p> : null}
+      {compact ? null : (
+        <p className="text-sm leading-6 text-white/85">
+          Formular ausfüllen — die Anfrage geht an das Recruiting-Team.
+        </p>
+      )}
+      <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
         <span className="font-medium text-white">Firma</span>
-        <input name="companyName" required className={fieldClass} />
+        <input name="companyName" required className={inputClass} />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
         <span className="font-medium text-white">Ansprechpartner</span>
-        <input name="contactName" required className={fieldClass} />
+        <input name="contactName" required className={inputClass} />
       </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm">
+      <div className={compact ? "grid gap-1.5" : "grid gap-3 sm:grid-cols-2"}>
+        <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
           <span className="font-medium text-white">E-Mail</span>
-          <input name="email" type="email" required className={fieldClass} />
+          <input name="email" type="email" required className={inputClass} />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
           <span className="font-medium text-white">Telefon</span>
-          <input name="phone" className={fieldClass} />
+          <input name="phone" className={inputClass} />
         </label>
       </div>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
         <span className="font-medium text-white">Ihre Anfrage</span>
         <textarea
           name="message"
           required
           minLength={10}
-          rows={4}
+          rows={compact ? 3 : 4}
           placeholder="Wofür suchen Sie dieses Profil?"
           className="border border-white/30 bg-white px-3 py-2 text-[#0A111B] placeholder:text-[#0A111B]/45"
         />
@@ -98,7 +127,9 @@ export function MarketplaceInterestForm({
       <button
         type="submit"
         disabled={isPending}
-        className="mt-1 inline-flex min-h-11 items-center justify-center bg-[#141C6B] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white disabled:opacity-50"
+        className={`mt-1 inline-flex items-center justify-center bg-[#141C6B] px-5 font-semibold uppercase tracking-[0.04em] text-white disabled:opacity-50 ${
+          compact ? "min-h-8 text-[11px]" : "min-h-11 text-[13px]"
+        }`}
       >
         {isPending ? "Wird gesendet…" : "Anfrage senden"}
       </button>

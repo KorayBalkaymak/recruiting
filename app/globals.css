@@ -243,6 +243,11 @@
     box-shadow: 0 10px 24px rgba(15, 29, 44, 0.06);
   }
 
+  .landing-mandate-card.marketplace-card-face:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
   .landing-split-card {
     display: flex;
     flex-direction: column;
