@@ -13,9 +13,10 @@ import {
   vacancySubmissions,
 } from "@/lib/db/schema";
 import { demoHasOriginalCertificate, demoHasOriginalCv } from "@/lib/candidate/cv-upload";
-import { MISSING_DOCUMENTS_TAB } from "@/lib/candidate/recruiter-workflow";
+import { APPROVED_PORTAL_TAB, MISSING_DOCUMENTS_TAB } from "@/lib/candidate/recruiter-workflow";
 import { isDemoMode } from "@/lib/demo/mode";
 import { getDemoCandidateAccounts } from "@/lib/demo/candidate-accounts";
+import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
 import { getDemoStore } from "@/lib/demo/store";
 import { num, toIso, toIsoRequired } from "@/lib/db/crm";
 import { candidatesHaveClaimColumns } from "@/lib/db/candidate-schema-compat";
@@ -144,21 +145,27 @@ export async function getCandidateTabCounts() {
       demoMissingDocumentIds()
     ).length;
     const total = counts.reduce((sum, result) => sum + (result.count ?? 0), 0);
+    const approved = getDemoStore().candidates.filter(
+      (row) => getDemoPortalProfile(String(row.id))?.status === "approved"
+    ).length;
     return {
       alle: total,
       neu_eingegangen: counts[0].count ?? 0,
       in_bearbeitung: counts[1].count ?? 0,
-      profil_fertig: counts[2].count ?? 0,
-      in_einreichung: counts[3].count ?? 0,
+      [APPROVED_PORTAL_TAB]: approved,
       inaktiv: counts[4].count ?? 0,
       [MISSING_DOCUMENTS_TAB]: missingDocuments,
     };
   }
 
   const db = getDb();
-  const [rows, [missing]] = await Promise.all([
+  const [rows, [missing], [approved]] = await Promise.all([
     db.select({ status: candidates.status, n: count() }).from(candidates).groupBy(candidates.status),
     db.select({ n: count() }).from(candidates).where(missingDocumentsWhere()),
+    db
+      .select({ n: count() })
+      .from(candidatePortalProfiles)
+      .where(eq(candidatePortalProfiles.status, "approved")),
   ]);
 
   const byStatus = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)])) as Record<string, number>;
@@ -167,8 +174,7 @@ export async function getCandidateTabCounts() {
     alle: total,
     neu_eingegangen: byStatus.neu_eingegangen ?? 0,
     in_bearbeitung: byStatus.in_bearbeitung ?? 0,
-    profil_fertig: byStatus.profil_fertig ?? 0,
-    in_einreichung: byStatus.in_einreichung ?? 0,
+    [APPROVED_PORTAL_TAB]: Number(approved?.n ?? 0),
     inaktiv: byStatus.inaktiv ?? 0,
     [MISSING_DOCUMENTS_TAB]: Number(missing?.n ?? 0),
   };
@@ -184,7 +190,9 @@ export async function getCandidates(tab: string, search?: string) {
         "id, first_name, last_name, email, anonymized_title, status, location, hourly_rate_net, availability_date, created_at, updated_at, last_recruiter_action_at, claimed_by_profile_id, claimed_at, cv_file_path, assigned_recruiter:profiles(full_name)"
       )
       .order("updated_at", { ascending: false });
-    if (tab !== "alle" && tab !== MISSING_DOCUMENTS_TAB) query = query.eq("status", tab as CandidateStatus);
+    if (tab !== "alle" && tab !== MISSING_DOCUMENTS_TAB && tab !== APPROVED_PORTAL_TAB) {
+      query = query.eq("status", tab as CandidateStatus);
+    }
     if (search) {
       query = query.or(
         `first_name.ilike.%${search}%,last_name.ilike.%${search}%,anonymized_title.ilike.%${search}%,email.ilike.%${search}%`
@@ -204,6 +212,9 @@ export async function getCandidates(tab: string, search?: string) {
     if (tab === MISSING_DOCUMENTS_TAB) {
       rows = rows.filter((row) => demoMissingDocumentIds()(row as unknown as Record<string, unknown>));
     }
+    if (tab === APPROVED_PORTAL_TAB) {
+      rows = rows.filter((row) => getDemoPortalProfile(row.id)?.status === "approved");
+    }
     return rows.map((row) => {
       const claimed = row.claimed_by_profile_id ? profilesById.get(row.claimed_by_profile_id) : null;
       return {
@@ -222,7 +233,7 @@ export async function getCandidates(tab: string, search?: string) {
         assigned_recruiter: row.assigned_recruiter,
         claimed_by: claimed ? { id: claimed.id, full_name: claimed.full_name } : null,
         claimed_at: row.claimed_at ?? null,
-        portal_status: null,
+        portal_status: getDemoPortalProfile(row.id)?.status ?? null,
       };
     });
   }
@@ -231,6 +242,8 @@ export async function getCandidates(tab: string, search?: string) {
   const filters = [];
   if (tab === MISSING_DOCUMENTS_TAB) {
     filters.push(missingDocumentsWhere());
+  } else if (tab === APPROVED_PORTAL_TAB) {
+    filters.push(eq(candidatePortalProfiles.status, "approved"));
   } else if (tab !== "alle") {
     filters.push(eq(candidates.status, tab as CandidateStatus));
   }

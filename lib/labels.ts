@@ -16,8 +16,7 @@ export const candidateTabs = [
   { value: "alle", label: "Alle Kandidaten" },
   { value: "neu_eingegangen", label: "Neu eingegangen" },
   { value: "in_bearbeitung", label: "In Bearbeitung" },
-  { value: "profil_fertig", label: "Profil fertig" },
-  { value: "in_einreichung", label: "In Einreichung" },
+  { value: "freigegeben", label: "Freigegebene Kandidaten" },
   { value: "inaktiv", label: "Inaktiv" },
 ] as const;
 

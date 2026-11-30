@@ -1,4 +1,5 @@
 export const MISSING_DOCUMENTS_TAB = "keine_unterlagen";
+export const APPROVED_PORTAL_TAB = "freigegeben";
 export const RECRUITER_INACTIVITY_DAYS = 3;
 const DAY_MS = 86_400_000;
 
