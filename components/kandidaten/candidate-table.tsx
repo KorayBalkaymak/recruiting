@@ -54,6 +54,7 @@ export function CandidateTable({
     <ul className="flex flex-col gap-1 p-1.5 sm:p-2">
       {candidates.map((candidate) => {
         const statusInfo = candidateStatusLabels[candidate.status];
+        const portalApproved = candidate.portal_status === "approved";
         const inactivity = recruiterInactivity(candidate.last_recruiter_action_at, new Date(), {
           portalStatus: candidate.portal_status,
         });
@@ -125,10 +126,14 @@ export function CandidateTable({
                 <span
                   className={cn(
                     "inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium",
-                    inverted ? "bg-white/10 text-white" : "bg-[#F4F5FB] text-[#141C6B]"
+                    portalApproved
+                      ? "bg-[#E4572E] text-white"
+                      : inverted
+                        ? "bg-white/10 text-white"
+                        : "bg-[#F4F5FB] text-[#141C6B]"
                   )}
                 >
-                  {statusInfo.label}
+                  {portalApproved ? "Freigegeben" : statusInfo.label}
                 </span>
               </span>
 
