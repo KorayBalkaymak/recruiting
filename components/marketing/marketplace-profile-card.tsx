@@ -31,7 +31,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
       >
         <div
           ref={frontRef}
-          className="marketplace-card-face landing-hero absolute inset-x-0 top-0 flex w-full flex-col gap-[0.45rem] px-[1.1rem] py-4 [backface-visibility:hidden]"
+          className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-[0.45rem] bg-[linear-gradient(165deg,#0f1d2c_0%,#17344a_48%,#2a5d78_100%)] px-[1.1rem] py-4 [backface-visibility:hidden]"
           style={{ pointerEvents: flipped ? "none" : "auto" }}
         >
           <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#E4572E]">
