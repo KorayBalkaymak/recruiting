@@ -87,29 +87,32 @@ export async function MarktplatzPage({
                 </p>
               </div>
             ) : (
-              <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+              <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {profiles.map((profile) => (
                   <li key={profile.id} className="landing-mandate-card">
-                    <p className="landing-gold text-[11px] font-medium uppercase tracking-[0.16em]">
+                    <p className="landing-gold text-[10px] font-medium uppercase tracking-[0.14em]">
                       {profile.desiredRole || "Profil"}
                     </p>
-                    <h2 className="landing-ink font-heading text-[1.45rem] font-normal tracking-tight">
+                    <h2 className="landing-ink font-heading text-[1.05rem] font-normal tracking-tight">
                       {profile.displayName}
                     </h2>
-                    <p className="text-[13px] text-ink-muted">
+                    <p className="text-[12px] text-ink-muted">
                       {[profile.city, profile.country].filter(Boolean).join(", ") || "Standort auf Anfrage"}
                     </p>
-                    <div className="mt-4 flex flex-col items-start gap-2">
+                    <div className="mt-2.5 flex flex-col items-stretch gap-1.5">
                       {profile.hasExpose ? (
                         <a
                           href={`/marktplatz/${profile.id}/profil?preview=1`}
-                          className="inline-flex min-h-11 items-center border border-navy px-4 text-[13px] font-semibold uppercase tracking-[0.04em] text-navy"
+                          className="inline-flex min-h-8 items-center justify-center border border-navy px-3 text-[11px] font-semibold uppercase tracking-[0.04em] text-navy"
                         >
-                          Überarbeitetes Profil öffnen
+                          Profil öffnen
                         </a>
                       ) : null}
-                      <Link href={`/marktplatz/${profile.id}/interesse`} className="landing-cta inline-flex">
-                        Interesse an diesem Kandidaten
+                      <Link
+                        href={`/marktplatz/${profile.id}/interesse`}
+                        className="landing-cta inline-flex min-h-8 px-3 py-2 text-[11px]"
+                      >
+                        Interesse
                       </Link>
                     </div>
                   </li>
