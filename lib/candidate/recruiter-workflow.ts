@@ -1,7 +1,19 @@
 export const MISSING_DOCUMENTS_TAB = "keine_unterlagen";
 export const APPROVED_PORTAL_TAB = "freigegeben";
+export const NEW_ARRIVALS_TAB = "neu_eingegangen";
 export const RECRUITER_INACTIVITY_DAYS = 3;
+export const NEW_IN_RECRUITER_DAYS = 3;
 const DAY_MS = 86_400_000;
+
+export function isNewInRecruiterView(
+  createdAt: string | Date | null | undefined,
+  now: Date = new Date()
+) {
+  if (!createdAt) return false;
+  const created = typeof createdAt === "string" ? new Date(createdAt) : createdAt;
+  if (Number.isNaN(created.getTime())) return false;
+  return now.getTime() - created.getTime() < NEW_IN_RECRUITER_DAYS * DAY_MS;
+}
 
 export function hasRequiredApplicationDocument(input: {
   originalCvCount: number;

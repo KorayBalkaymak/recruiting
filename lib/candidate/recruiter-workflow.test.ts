@@ -7,6 +7,7 @@ import {
   evaluateConcurrentClaims,
   evaluateReleaseAttempt,
   hasRequiredApplicationDocument,
+  isNewInRecruiterView,
   isRegisteredWithoutUploads,
   recruiterInactivity,
 } from "./recruiter-workflow.ts";
@@ -87,6 +88,18 @@ describe("registered candidates without uploads", () => {
       }),
       false
     );
+  });
+});
+
+describe("new arrivals in recruiter view", () => {
+  const now = new Date("2026-11-19T12:00:00.000Z");
+
+  it("includes candidates created within three days", () => {
+    assert.equal(isNewInRecruiterView("2026-11-17T12:00:01.000Z", now), true);
+  });
+
+  it("excludes candidates created three days ago or earlier", () => {
+    assert.equal(isNewInRecruiterView("2026-11-16T12:00:00.000Z", now), false);
   });
 });
 

@@ -13,7 +13,12 @@ import {
   vacancySubmissions,
 } from "@/lib/db/schema";
 import { demoHasOriginalCertificate, demoHasOriginalCv } from "@/lib/candidate/cv-upload";
-import { APPROVED_PORTAL_TAB, MISSING_DOCUMENTS_TAB } from "@/lib/candidate/recruiter-workflow";
+import {
+  APPROVED_PORTAL_TAB,
+  MISSING_DOCUMENTS_TAB,
+  NEW_ARRIVALS_TAB,
+  isNewInRecruiterView,
+} from "@/lib/candidate/recruiter-workflow";
 import { isDemoMode } from "@/lib/demo/mode";
 import { getDemoCandidateAccounts } from "@/lib/demo/candidate-accounts";
 import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
@@ -148,9 +153,12 @@ export async function getCandidateTabCounts() {
     const approved = getDemoStore().candidates.filter(
       (row) => getDemoPortalProfile(String(row.id))?.status === "approved"
     ).length;
+    const newArrivals = getDemoStore().candidates.filter((row) =>
+      isNewInRecruiterView(row.created_at as string)
+    ).length;
     return {
       alle: total,
-      neu_eingegangen: counts[0].count ?? 0,
+      [NEW_ARRIVALS_TAB]: newArrivals,
       in_bearbeitung: counts[1].count ?? 0,
       [APPROVED_PORTAL_TAB]: approved,
       inaktiv: counts[4].count ?? 0,
@@ -159,20 +167,24 @@ export async function getCandidateTabCounts() {
   }
 
   const db = getDb();
-  const [rows, [missing], [approved]] = await Promise.all([
+  const [rows, [missing], [approved], [newArrivals]] = await Promise.all([
     db.select({ status: candidates.status, n: count() }).from(candidates).groupBy(candidates.status),
     db.select({ n: count() }).from(candidates).where(missingDocumentsWhere()),
     db
       .select({ n: count() })
       .from(candidatePortalProfiles)
       .where(eq(candidatePortalProfiles.status, "approved")),
+    db
+      .select({ n: count() })
+      .from(candidates)
+      .where(sql`${candidates.createdAt} > now() - interval '3 days'`),
   ]);
 
   const byStatus = Object.fromEntries(rows.map((r) => [r.status, Number(r.n)])) as Record<string, number>;
   const total = rows.reduce((sum, r) => sum + Number(r.n), 0);
   return {
     alle: total,
-    neu_eingegangen: byStatus.neu_eingegangen ?? 0,
+    [NEW_ARRIVALS_TAB]: Number(newArrivals?.n ?? 0),
     in_bearbeitung: byStatus.in_bearbeitung ?? 0,
     [APPROVED_PORTAL_TAB]: Number(approved?.n ?? 0),
     inaktiv: byStatus.inaktiv ?? 0,
@@ -190,7 +202,12 @@ export async function getCandidates(tab: string, search?: string) {
         "id, first_name, last_name, email, anonymized_title, status, location, hourly_rate_net, availability_date, created_at, updated_at, last_recruiter_action_at, claimed_by_profile_id, claimed_at, cv_file_path, assigned_recruiter:profiles(full_name)"
       )
       .order("updated_at", { ascending: false });
-    if (tab !== "alle" && tab !== MISSING_DOCUMENTS_TAB && tab !== APPROVED_PORTAL_TAB) {
+    if (
+      tab !== "alle" &&
+      tab !== MISSING_DOCUMENTS_TAB &&
+      tab !== APPROVED_PORTAL_TAB &&
+      tab !== NEW_ARRIVALS_TAB
+    ) {
       query = query.eq("status", tab as CandidateStatus);
     }
     if (search) {
@@ -214,6 +231,9 @@ export async function getCandidates(tab: string, search?: string) {
     }
     if (tab === APPROVED_PORTAL_TAB) {
       rows = rows.filter((row) => getDemoPortalProfile(row.id)?.status === "approved");
+    }
+    if (tab === NEW_ARRIVALS_TAB) {
+      rows = rows.filter((row) => isNewInRecruiterView(row.created_at));
     }
     return rows.map((row) => {
       const claimed = row.claimed_by_profile_id ? profilesById.get(row.claimed_by_profile_id) : null;
@@ -244,6 +264,8 @@ export async function getCandidates(tab: string, search?: string) {
     filters.push(missingDocumentsWhere());
   } else if (tab === APPROVED_PORTAL_TAB) {
     filters.push(eq(candidatePortalProfiles.status, "approved"));
+  } else if (tab === NEW_ARRIVALS_TAB) {
+    filters.push(sql`${candidates.createdAt} > now() - interval '3 days'`);
   } else if (tab !== "alle") {
     filters.push(eq(candidates.status, tab as CandidateStatus));
   }
