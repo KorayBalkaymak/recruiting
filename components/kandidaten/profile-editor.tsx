@@ -119,13 +119,15 @@ export function ProfileEditor({
         </p>
       </div>
 
-      <div className="mx-auto w-full max-w-[44rem]">
-        <DocumentPreview
-          title="Überarbeitetes Profil"
-          fileName={storedName}
-          mimeType="application/pdf"
-          href={endpoint}
-        />
+      <div className="flex w-full justify-center">
+        <div className="w-full max-w-[32rem]">
+          <DocumentPreview
+            title="Überarbeitetes Profil"
+            fileName={storedName}
+            mimeType="application/pdf"
+            href={endpoint}
+          />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
