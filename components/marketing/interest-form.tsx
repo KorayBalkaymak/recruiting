@@ -37,7 +37,7 @@ export function MarketplaceInterestForm({
 
   if (done) {
     return (
-      <div className={`bg-[#E4572E] text-white ${compact ? "px-3.5 py-4" : "px-5 py-6"}`}>
+      <div className={`bg-[#E4572E] text-white ${compact ? "flex h-full flex-col justify-center px-3.5 py-3" : "px-5 py-6"}`}>
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Gesendet</p>
         <p className={`mt-2 text-white ${compact ? "text-[12px] leading-5" : "text-sm leading-6"}`}>
           Danke. Ihre Anfrage zu {displayName} ist beim Recruiting-Team eingegangen.
@@ -55,7 +55,7 @@ export function MarketplaceInterestForm({
 
   return (
     <form
-      className={`flex flex-col bg-[#E4572E] text-white ${compact ? "gap-1.5 p-3.5" : "gap-3 p-5"}`}
+      className={`flex flex-col bg-[#E4572E] text-white ${compact ? "min-h-full gap-1 p-3" : "gap-3 p-5"}`}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -84,11 +84,11 @@ export function MarketplaceInterestForm({
         Interesse an diesem Kandidaten
       </p>
       {compact ? (
-        <p className="font-heading text-[1.05rem] leading-tight text-white">{displayName}</p>
+        <p className="font-heading text-[0.95rem] leading-tight text-white">{displayName}</p>
       ) : (
         <h1 className="text-[1.45rem] font-normal tracking-tight text-white">{displayName}</h1>
       )}
-      {roleLine ? <p className={compact ? "text-[11px] text-white/80" : "text-[13px] text-white/80"}>{roleLine}</p> : null}
+      {compact ? null : roleLine ? <p className="text-[13px] text-white/80">{roleLine}</p> : null}
       {compact ? null : (
         <p className="text-sm leading-6 text-white/85">
           Formular ausfüllen — die Anfrage geht an das Recruiting-Team.
@@ -102,7 +102,7 @@ export function MarketplaceInterestForm({
         <span className="font-medium text-white">Ansprechpartner</span>
         <input name="contactName" required className={inputClass} />
       </label>
-      <div className={compact ? "grid gap-1.5" : "grid gap-3 sm:grid-cols-2"}>
+      <div className={compact ? "grid grid-cols-2 gap-1.5" : "grid gap-3 sm:grid-cols-2"}>
         <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
           <span className="font-medium text-white">E-Mail</span>
           <input name="email" type="email" required className={inputClass} />
@@ -118,7 +118,7 @@ export function MarketplaceInterestForm({
           name="message"
           required
           minLength={10}
-          rows={compact ? 3 : 4}
+          rows={compact ? 2 : 4}
           placeholder="Wofür suchen Sie dieses Profil?"
           className="border border-white/30 bg-white px-3 py-2 text-[#0A111B] placeholder:text-[#0A111B]/45"
         />
