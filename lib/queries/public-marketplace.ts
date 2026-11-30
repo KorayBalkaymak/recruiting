@@ -1,13 +1,15 @@
 import "server-only";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   candidateDocuments,
   candidatePortalProfiles,
   candidateSearchProfiles,
+  candidateTerms,
   candidates,
 } from "@/lib/db/schema";
+import { num } from "@/lib/db/crm";
 import { isDemoMode } from "@/lib/demo/mode";
 import { demoHasOriginalDocument } from "@/lib/candidate/cv-upload";
 import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
@@ -39,9 +41,15 @@ function demoMarketplace(): PublicMarketplaceProfile[] {
     profiles.push({
       id,
       displayName: publicDisplayName(id, row.anonymized_profile),
-      desiredRole: asText(row.anonymized_title),
-      city: asText(row.location),
-      country: "Deutschland",
+      desiredRole: asText(portal.desiredRole) || asText(row.anonymized_title),
+      city: asText(portal.city) || asText(row.location),
+      postalCode: asText(portal.postalCode),
+      country: asText(portal.country) || "Deutschland",
+      hourlyRateNet: portal.hourlyRateNet,
+      availabilityDate: asText(portal.availabilityDate),
+      skills: portal.skills,
+      keywords: portal.keywords,
+      qualifications: portal.qualifications,
       hasExpose: true,
     });
   }
@@ -74,9 +82,12 @@ export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}
         anonymizedTitle: candidates.anonymizedTitle,
         anonymizedProfile: candidates.anonymizedProfile,
         city: candidateSearchProfiles.city,
+        postalCode: candidateSearchProfiles.postalCode,
         country: candidateSearchProfiles.country,
         location: candidates.location,
         desiredRole: candidateSearchProfiles.desiredRole,
+        hourlyRateNet: candidates.hourlyRateNet,
+        availabilityDate: candidates.availabilityDate,
       })
       .from(candidatePortalProfiles)
       .innerJoin(candidates, eq(candidates.id, candidatePortalProfiles.candidateId))
@@ -96,14 +107,49 @@ export async function listPublicMarketplace(filter: PublicMarketplaceFilter = {}
       .orderBy(desc(candidatePortalProfiles.updatedAt))
       .limit(100);
 
-    const all: PublicMarketplaceProfile[] = rows.map((row) => ({
-      id: row.candidateId,
-      displayName: publicDisplayName(row.candidateId, row.anonymizedProfile),
-      desiredRole: row.anonymizedTitle || row.desiredRole,
-      city: row.city || row.location,
-      country: row.country,
-      hasExpose: true,
-    }));
+    const ids = rows.map((row) => row.candidateId);
+    const termRows =
+      ids.length === 0
+        ? []
+        : await db
+            .select({
+              candidateId: candidateTerms.candidateId,
+              kind: candidateTerms.kind,
+              term: candidateTerms.term,
+            })
+            .from(candidateTerms)
+            .where(inArray(candidateTerms.candidateId, ids));
+
+    const termsById = new Map<string, { skills: string[]; keywords: string[]; qualifications: string[] }>();
+    for (const row of termRows) {
+      const bucket = termsById.get(row.candidateId) ?? {
+        skills: [],
+        keywords: [],
+        qualifications: [],
+      };
+      if (row.kind === "skill") bucket.skills.push(row.term);
+      if (row.kind === "keyword") bucket.keywords.push(row.term);
+      if (row.kind === "qualification") bucket.qualifications.push(row.term);
+      termsById.set(row.candidateId, bucket);
+    }
+
+    const all: PublicMarketplaceProfile[] = rows.map((row) => {
+      const terms = termsById.get(row.candidateId);
+      return {
+        id: row.candidateId,
+        displayName: publicDisplayName(row.candidateId, row.anonymizedProfile),
+        desiredRole: row.anonymizedTitle || row.desiredRole,
+        city: row.city || row.location,
+        postalCode: row.postalCode,
+        country: row.country,
+        hourlyRateNet: num(row.hourlyRateNet),
+        availabilityDate: row.availabilityDate,
+        skills: terms?.skills ?? [],
+        keywords: terms?.keywords ?? [],
+        qualifications: terms?.qualifications ?? [],
+        hasExpose: true,
+      };
+    });
 
     return {
       profiles: applyFilter(all, filter),

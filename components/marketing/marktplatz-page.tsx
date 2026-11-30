@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { PublicMarketplaceFilter } from "@/lib/marketplace/public-profiles";
 import { listPublicMarketplace } from "@/lib/queries/public-marketplace";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 export async function MarktplatzPage({
   searchParams,
@@ -96,9 +97,39 @@ export async function MarktplatzPage({
                     <h2 className="landing-ink font-heading text-[1.05rem] font-normal tracking-tight">
                       {profile.displayName}
                     </h2>
-                    <p className="text-[12px] text-ink-muted">
-                      {[profile.city, profile.country].filter(Boolean).join(", ") || "Standort auf Anfrage"}
-                    </p>
+                    <dl className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[11px] leading-4">
+                      <div>
+                        <dt className="uppercase tracking-[0.1em] text-ink-muted">Standort</dt>
+                        <dd className="mt-0.5 text-ink">
+                          {[profile.city, profile.postalCode].filter(Boolean).join(", ") ||
+                            profile.country ||
+                            "Auf Anfrage"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="uppercase tracking-[0.1em] text-ink-muted">Stundensatz</dt>
+                        <dd className="mt-0.5 text-ink">
+                          {profile.hourlyRateNet != null
+                            ? `${formatCurrency(profile.hourlyRateNet)} / Std.`
+                            : "—"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="uppercase tracking-[0.1em] text-ink-muted">Verfügbar ab</dt>
+                        <dd className="mt-0.5 text-ink">
+                          {profile.availabilityDate ? formatDate(profile.availabilityDate) : "—"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="uppercase tracking-[0.1em] text-ink-muted">Tätigkeit</dt>
+                        <dd className="mt-0.5 text-ink">{profile.desiredRole || "—"}</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-1.5 flex flex-col gap-1">
+                      <CardChips label="Skills" values={profile.skills} />
+                      <CardChips label="Schlagworte" values={profile.keywords} />
+                      <CardChips label="Qualifikationen" values={profile.qualifications} />
+                    </div>
                     <div className="mt-2.5 flex flex-col items-stretch gap-1.5">
                       {profile.hasExpose ? (
                         <a
@@ -130,5 +161,14 @@ export async function MarktplatzPage({
         </div>
       </footer>
     </div>
+  );
+}
+
+function CardChips({ label, values }: { label: string; values: string[] }) {
+  return (
+    <p className="text-[11px] leading-4">
+      <span className="uppercase tracking-[0.1em] text-ink-muted">{label}: </span>
+      <span className="text-ink">{values.length > 0 ? values.join(", ") : "—"}</span>
+    </p>
   );
 }

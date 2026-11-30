@@ -3,7 +3,13 @@ export type PublicMarketplaceProfile = {
   displayName: string;
   desiredRole: string | null;
   city: string | null;
+  postalCode: string | null;
   country: string | null;
+  hourlyRateNet: number | null;
+  availabilityDate: string | null;
+  skills: string[];
+  keywords: string[];
+  qualifications: string[];
   hasExpose: boolean;
 };
 
@@ -38,7 +44,10 @@ export function normalizeBerufFilter(value: string | undefined | null) {
 }
 
 export function matchesPublicMarketplaceFilter(
-  profile: Pick<PublicMarketplaceProfile, "desiredRole" | "displayName" | "city">,
+  profile: Pick<
+    PublicMarketplaceProfile,
+    "desiredRole" | "displayName" | "city" | "skills" | "keywords" | "qualifications"
+  >,
   filter: PublicMarketplaceFilter
 ): boolean {
   const beruf = normalizeBerufFilter(filter.beruf).toLowerCase();
@@ -49,7 +58,14 @@ export function matchesPublicMarketplaceFilter(
   const q = filter.q?.trim().toLowerCase() ?? "";
   if (!q) return true;
 
-  const haystack = [profile.desiredRole, profile.displayName, profile.city]
+  const haystack = [
+    profile.desiredRole,
+    profile.displayName,
+    profile.city,
+    ...(profile.skills ?? []),
+    ...(profile.keywords ?? []),
+    ...(profile.qualifications ?? []),
+  ]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
