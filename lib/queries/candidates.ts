@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import {
   candidateAccounts,
   candidateDocuments,
+  candidatePortalProfiles,
   candidates,
   profiles,
   vacancies,
@@ -36,6 +37,7 @@ export type CandidateListItem = {
   assigned_recruiter: { full_name: string } | null;
   claimed_by: { id: string; full_name: string } | null;
   claimed_at: string | null;
+  portal_status: string | null;
 };
 
 const statusOrder: CandidateStatus[] = [
@@ -104,6 +106,7 @@ function mapListRow(r: {
   claimedById: string | null;
   claimedByName: string | null;
   claimedAt: Date | string | null;
+  portalStatus?: string | null;
 }): CandidateListItem {
   return {
     id: r.id,
@@ -121,6 +124,7 @@ function mapListRow(r: {
     assigned_recruiter: r.recruiterName ? { full_name: r.recruiterName } : null,
     claimed_by: r.claimedById && r.claimedByName ? { id: r.claimedById, full_name: r.claimedByName } : null,
     claimed_at: toIso(r.claimedAt),
+    portal_status: r.portalStatus ?? null,
   };
 }
 
@@ -218,6 +222,7 @@ export async function getCandidates(tab: string, search?: string) {
         assigned_recruiter: row.assigned_recruiter,
         claimed_by: claimed ? { id: claimed.id, full_name: claimed.full_name } : null,
         claimed_at: row.claimed_at ?? null,
+        portal_status: null,
       };
     });
   }
@@ -259,9 +264,11 @@ export async function getCandidates(tab: string, search?: string) {
         createdAt: candidates.createdAt,
         updatedAt: candidates.updatedAt,
         recruiterName: assigned.fullName,
+        portalStatus: candidatePortalProfiles.status,
       })
       .from(candidates)
       .leftJoin(assigned, eq(assigned.id, candidates.assignedRecruiterId))
+      .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
       .where(where)
       .orderBy(desc(candidates.updatedAt));
 
@@ -294,10 +301,12 @@ export async function getCandidates(tab: string, search?: string) {
       claimedById: claimed.id,
       claimedByName: claimed.fullName,
       claimedAt: candidates.claimedAt,
+      portalStatus: candidatePortalProfiles.status,
     })
     .from(candidates)
     .leftJoin(assigned, eq(assigned.id, candidates.assignedRecruiterId))
     .leftJoin(claimed, eq(claimed.id, candidates.claimedByProfileId))
+    .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
     .where(where)
     .orderBy(desc(candidates.updatedAt));
 

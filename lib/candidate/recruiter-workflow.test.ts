@@ -99,6 +99,12 @@ describe("recruiter inactivity warning", () => {
     assert.equal(warning.label, "Noch nicht bearbeitet");
   });
 
+  it("does not flag marketplace-approved candidates as unprocessed", () => {
+    const warning = recruiterInactivity(null, now, { portalStatus: "approved" });
+    assert.equal(warning.stale, false);
+    assert.equal(warning.label, null);
+  });
+
   it("stays quiet within three days of a recruiter action", () => {
     const warning = recruiterInactivity("2026-11-17T12:00:00.000Z", now);
     assert.equal(warning.stale, false);

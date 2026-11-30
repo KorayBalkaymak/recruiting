@@ -24,7 +24,9 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
     getStaffOriginalDocumentMeta(staff, params.id, "certificate").catch(() => null),
     getStaffOriginalDocumentMeta(staff, params.id, "expose").catch(() => null),
   ]);
-  const inactivity = recruiterInactivity(candidate.last_recruiter_action_at);
+  const inactivity = recruiterInactivity(candidate.last_recruiter_action_at, new Date(), {
+    portalStatus: portal?.status ?? null,
+  });
   const claimedBy = candidate.claimed_by ?? null;
 
   return (
@@ -63,7 +65,9 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
               </p>
             ) : (
               <p className="mt-1 text-xs text-ink-muted">
-                Letzte Recruiter-Bearbeitung {formatDateTime(candidate.last_recruiter_action_at)}
+                {portal?.status === "approved"
+                  ? "Im Kandidatenportal / Marktplatz freigegeben"
+                  : `Letzte Recruiter-Bearbeitung ${formatDateTime(candidate.last_recruiter_action_at)}`}
               </p>
             )}
           </div>

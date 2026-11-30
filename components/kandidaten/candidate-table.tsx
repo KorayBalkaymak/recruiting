@@ -54,7 +54,9 @@ export function CandidateTable({
     <ul className="flex flex-col gap-1 p-1.5 sm:p-2">
       {candidates.map((candidate) => {
         const statusInfo = candidateStatusLabels[candidate.status];
-        const inactivity = recruiterInactivity(candidate.last_recruiter_action_at);
+        const inactivity = recruiterInactivity(candidate.last_recruiter_action_at, new Date(), {
+          portalStatus: candidate.portal_status,
+        });
         return (
           <li key={candidate.id}>
             <Link

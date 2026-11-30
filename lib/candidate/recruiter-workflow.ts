@@ -24,8 +24,24 @@ export function isRegisteredWithoutUploads(input: {
 
 export function recruiterInactivity(
   lastRecruiterActionAt: string | Date | null | undefined,
-  now: Date = new Date()
+  now: Date = new Date(),
+  options?: { portalStatus?: string | null }
 ): { stale: boolean; days: number | null; label: string | null; lastActionAt: string | null } {
+  if (options?.portalStatus === "approved") {
+    const last =
+      lastRecruiterActionAt == null
+        ? null
+        : typeof lastRecruiterActionAt === "string"
+          ? new Date(lastRecruiterActionAt)
+          : lastRecruiterActionAt;
+    return {
+      stale: false,
+      days: last ? Math.floor((now.getTime() - last.getTime()) / DAY_MS) : null,
+      label: null,
+      lastActionAt: last ? last.toISOString() : null,
+    };
+  }
+
   if (!lastRecruiterActionAt) {
     return {
       stale: true,

@@ -121,6 +121,7 @@ export async function approveCandidateForPortalAction(candidateId: string, title
     );
   }
   if (portal.status === "approved") {
+    await markCandidateRecruiterAction(candidateId);
     revalidateCandidate(candidateId);
     revalidatePath("/marktplatz");
     return { ok: true as const, already: true, publicName };
