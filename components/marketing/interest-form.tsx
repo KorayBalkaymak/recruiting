@@ -109,7 +109,7 @@ export function MarketplaceInterestForm({
         </label>
         <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
           <span className="font-medium text-white">Telefon</span>
-          <input name="phone" className={inputClass} />
+          <input name="phone" type="tel" required minLength={6} className={inputClass} />
         </label>
       </div>
       <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>

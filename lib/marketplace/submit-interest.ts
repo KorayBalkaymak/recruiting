@@ -19,7 +19,7 @@ export type MarketplaceInterestInput = {
   companyName: string;
   contactName: string;
   email: string;
-  phone?: string;
+  phone: string;
   location?: string;
   message: string;
 };
@@ -50,6 +50,7 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("Bitte eine gültige E-Mail-Adresse angeben.");
   }
+  if (phone.length < 6) throw new Error("Bitte eine Telefonnummer angeben.");
   if (message.length < 10) throw new Error("Bitte kurz beschreiben, worum es geht (mind. 10 Zeichen).");
 
   const profile = await getPublicMarketplaceProfile(candidateId);
