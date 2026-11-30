@@ -7,7 +7,18 @@ import { DocumentPreview } from "@/components/kandidaten/document-preview";
 import { approveCandidateForPortalAction } from "@/app/(app)/kandidaten/actions";
 import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
 import { portalStatusLabels } from "@/lib/candidate/status-labels";
-import { cn } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
+
+export type PortalReleaseFacts = {
+  desiredRole: string | null;
+  city: string | null;
+  postalCode: string | null;
+  hourlyRateNet: number | null;
+  availabilityDate: string | null;
+  skills: string[];
+  keywords: string[];
+  qualifications: string[];
+};
 
 export function ProfileEditor({
   candidateId,
@@ -15,12 +26,14 @@ export function ProfileEditor({
   portalStatus,
   exposeFileName,
   initialPublicName,
+  facts,
 }: {
   candidateId: string;
   initialTitle: string | null;
   portalStatus: PortalProfileStatus | null;
   exposeFileName: string | null;
   initialPublicName: string | null;
+  facts: PortalReleaseFacts | null;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(initialTitle ?? "");
@@ -119,6 +132,33 @@ export function ProfileEditor({
         </p>
       </div>
 
+      {facts ? (
+        <div className="flex flex-col gap-3 border border-white/20 bg-black/10 p-3">
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Fact label="Tätigkeit" value={facts.desiredRole} />
+            <Fact
+              label="Standort"
+              value={[facts.city, facts.postalCode].filter(Boolean).join(", ") || null}
+            />
+            <Fact
+              label="Stundensatz (netto)"
+              value={
+                facts.hourlyRateNet != null ? `${formatCurrency(facts.hourlyRateNet)} / Std.` : null
+              }
+            />
+            <Fact
+              label="Verfügbar ab"
+              value={facts.availabilityDate ? formatDate(facts.availabilityDate) : null}
+            />
+          </dl>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <ChipList label="Skills" values={facts.skills} />
+            <ChipList label="Schlagworte" values={facts.keywords} />
+            <ChipList label="Qualifikationen" values={facts.qualifications} />
+          </div>
+        </div>
+      ) : null}
+
       <div className="flex w-full justify-center">
         <div className="w-full max-w-[32rem]">
           <DocumentPreview
@@ -198,6 +238,34 @@ export function ProfileEditor({
             : "Ohne bearbeitetes PDF keine Veröffentlichung."}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string | null | undefined }) {
+  return (
+    <div>
+      <dt className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/65">{label}</dt>
+      <dd className="mt-0.5 text-sm text-white">{value?.trim() ? value : "—"}</dd>
+    </div>
+  );
+}
+
+function ChipList({ label, values }: { label: string; values: string[] }) {
+  return (
+    <div>
+      <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/65">{label}</p>
+      {values.length === 0 ? (
+        <p className="mt-1 text-sm text-white/70">—</p>
+      ) : (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {values.map((value, index) => (
+            <span key={`${label}-${value}-${index}`} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs text-white">
+              {value}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

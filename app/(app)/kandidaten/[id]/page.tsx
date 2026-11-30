@@ -97,6 +97,20 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
         portalStatus={portal?.status ?? null}
         exposeFileName={exposeMeta?.fileName ?? null}
         initialPublicName={readStoredPublicName(candidate.anonymized_profile)}
+        facts={
+          portal
+            ? {
+                desiredRole: portal.desiredRole,
+                city: portal.city,
+                postalCode: portal.postalCode,
+                hourlyRateNet: portal.hourlyRateNet,
+                availabilityDate: portal.availabilityDate,
+                skills: portal.skills,
+                keywords: portal.keywords,
+                qualifications: portal.qualifications,
+              }
+            : null
+        }
       />
 
       <div className="crm-panel">
