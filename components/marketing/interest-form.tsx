@@ -127,7 +127,7 @@ export function MarketplaceInterestForm({
       <button
         type="submit"
         disabled={isPending}
-        className={`mt-1 inline-flex items-center justify-center bg-[#141C6B] px-5 font-semibold uppercase tracking-[0.04em] text-white disabled:opacity-50 ${
+        className={`mt-1 inline-flex items-center justify-center bg-white px-5 font-semibold uppercase tracking-[0.04em] text-[#0A111B] disabled:opacity-50 ${
           compact ? "min-h-8 text-[11px]" : "min-h-11 text-[13px]"
         }`}
       >
