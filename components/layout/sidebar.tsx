@@ -11,7 +11,6 @@ type SidebarProps = {
 };
 
 const groups: { label: string; hrefs: string[] }[] = [
-  { label: "Übersicht", hrefs: ["/uebersicht"] },
   { label: "Talente", hrefs: ["/kandidaten"] },
   { label: "Mandate", hrefs: ["/kunden", "/vakanzen", "/anfragen", "/einreichungen"] },
   { label: "Dokumente", hrefs: ["/unterlagen", "/vertraege"] },
@@ -19,8 +18,7 @@ const groups: { label: string; hrefs: string[] }[] = [
 ];
 
 function isActivePath(pathname: string, href: string) {
-  if (href === "/uebersicht") return pathname === "/uebersicht";
-  return pathname.startsWith(href);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function Sidebar({ openRequestsCount = 0, canManageUsers = false }: SidebarProps) {

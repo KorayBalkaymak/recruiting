@@ -1,5 +1,4 @@
 import {
-  LayoutDashboard,
   Users,
   Building2,
   Briefcase,
@@ -10,19 +9,19 @@ import {
   Calculator,
   BarChart3,
   UserCog,
+  type LucideIcon,
 } from "lucide-react";
 
 export type NavItem = {
   label: string;
   href: string;
-  icon: typeof LayoutDashboard;
+  icon: LucideIcon;
   badgeCountKey?: "openRequests";
   /** When true, only user managers (admin / Geschäftsleitung) see this item. */
   requiresUserManager?: boolean;
 };
 
 export const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/uebersicht", icon: LayoutDashboard },
   { label: "Kandidaten", href: "/kandidaten", icon: Users },
   { label: "Kunden", href: "/kunden", icon: Building2 },
   { label: "Vakanzen", href: "/vakanzen", icon: Briefcase },
