@@ -10,14 +10,14 @@ export function PipelineFunnelChart({
   return (
     <ResponsiveContainer width="100%" height={260}>
       <BarChart data={data} margin={{ top: 8, right: 16, left: -16, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#E8EDF1" vertical={false} />
-        <XAxis dataKey="stage" tick={{ fontSize: 11, fill: "#626D78" }} axisLine={{ stroke: "#E8EDF1" }} />
-        <YAxis tick={{ fontSize: 11, fill: "#626D78" }} axisLine={false} tickLine={false} allowDecimals={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#E8E4DC" vertical={false} />
+        <XAxis dataKey="stage" tick={{ fontSize: 11, fill: "#0A111B99" }} axisLine={{ stroke: "#E8E4DC" }} />
+        <YAxis tick={{ fontSize: 11, fill: "#0A111B99" }} axisLine={false} tickLine={false} allowDecimals={false} />
         <Tooltip
-          contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #E8EDF1" }}
-          cursor={{ fill: "#FAFBFC" }}
+          contentStyle={{ fontSize: 12, border: "1px solid #E8E4DC", background: "#F7F4EE" }}
+          cursor={{ fill: "#F7F4EE" }}
         />
-        <Bar dataKey="count" fill="#E4572E" radius={[4, 4, 0, 0]} maxBarSize={48} />
+        <Bar dataKey="count" fill="#E4572E" radius={[0, 0, 0, 0]} maxBarSize={48} />
       </BarChart>
     </ResponsiveContainer>
   );

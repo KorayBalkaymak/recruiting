@@ -6,8 +6,8 @@ import { isDemoMode } from "@/lib/demo/mode";
 import { getVacancyTabCounts } from "@/lib/queries/vacancies";
 import { PipelineFunnelChart } from "@/components/reporting/pipeline-funnel-chart";
 import { TopCustomersChart } from "@/components/reporting/top-customers-chart";
-import { PageHeader } from "@/components/ui/page-header";
-import { Panel } from "@/components/ui/panel";
+import { DeskHero } from "@/components/ui/desk-hero";
+import { cn } from "@/lib/utils";
 
 const stageLabels: Record<string, string> = {
   neue_anfrage: "Neue Anfragen",
@@ -74,39 +74,66 @@ export default async function ReportingPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
+      <DeskHero
+        kicker="Steuerung"
         title="Reporting"
-        description="Kennzahlen zur Recruiting-Pipeline."
+        description="Kennzahlen zur Recruiting-Pipeline — Anfragen, Bearbeitung und Besetzung."
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KpiCard label="Neue Anfragen" value={String(tabCounts.neue_anfrage ?? 0)} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <KpiCard label="Neue Anfragen" value={String(tabCounts.neue_anfrage ?? 0)} featured />
         <KpiCard label="Vakanzen in Bearbeitung" value={String(tabCounts.in_bearbeitung)} />
         <KpiCard label="Besetzte Vakanzen" value={String(tabCounts.besetzt ?? 0)} />
       </div>
 
-      <Panel className="p-5">
-        <h2 className="mb-3 text-sm font-medium tracking-tight text-ink">Vakanzen-Pipeline</h2>
+      <section className="overflow-hidden border border-[#E8E4DC] bg-white p-5">
+        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
+          Vakanzen-Pipeline
+        </p>
         <PipelineFunnelChart data={funnelData} />
-      </Panel>
+      </section>
 
-      <Panel className="p-5">
-        <h2 className="mb-3 text-sm font-medium tracking-tight text-ink">Top-Kunden nach offenen Vakanzen</h2>
+      <section className="overflow-hidden border border-[#E8E4DC] bg-white p-5">
+        <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
+          Top-Kunden nach offenen Vakanzen
+        </p>
         {topCustomers.length === 0 ? (
-          <p className="py-8 text-center text-sm text-ink-muted">Keine offenen Vakanzen vorhanden.</p>
+          <p className="py-8 text-center text-sm text-[#0A111B]/55">Keine offenen Vakanzen vorhanden.</p>
         ) : (
           <TopCustomersChart data={topCustomers} />
         )}
-      </Panel>
+      </section>
     </div>
   );
 }
 
-function KpiCard({ label, value }: { label: string; value: string }) {
+function KpiCard({
+  label,
+  value,
+  featured = false,
+}: {
+  label: string;
+  value: string;
+  featured?: boolean;
+}) {
   return (
-    <Panel className="p-5">
-      <p className="text-xs text-ink-muted">{label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight text-ink">{value}</p>
-    </Panel>
+    <div
+      className={cn(
+        "p-5",
+        featured
+          ? "bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white"
+          : "border border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B]"
+      )}
+    >
+      <p
+        className={cn(
+          "text-[11px] font-medium uppercase tracking-[0.16em]",
+          featured ? "text-[#E4572E]" : "text-[#0A111B]/50"
+        )}
+      >
+        {label}
+      </p>
+      <p className="mt-2 font-heading text-[2rem] font-normal tracking-tight">{value}</p>
+    </div>
   );
 }

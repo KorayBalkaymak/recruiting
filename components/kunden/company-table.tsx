@@ -9,8 +9,8 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
   if (companies.length === 0) {
     return (
       <div className="px-5 py-16 text-center">
-        <p className="text-sm font-medium text-ink">Keine Kunden in dieser Ansicht</p>
-        <p className="mt-1 text-sm text-ink-muted">Passe den Tab oder Filter an.</p>
+        <p className="text-sm font-medium text-[#0A111B]">Keine Kunden in dieser Ansicht</p>
+        <p className="mt-1 text-sm text-[#0A111B]/55">Passe den Tab oder Filter an.</p>
       </div>
     );
   }
@@ -19,29 +19,29 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
     <div className="scrollbar-thin overflow-x-auto">
       <table className="w-full min-w-[860px] text-sm">
         <thead>
-          <tr className="border-b border-surface-border text-left text-xs text-ink-muted">
-            <th className="px-5 py-3 font-medium">Unternehmen</th>
-            <th className="px-5 py-3 font-medium">Status</th>
-            <th className="px-5 py-3 font-medium">Offene Vakanzen</th>
-            <th className="px-5 py-3 font-medium">KAM</th>
-            <th className="px-5 py-3 font-medium">Letzter Kontakt</th>
+          <tr className="border-b border-[#E8E4DC] bg-[#F7F4EE] text-left text-[11px] font-medium uppercase tracking-[0.12em] text-[#0A111B]/50">
+            <th className="px-5 py-3">Unternehmen</th>
+            <th className="px-5 py-3">Status</th>
+            <th className="px-5 py-3">Offene Vakanzen</th>
+            <th className="px-5 py-3">KAM</th>
+            <th className="px-5 py-3">Letzter Kontakt</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-surface-border">
+        <tbody className="divide-y divide-[#E8E4DC]">
           {companies.map((company) => {
             const statusInfo = companyStatusLabels[company.status];
             return (
-              <tr key={company.id} className="group hover:bg-surface-subtle">
+              <tr key={company.id} className="group hover:bg-[#F7F4EE]">
                 <td className="px-5 py-3">
                   <Link href={`/kunden/${company.id}`} className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-light text-brand">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
                       <Building2 className="h-4 w-4" strokeWidth={1.75} />
                     </span>
                     <span>
-                      <span className="block font-medium text-ink group-hover:text-brand">
+                      <span className="block font-medium text-[#0A111B] group-hover:text-[#E4572E]">
                         {company.name}
                       </span>
-                      <span className="block text-xs text-ink-muted">
+                      <span className="block text-xs text-[#0A111B]/55">
                         {company.industry ?? "–"} · {company.city ?? "–"}
                       </span>
                     </span>
@@ -51,24 +51,24 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
                   <Link href={`/kunden/${company.id}`} className="block">
                     <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                     {typeof company.months_without_vacancy === "number" && (
-                      <span className="ml-2 text-xs text-ink-muted">
+                      <span className="ml-2 text-xs text-[#0A111B]/50">
                         seit {company.months_without_vacancy} Mon.
                       </span>
                     )}
                   </Link>
                 </td>
                 <td className="px-5 py-3">
-                  <Link href={`/kunden/${company.id}`} className="block text-ink">
+                  <Link href={`/kunden/${company.id}`} className="block font-medium text-[#0A111B]">
                     {company.open_vacancies_count}
                   </Link>
                 </td>
                 <td className="px-5 py-3">
-                  <Link href={`/kunden/${company.id}`} className="block text-ink-muted">
+                  <Link href={`/kunden/${company.id}`} className="block text-[#0A111B]/65">
                     {company.assigned_kam?.full_name ?? "–"}
                   </Link>
                 </td>
                 <td className="px-5 py-3">
-                  <Link href={`/kunden/${company.id}`} className="block text-ink-muted">
+                  <Link href={`/kunden/${company.id}`} className="block text-[#0A111B]/65">
                     {formatDate(company.last_contact_at)}
                   </Link>
                 </td>

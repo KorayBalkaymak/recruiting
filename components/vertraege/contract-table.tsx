@@ -36,7 +36,7 @@ export function ContractTable({
 
   if (contracts.length === 0 && vaultDocuments.length === 0) {
     return (
-      <p className="px-5 py-16 text-center text-sm text-ink-muted">
+      <p className="px-5 py-16 text-center text-sm text-[#0A111B]/55">
         Noch keine Verträge vorhanden. Lade oben rechts ein Dokument hoch oder erstelle einen Vertrag aus
         einer besetzten Vakanz.
       </p>
@@ -56,19 +56,19 @@ export function ContractTable({
     <div className="scrollbar-thin overflow-x-auto">
       <table className="w-full min-w-[980px] text-sm">
         <thead>
-          <tr className="border-b border-surface-border text-left text-xs text-ink-muted">
-            <th className="px-5 py-3 font-medium">Vertrag</th>
-            <th className="px-5 py-3 font-medium">Kunde</th>
-            <th className="px-5 py-3 font-medium">Kandidat</th>
-            <th className="px-5 py-3 font-medium">Start</th>
-            <th className="px-5 py-3 font-medium">Honorar</th>
-            <th className="px-5 py-3 font-medium">Dokumente</th>
-            <th className="px-5 py-3 font-medium">Status</th>
+          <tr className="border-b border-[#E8E4DC] bg-[#F7F4EE] text-left text-[11px] font-medium uppercase tracking-[0.12em] text-[#0A111B]/50">
+            <th className="px-5 py-3">Vertrag</th>
+            <th className="px-5 py-3">Kunde</th>
+            <th className="px-5 py-3">Kandidat</th>
+            <th className="px-5 py-3">Start</th>
+            <th className="px-5 py-3">Honorar</th>
+            <th className="px-5 py-3">Dokumente</th>
+            <th className="px-5 py-3">Status</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-surface-border">
+        <tbody className="divide-y divide-[#E8E4DC]">
           {vaultDocuments.map((doc) => (
-            <tr key={`vault-${doc.id}`} className="hover:bg-surface-subtle">
+            <tr key={`vault-${doc.id}`} className="hover:bg-[#F7F4EE]">
               <td className="px-5 py-3">
                 <a
                   href={`/api/vertraege/dokumente/${doc.id}`}
@@ -107,7 +107,7 @@ export function ContractTable({
             </tr>
           ))}
           {contracts.map((c) => (
-            <tr key={c.id} className="hover:bg-surface-subtle">
+            <tr key={c.id} className="hover:bg-[#F7F4EE]">
               <td className="px-5 py-3 font-medium text-ink">{c.contract_number}</td>
               <td className="px-5 py-3 text-ink">{c.company?.name ?? "–"}</td>
               <td className="px-5 py-3 text-ink">

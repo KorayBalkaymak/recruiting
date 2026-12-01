@@ -6,6 +6,8 @@ import { candidates, companies, vacancies, vacancySubmissions } from "@/lib/db/s
 import { num, toIsoRequired } from "@/lib/db/crm";
 import { isDemoMode } from "@/lib/demo/mode";
 import { Badge } from "@/components/ui/badge";
+import { DeskHero } from "@/components/ui/desk-hero";
+import { DeskTabs } from "@/components/ui/desk-tabs";
 import { submissionStatusLabels } from "@/lib/labels";
 import { formatCurrency, formatDate, initials } from "@/lib/utils";
 
@@ -19,7 +21,27 @@ const statusFilters = [
   { value: "abgelehnt", label: "Abgelehnt" },
 ] as const;
 
-async function getSubmissions(status: string) {
+type SubmissionRow = {
+  id: string;
+  match_score: number | null;
+  status: string;
+  submitted_at: string | null;
+  created_at: string;
+  candidate: {
+    id: string;
+    first_name: string | null;
+    last_name: string | null;
+    anonymized_title: string | null;
+    hourly_rate_net: number | null;
+  };
+  vacancy: {
+    id: string;
+    title: string | null;
+    company: { id: string; name: string | null } | null;
+  };
+};
+
+async function getSubmissions(status: string): Promise<SubmissionRow[]> {
   if (isDemoMode()) {
     const supabase = createClient();
     let query = supabase
@@ -34,7 +56,7 @@ async function getSubmissions(status: string) {
       query = query.eq("status", status);
     }
     const { data } = await query;
-    return data ?? [];
+    return (data ?? []) as SubmissionRow[];
   }
 
   const db = getDb();
@@ -95,47 +117,47 @@ export default async function EinreichungenPage({
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-xl font-semibold text-ink">Einreichungen</h1>
-        <p className="text-sm text-ink-muted">Kandidaten-Einreichungen über alle Vakanzen hinweg.</p>
-      </div>
+      <DeskHero
+        kicker="Matching"
+        title="Einreichungen"
+        description="Kandidaten-Einreichungen über alle Vakanzen hinweg — Status und Match auf einen Blick."
+      />
 
-      <div className="flex flex-wrap gap-1.5">
-        {statusFilters.map((f) => (
-          <Link
-            key={f.value}
-            href={f.value === "alle" ? "/einreichungen" : `/einreichungen?status=${f.value}`}
-            className={
-              status === f.value
-                ? "border border-brand bg-brand-light px-3 py-1.5 text-xs font-medium text-brand-deep"
-                : "border border-surface-border px-3 py-1.5 text-xs text-ink-muted hover:border-brand hover:text-brand-deep"
-            }
-          >
-            {f.label}
-          </Link>
-        ))}
-      </div>
+      <DeskTabs
+        items={statusFilters.map((f) => ({
+          href: f.value === "alle" ? "/einreichungen" : `/einreichungen?status=${f.value}`,
+          label: f.label,
+          active: status === f.value,
+        }))}
+      />
 
-      <div className="rounded-lg border border-surface-border bg-white shadow-panel">
+      <section className="overflow-hidden border border-[#E8E4DC] bg-white">
+        <div className="flex items-center justify-between bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-2.5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">Liste</p>
+          <p className="text-[11px] text-[#E4572E]">{submissions.length} sichtbar</p>
+        </div>
         {submissions.length === 0 ? (
-          <p className="px-5 py-16 text-center text-sm text-ink-muted">
+          <p className="px-5 py-16 text-center text-sm text-[#0A111B]/55">
             Keine Einreichungen in dieser Ansicht.
           </p>
         ) : (
-          <ul className="divide-y divide-surface-border">
-            {submissions.map((s: any) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+          <ul className="divide-y divide-[#E8E4DC]">
+            {submissions.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-[#F7F4EE]">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-light text-xs font-semibold text-brand">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-xs font-semibold text-white">
                     {initials(s.candidate?.first_name, s.candidate?.last_name)}
                   </span>
                   <div>
-                    <Link href={`/kandidaten/${s.candidate?.id}`} className="font-medium text-ink hover:text-brand">
+                    <Link
+                      href={`/kandidaten/${s.candidate?.id}`}
+                      className="font-medium text-[#0A111B] hover:text-[#E4572E]"
+                    >
                       {s.candidate?.first_name} {s.candidate?.last_name}
                     </Link>
-                    <p className="text-xs text-ink-muted">
+                    <p className="text-xs text-[#0A111B]/55">
                       →{" "}
-                      <Link href={`/vakanzen/${s.vacancy?.id}`} className="hover:text-brand">
+                      <Link href={`/vakanzen/${s.vacancy?.id}`} className="hover:text-[#E4572E]">
                         {s.vacancy?.title}
                       </Link>{" "}
                       · {s.vacancy?.company?.name}
@@ -143,22 +165,22 @@ export default async function EinreichungenPage({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  {s.candidate?.hourly_rate_net && (
-                    <span className="text-xs text-ink-muted">
+                  {s.candidate?.hourly_rate_net ? (
+                    <span className="text-xs text-[#0A111B]/55">
                       {formatCurrency(s.candidate.hourly_rate_net)}/Std.
                     </span>
-                  )}
-                  {s.match_score != null && <Badge variant="brand">{s.match_score}% Match</Badge>}
+                  ) : null}
+                  {s.match_score != null ? <Badge variant="brand">{s.match_score}% Match</Badge> : null}
                   <Badge variant="neutral">{submissionStatusLabels[s.status] ?? s.status}</Badge>
-                  <span className="w-16 shrink-0 text-right text-xs text-ink-muted">
+                  <span className="w-16 shrink-0 text-right text-xs text-[#0A111B]/50">
                     {formatDate(s.created_at)}
                   </span>
                 </div>
               </li>
             ))}
-            </ul>
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }
