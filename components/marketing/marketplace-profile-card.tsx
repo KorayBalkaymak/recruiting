@@ -31,13 +31,13 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
       >
         <div
           ref={frontRef}
-          className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-3 border border-[#E8E4DC] bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-4 [backface-visibility:hidden]"
+          className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-3 border border-[#E8E4DC] bg-[#F7F4EE] px-4 py-4 [backface-visibility:hidden]"
           style={{ pointerEvents: flipped ? "none" : "auto" }}
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             {profile.desiredRole || "Profil"}
           </p>
-          <h2 className="font-heading text-[1.35rem] font-normal leading-[1.1] tracking-tight text-white">
+          <h2 className="font-heading text-[1.35rem] font-normal leading-[1.1] tracking-tight text-[#0A111B]">
             {profile.displayName}
           </h2>
           <dl className="grid grid-cols-2 gap-2">
@@ -61,7 +61,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
             {profile.hasExpose ? (
               <a
                 href={`/marktplatz/${profile.id}/profil?preview=1`}
-                className="inline-flex min-h-9 items-center justify-center border border-white/70 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-white hover:text-[#0A111B]"
+                className="inline-flex min-h-9 items-center justify-center border border-[#0A111B] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0A111B] hover:bg-[#0A111B] hover:text-white"
               >
                 Profil öffnen
               </a>
@@ -98,9 +98,9 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-white/10 bg-white/[0.06] px-2 py-1.5">
-      <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-white/50">{label}</dt>
-      <dd className="mt-0.5 text-[11px] leading-4 text-white">{value}</dd>
+    <div className="border border-[#E8E4DC] bg-white px-2 py-1.5">
+      <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-[#0A111B]/50">{label}</dt>
+      <dd className="mt-0.5 text-[11px] leading-4 text-[#0A111B]">{value}</dd>
     </div>
   );
 }
@@ -108,8 +108,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 function CardChips({ label, values }: { label: string; values: string[] }) {
   return (
     <div>
-      <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-white/50">{label}</p>
-      <p className="mt-0.5 text-[11px] leading-4 text-white/90">
+      <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-[#0A111B]/50">{label}</p>
+      <p className="mt-0.5 text-[11px] leading-4 text-[#0A111B]">
         {values.length > 0 ? values.join(" · ") : "—"}
       </p>
     </div>

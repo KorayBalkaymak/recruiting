@@ -13,7 +13,7 @@ export async function MarktplatzPage({
   const { profiles, roles } = await listPublicMarketplace({ beruf, q });
 
   return (
-    <div className="landing-shell flex min-h-screen flex-col bg-[#F7F4EE]">
+    <div className="landing-shell flex min-h-screen flex-col bg-white">
       <header className="border-b border-[#E8E4DC] bg-white">
         <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
           <Link href="/" className="flex items-baseline gap-2.5 text-[#0A111B]">
@@ -46,7 +46,7 @@ export async function MarktplatzPage({
           </div>
         </section>
 
-        <section>
+        <section className="bg-white">
           <div className="landing-wrap py-8 md:py-10">
             <form
               method="get"
