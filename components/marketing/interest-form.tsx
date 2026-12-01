@@ -82,7 +82,7 @@ export function MarketplaceInterestForm({
         <button
           type="button"
           onClick={goBack}
-          className="self-start text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85 hover:text-white"
+          className="inline-flex min-h-8 w-full items-center justify-center border-2 border-white bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0A111B] hover:bg-white/90"
         >
           ← Profil wieder anschauen
         </button>
