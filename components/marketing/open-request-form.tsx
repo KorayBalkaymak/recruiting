@@ -37,6 +37,19 @@ export function MarketplaceOpenRequestForm() {
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
+        const missing = [
+          "companyName",
+          "contactName",
+          "email",
+          "phone",
+          "role",
+          "location",
+          "message",
+        ].some((name) => !String(data.get(name) ?? "").trim());
+        if (missing) {
+          setError("Bitte alle Felder ausfüllen.");
+          return;
+        }
         startTransition(async () => {
           setError(null);
           const result = await submitOpenMarketplaceRequestAction(data);
@@ -53,40 +66,48 @@ export function MarketplaceOpenRequestForm() {
       </p>
       <h1 className="text-[1.45rem] font-normal tracking-tight text-white">Trotzdem Anfrage senden</h1>
       <p className="text-sm leading-6 text-white/85">
-        Beschreiben Sie, wen Sie suchen. Die Anfrage geht an das Recruiting-Team.
+        Alle Felder sind Pflichtfelder. Die Anfrage geht an das Recruiting-Team.
       </p>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-white">Firma</span>
-        <input name="companyName" required minLength={2} className={fieldClass} />
+        <span className="font-medium text-white">Firma *</span>
+        <input name="companyName" required minLength={2} aria-required="true" className={fieldClass} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-white">Ansprechpartner</span>
-        <input name="contactName" required minLength={2} className={fieldClass} />
+        <span className="font-medium text-white">Ansprechpartner *</span>
+        <input name="contactName" required minLength={2} aria-required="true" className={fieldClass} />
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-white">E-Mail</span>
-          <input name="email" type="email" required className={fieldClass} />
+          <span className="font-medium text-white">E-Mail *</span>
+          <input name="email" type="email" required aria-required="true" className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-white">Telefon</span>
-          <input name="phone" type="tel" required minLength={6} className={fieldClass} />
+          <span className="font-medium text-white">Telefon *</span>
+          <input name="phone" type="tel" required minLength={6} aria-required="true" className={fieldClass} />
         </label>
       </div>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-white">Gesuchte Rolle</span>
-        <input name="role" required minLength={2} placeholder="z. B. Projektleiter" className={fieldClass} />
+        <span className="font-medium text-white">Gesuchte Rolle *</span>
+        <input
+          name="role"
+          required
+          minLength={2}
+          aria-required="true"
+          placeholder="z. B. Projektleiter"
+          className={fieldClass}
+        />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-white">Einsatzort</span>
-        <input name="location" required minLength={2} className={fieldClass} />
+        <span className="font-medium text-white">Einsatzort *</span>
+        <input name="location" required minLength={2} aria-required="true" className={fieldClass} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-white">Was suchen Sie?</span>
+        <span className="font-medium text-white">Was suchen Sie? *</span>
         <textarea
           name="message"
           required
           minLength={10}
+          aria-required="true"
           rows={5}
           placeholder="Profil, Skills, Zeitraum, Rahmen…"
           className="border border-white/30 bg-white px-3 py-2 text-[#0A111B] placeholder:text-[#0A111B]/45"
