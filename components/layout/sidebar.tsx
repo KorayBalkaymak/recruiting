@@ -27,7 +27,7 @@ export function Sidebar({ openRequestsCount = 0, canManageUsers = false }: Sideb
   const byHref = new Map(visibleItems.map((item) => [item.href, item]));
 
   return (
-    <aside className="flex h-full min-h-0 w-[15.5rem] shrink-0 flex-col bg-[#141414] text-white">
+    <aside className="flex h-full min-h-0 w-[15.5rem] shrink-0 flex-col bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
       <div className="flex h-[4.25rem] shrink-0 items-center gap-3 px-5">
         <div className="flex h-8 w-8 items-center justify-center bg-[#E4572E] text-[10px] font-semibold tracking-[0.14em] text-white">
           CMS
