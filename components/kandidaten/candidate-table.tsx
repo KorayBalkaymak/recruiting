@@ -27,7 +27,7 @@ export function CandidateTable({
           className={
             inverted
               ? "text-[11px] font-medium uppercase tracking-[0.18em] text-white/80"
-              : "text-[11px] font-medium uppercase tracking-[0.18em] text-[#141C6B]"
+              : "text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]"
           }
         >
           Pipeline
@@ -66,14 +66,16 @@ export function CandidateTable({
                 "group grid grid-cols-1 items-center gap-2 rounded-md px-2.5 py-1.5 transition-colors sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_auto] lg:grid-cols-[minmax(0,1.5fr)_128px_132px_118px_minmax(0,0.9fr)_24px]",
                 inverted
                   ? "border border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
-                  : "border border-[#E6E8F0] bg-white hover:border-[#141C6B]/25 hover:bg-[#FAFBFF]"
+                  : "border border-[#E8E4DC] bg-white hover:border-[#E4572E]"
               )}
             >
               <span className="flex min-w-0 items-center gap-2.5">
                 <span
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold tracking-wide text-white",
-                    inverted ? "bg-[#0A111B]" : "bg-[#141C6B]"
+                    inverted
+                      ? "bg-white/10"
+                      : "bg-[linear-gradient(165deg,#0a131c_0%,#1c3d50_100%)]"
                   )}
                 >
                   {initials(candidate.first_name, candidate.last_name)}
@@ -114,7 +116,7 @@ export function CandidateTable({
                 ) : (
                   <>
                     <MapPin
-                      className={cn("h-3 w-3 shrink-0", inverted ? "text-[#E4572E]" : "text-[#141C6B]")}
+                      className={cn("h-3 w-3 shrink-0", inverted ? "text-[#E4572E]" : "text-[#E4572E]")}
                       strokeWidth={1.75}
                     />
                     <span className="truncate">{candidate.location ?? "Standort offen"}</span>
@@ -125,12 +127,12 @@ export function CandidateTable({
               <span className="justify-self-start">
                 <span
                   className={cn(
-                    "inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium",
+                    "inline-flex px-2 py-0.5 text-[10px] font-medium",
                     portalApproved
                       ? "bg-[#E4572E] text-white"
                       : inverted
                         ? "bg-white/10 text-white"
-                        : "bg-[#F4F5FB] text-[#141C6B]"
+                        : "bg-[#0a131c] text-white"
                   )}
                 >
                   {portalApproved ? "Freigegeben" : statusInfo.label}
@@ -158,7 +160,7 @@ export function CandidateTable({
                     )}
                   >
                     <Calendar
-                      className={cn("h-3 w-3", inverted ? "text-[#E4572E]" : "text-[#141C6B]")}
+                      className={cn("h-3 w-3", "text-[#E4572E]")}
                       strokeWidth={1.75}
                     />
                     {candidate.availability_date ? formatDate(candidate.availability_date) : "Datum offen"}
@@ -185,7 +187,7 @@ export function CandidateTable({
               <span
                 className={cn(
                   "hidden h-6 w-6 items-center justify-center rounded-full transition-colors group-hover:bg-[#E4572E] group-hover:text-white lg:flex",
-                  inverted ? "bg-white/10 text-white" : "bg-[#F4F5FB] text-[#141C6B]"
+                  inverted ? "bg-white/10 text-white" : "bg-[#0a131c] text-white"
                 )}
               >
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
