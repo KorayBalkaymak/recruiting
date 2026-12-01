@@ -86,6 +86,9 @@ export async function MarktplatzPage({
                   Es sind gerade keine freigegebenen Profile für diesen Filter sichtbar. Unser Team
                   veröffentlicht geprüfte Talente, sobald sie freigegeben sind.
                 </p>
+                <Link href="/marktplatz/anfrage" className="landing-cta mt-6 inline-flex">
+                  Trotzdem Anfrage senden
+                </Link>
               </div>
             ) : (
               <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -96,6 +99,18 @@ export async function MarktplatzPage({
                 ))}
               </ul>
             )}
+
+            <div className="mt-10 flex flex-col items-start gap-3 border border-surface-border bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-heading text-[1.15rem] text-navy">Keinen passenden Kandidaten gefunden?</p>
+                <p className="mt-1 text-[13px] leading-6 text-ink-muted">
+                  Senden Sie trotzdem eine Anfrage — mit Rolle, Ort und was Sie suchen.
+                </p>
+              </div>
+              <Link href="/marktplatz/anfrage" className="landing-cta inline-flex shrink-0">
+                Anfrage senden
+              </Link>
+            </div>
           </div>
         </section>
       </main>

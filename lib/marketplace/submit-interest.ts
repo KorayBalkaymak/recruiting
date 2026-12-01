@@ -194,3 +194,129 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
 
   return { ok: true as const };
 }
+
+export type OpenMarketplaceRequestInput = {
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  role: string;
+  location: string;
+  message: string;
+};
+
+export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestInput) {
+  const companyName = trim(raw.companyName, 120);
+  const contactName = trim(raw.contactName, 80);
+  const email = trim(raw.email, 180).toLowerCase();
+  const phone = trim(raw.phone, 40);
+  const role = trim(raw.role, 120);
+  const location = trim(raw.location, 80);
+  const message = trim(raw.message, 2000);
+
+  if (companyName.length < 2) throw new Error("Bitte den Firmennamen angeben.");
+  if (contactName.length < 2) throw new Error("Bitte einen Ansprechpartner angeben.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Bitte eine gültige E-Mail-Adresse angeben.");
+  }
+  if (phone.length < 6) throw new Error("Bitte eine Telefonnummer angeben.");
+  if (role.length < 2) throw new Error("Bitte die gesuchte Rolle angeben.");
+  if (location.length < 2) throw new Error("Bitte den Einsatzort angeben.");
+  if (message.length < 10) throw new Error("Bitte beschreiben, wen Sie suchen (mind. 10 Zeichen).");
+
+  const title = `Offene Suche · ${role}`;
+  const requirements = [
+    "Marktplatz-Anfrage ohne passendes Profil.",
+    `Gesuchte Rolle: ${role}`,
+    `Einsatzort: ${location}`,
+    `Firma: ${companyName}`,
+    `Kontakt: ${contactName} · ${email} · ${phone}`,
+    "",
+    message,
+  ].join("\n");
+
+  const { firstName, lastName } = splitName(contactName);
+  const now = new Date();
+
+  if (isDemoMode()) {
+    const store = getDemoStore();
+    const companyId = crypto.randomUUID();
+    const contactId = crypto.randomUUID();
+    const vacancyId = crypto.randomUUID();
+    store.companies.push({
+      id: companyId,
+      name: companyName,
+      status: "neukunde",
+      city: location,
+      country: "Deutschland",
+      notes: "Offene Suche über den öffentlichen Marktplatz.",
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    });
+    store.contacts.push({
+      id: contactId,
+      company_id: companyId,
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      phone,
+      is_primary: true,
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    });
+    store.vacancies.push({
+      id: vacancyId,
+      company_id: companyId,
+      contact_id: contactId,
+      title,
+      source: "portal",
+      status: "neue_anfrage",
+      employment_type: "festanstellung",
+      requirements,
+      currency: "EUR",
+      location,
+      filled_candidate_id: null,
+      created_at: now.toISOString(),
+      updated_at: now.toISOString(),
+    });
+    return { ok: true as const };
+  }
+
+  const db = getDb();
+  const [company] = await db
+    .insert(companies)
+    .values({
+      name: companyName,
+      city: location,
+      country: "Deutschland",
+      status: "neukunde",
+      notes: "Offene Suche über den öffentlichen Marktplatz.",
+    })
+    .returning({ id: companies.id });
+
+  const [contact] = await db
+    .insert(contacts)
+    .values({
+      companyId: company.id,
+      firstName,
+      lastName,
+      email,
+      phone,
+      isPrimary: true,
+    })
+    .returning({ id: contacts.id });
+
+  await db.insert(vacancies).values({
+    companyId: company.id,
+    contactId: contact.id,
+    title,
+    source: "portal",
+    status: "neue_anfrage",
+    employmentType: "festanstellung",
+    requirements,
+    currency: "EUR",
+    location,
+  });
+
+  return { ok: true as const };
+}

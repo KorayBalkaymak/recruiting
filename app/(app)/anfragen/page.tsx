@@ -99,7 +99,11 @@ export default async function AnfragenPage() {
                         {r.company?.name ?? "Unbekannter Kunde"} · {sourceLabels[r.source]} ·{" "}
                         {employmentTypeLabels[r.employment_type]} · {r.location ?? "Ort offen"}
                       </p>
-                      {typeof r.requirements === "string" && r.requirements.includes("Marktplatz-Anfrage") ? (
+                      {typeof r.requirements === "string" &&
+                      r.requirements.includes("ohne passendes Profil") ? (
+                        <p className="mt-1 text-xs text-brand">Offene Suche vom Marktplatz</p>
+                      ) : typeof r.requirements === "string" &&
+                        r.requirements.includes("Marktplatz-Anfrage") ? (
                         <p className="mt-1 text-xs text-brand">Talentinteresse vom Marktplatz</p>
                       ) : null}
                     </div>
