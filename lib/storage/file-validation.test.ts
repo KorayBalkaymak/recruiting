@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   assertSafeCvUpload,
   buildContractStorageKey,
+  buildContractVaultStorageKey,
   buildPrivateStorageKey,
   contentDispositionAttachment,
   detectCvMimeFromBuffer,
@@ -131,5 +132,13 @@ describe("CV file validation (BA5)", () => {
         }),
       FileValidationError
     );
+  });
+
+  it("builds vault storage keys without user filenames", () => {
+    assert.equal(
+      buildContractVaultStorageKey("22222222-2222-2222-2222-222222222222"),
+      "contracts/vault/22222222-2222-2222-2222-222222222222"
+    );
+    assert.throws(() => buildContractVaultStorageKey("vertrag.pdf"), FileValidationError);
   });
 });

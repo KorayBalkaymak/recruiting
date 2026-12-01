@@ -145,3 +145,18 @@ export const contractDocuments = pgTable(
     index("idx_contract_documents_contract").on(table.contractId),
   ]
 );
+
+export const contractVaultDocuments = pgTable(
+  "contract_vault_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    storageBucket: text("storage_bucket").notNull(),
+    storagePath: text("storage_path").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    uploadedByProfileId: uuid("uploaded_by_profile_id").references(() => profiles.id),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex("contract_vault_documents_bucket_path").on(table.storageBucket, table.storagePath)]
+);

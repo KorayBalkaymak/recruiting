@@ -23,3 +23,11 @@ export type ContractDocumentListItem = {
   sizeBytes: number;
   createdAt: string;
 };
+
+export type ContractVaultDocument = {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+};

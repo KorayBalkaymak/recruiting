@@ -137,6 +137,11 @@ export function buildContractStorageKey(parts: { contractId: string; documentId:
   return `contracts/${parts.contractId}/${parts.documentId}`;
 }
 
+export function buildContractVaultStorageKey(documentId: string) {
+  assertStorageUuid(documentId, "Dokument-ID");
+  return `contracts/vault/${documentId}`;
+}
+
 export function contentDispositionAttachment(fileName: string) {
   const safe = sanitizeUploadFileName(fileName).replace(/"/g, "");
   return `attachment; filename="${safe}"`;

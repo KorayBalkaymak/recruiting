@@ -13,6 +13,7 @@ export {
   assertSafeCvUpload,
   assertStorageUuid,
   buildContractStorageKey,
+  buildContractVaultStorageKey,
   buildPrivateStorageKey,
   contentDispositionAttachment,
   CV_ALLOWED_MIME_TYPES,

@@ -1,12 +1,18 @@
 import { getContracts, getFillableVacancies } from "@/lib/queries/contracts";
 import { listContractDocumentsByIds } from "@/lib/contracts/contract-documents";
+import { listContractVaultDocuments } from "@/lib/contracts/contract-vault";
 import { ContractTable } from "@/components/vertraege/contract-table";
+import { ContractVault } from "@/components/vertraege/contract-vault";
 import { FillableVacancies } from "@/components/vertraege/fillable-vacancies";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 
 export default async function VertraegePage() {
-  const [contracts, fillableVacancies] = await Promise.all([getContracts(), getFillableVacancies()]);
+  const [contracts, fillableVacancies, vaultDocuments] = await Promise.all([
+    getContracts(),
+    getFillableVacancies(),
+    listContractVaultDocuments(),
+  ]);
   const documentsByContract = await listContractDocumentsByIds(
     contracts.map((contract) => contract.id)
   );
@@ -15,8 +21,10 @@ export default async function VertraegePage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Verträge"
-        description="Verträge aus erfolgreich besetzten Vakanzen verwalten. Über „Ordner öffnen“ Dateien hochladen — sie bleiben am Vertrag hinterlegt."
+        description="Dokumente hier ablegen. Sie bleiben auf dieser Seite gespeichert — auch ohne angelegten Vertrag."
       />
+
+      <ContractVault documents={vaultDocuments} />
 
       <FillableVacancies vacancies={fillableVacancies} />
 
