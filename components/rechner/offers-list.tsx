@@ -11,9 +11,11 @@ export async function OffersList() {
   const offers = await getRecentOffers();
 
   return (
-    <div className="crm-panel">
-      <div className="border-b border-surface-border px-5 py-3">
-        <h2 className="text-sm font-medium text-ink">Letzte Angebote & Freigabe-Status</h2>
+    <div className="overflow-hidden rounded-lg border border-[#E8E4DC] bg-white">
+      <div className="flex items-center justify-between border-b border-[#E4572E] px-5 py-3">
+        <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]">
+          Letzte Angebote
+        </h2>
       </div>
       {offers.length === 0 ? (
         <p className="px-5 py-6 text-sm text-ink-muted">Noch keine Angebote erstellt.</p>

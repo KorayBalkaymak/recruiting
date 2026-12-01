@@ -3,10 +3,8 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, Download, Save } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RevenueDonutChart } from "@/components/rechner/revenue-donut-chart";
 import { factorTierLabels } from "@/lib/labels";
 import { calculateFromHourlyRate, calculateFromSalary, bruttoToNetto } from "@/lib/calculator";
@@ -83,148 +81,172 @@ export function Calculator({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_380px]">
-      <div className="crm-panel flex flex-col gap-4 p-5">
-        <Tabs value={mode} onValueChange={(v) => setMode(v as "stundensatz" | "gehalt")}>
-          <TabsList>
-            <TabsTrigger value="stundensatz">Modus 1: Stundensatz</TabsTrigger>
-            <TabsTrigger value="gehalt">Modus 2: Gehalt</TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Kunde (optional)">
-            <Select value={companyId} onValueChange={setCompanyId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Kunde auswählen…" />
-              </SelectTrigger>
-              <SelectContent>
-                {companies.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label="Kandidat (optional)">
-            <Select value={candidateId} onValueChange={handleCandidateSelect}>
-              <SelectTrigger>
-                <SelectValue placeholder="Kandidat auswählen…" />
-              </SelectTrigger>
-              <SelectContent>
-                {candidates.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="overflow-hidden rounded-lg border border-[#E8E4DC] bg-white">
+        <div className="flex border-b border-[#E8E4DC]">
+          <button
+            type="button"
+            onClick={() => setMode("stundensatz")}
+            className={cn(
+              "flex-1 px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.08em]",
+              mode === "stundensatz" ? "bg-[#E4572E] text-white" : "bg-[#F7F4EE] text-[#0A111B]/70"
+            )}
+          >
+            Stundensatz
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("gehalt")}
+            className={cn(
+              "flex-1 px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.08em]",
+              mode === "gehalt" ? "bg-[#E4572E] text-white" : "bg-[#F7F4EE] text-[#0A111B]/70"
+            )}
+          >
+            Gehalt
+          </button>
         </div>
 
-        {mode === "stundensatz" ? (
+        <div className="flex flex-col gap-5 p-5 sm:p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Kandidaten-Stundensatz">
-              <div className="flex gap-2">
-                <Input
-                  type="number"
-                  value={hourlyRateInput}
-                  onChange={(e) => setHourlyRateInput(e.target.value)}
-                  placeholder="z. B. 85"
-                />
-                <Select value={rateInputType} onValueChange={(v) => setRateInputType(v as "netto" | "brutto")}>
-                  <SelectTrigger className="w-28">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="netto">Netto</SelectItem>
-                    <SelectItem value="brutto">Brutto</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {rateInputType === "brutto" && (
-                <p className="text-xs text-ink-muted">
-                  Entspricht {formatCurrency(hourlyRateNet, currency)} netto (Faktor 1,2).
-                </p>
-              )}
+            <Field label="Kunde">
+              <Select value={companyId} onValueChange={setCompanyId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Kunde auswählen…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {companies.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
-            <Field label="Währung">
-              <Input value={currency} onChange={(e) => setCurrency(e.target.value)} />
-            </Field>
-            <Field label="Einsatzdauer (Monate)">
-              <Input type="number" value={durationMonths} onChange={(e) => setDurationMonths(e.target.value)} />
-            </Field>
-            <Field label="Einsatzort">
-              <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="z. B. Berlin" />
+            <Field label="Kandidat">
+              <Select value={candidateId} onValueChange={handleCandidateSelect}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Kandidat auswählen…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {candidates.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </Field>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Gewünschtes Monatsgehalt">
-              <Input type="number" value={monthlySalary} onChange={(e) => setMonthlySalary(e.target.value)} />
-            </Field>
-            <Field label="Währung">
-              <Input value={currency} onChange={(e) => setCurrency(e.target.value)} />
-            </Field>
-            <p className="col-span-2 text-xs text-ink-muted">
-              Automatische Stundensatz-Basis: {formatCurrency(result.candidateHourlyRateNet, currency)} / Std.
-              (bei 160 Std./Monat)
-            </p>
-          </div>
-        )}
 
-        <div>
-          <p className="mb-2 text-sm font-medium text-ink">Faktor-Auswahl</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(Object.entries(factorTierLabels) as [FactorTier, (typeof factorTierLabels)[FactorTier]][]).map(
-              ([tier, meta]) => (
-                <button
-                  key={tier}
-                  type="button"
-                  onClick={() => setFactorTier(tier)}
-                  className={cn(
-                    "rounded-lg border p-3 text-left transition-colors",
-                    factorTier === tier
-                      ? "border-brand bg-brand-light"
-                      : "border-surface-border hover:border-brand/50"
-                  )}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className={cn("text-sm font-semibold", factorTier === tier ? "text-brand" : "text-ink")}>
-                      {meta.label}
+          {mode === "stundensatz" ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Kandidaten-Stundensatz">
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    value={hourlyRateInput}
+                    onChange={(e) => setHourlyRateInput(e.target.value)}
+                    placeholder="z. B. 85"
+                  />
+                  <Select value={rateInputType} onValueChange={(v) => setRateInputType(v as "netto" | "brutto")}>
+                    <SelectTrigger className="w-28">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="netto">Netto</SelectItem>
+                      <SelectItem value="brutto">Brutto</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                {rateInputType === "brutto" && (
+                  <p className="text-xs text-ink-muted">
+                    Entspricht {formatCurrency(hourlyRateNet, currency)} netto (Faktor 1,2).
+                  </p>
+                )}
+              </Field>
+              <Field label="Währung">
+                <Input value={currency} onChange={(e) => setCurrency(e.target.value)} />
+              </Field>
+              <Field label="Einsatzdauer (Monate)">
+                <Input type="number" value={durationMonths} onChange={(e) => setDurationMonths(e.target.value)} />
+              </Field>
+              <Field label="Einsatzort">
+                <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="z. B. Berlin" />
+              </Field>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Gewünschtes Monatsgehalt">
+                <Input type="number" value={monthlySalary} onChange={(e) => setMonthlySalary(e.target.value)} />
+              </Field>
+              <Field label="Währung">
+                <Input value={currency} onChange={(e) => setCurrency(e.target.value)} />
+              </Field>
+              <p className="col-span-2 text-xs leading-5 text-ink-muted">
+                Automatische Stundensatz-Basis: {formatCurrency(result.candidateHourlyRateNet, currency)} / Std.
+                (160 Std./Monat)
+              </p>
+            </div>
+          )}
+
+          <div>
+            <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
+              Faktor
+            </p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {(Object.entries(factorTierLabels) as [FactorTier, (typeof factorTierLabels)[FactorTier]][]).map(
+                ([tier, meta]) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => setFactorTier(tier)}
+                    className={cn(
+                      "border p-3 text-left transition-colors",
+                      factorTier === tier
+                        ? "border-[#E4572E] bg-[#E4572E] text-white"
+                        : "border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B] hover:border-[#E4572E]/50"
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[13px] font-semibold">{meta.label}</span>
+                      {factorTier === tier ? <Check className="h-3.5 w-3.5" /> : null}
+                    </div>
+                    <span className={cn("text-xs", factorTier === tier ? "text-white/80" : "text-ink-muted")}>
+                      {meta.factor.toFixed(1)}×
                     </span>
-                    {factorTier === tier && <Check className="h-3.5 w-3.5 text-brand" />}
-                  </div>
-                  <span className="text-xs text-ink-muted">Faktor {meta.factor.toFixed(1)}</span>
-                  <p className="mt-1 text-[11px] leading-snug text-ink-muted">{meta.description}</p>
-                </button>
-              )
-            )}
+                    <p className={cn("mt-1 text-[11px] leading-snug", factorTier === tier ? "text-white/75" : "text-ink-muted")}>
+                      {meta.description}
+                    </p>
+                  </button>
+                )
+              )}
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="border border-navy bg-navy p-5 text-white">
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-brand">
-            Empfohlener Verrechnungssatz
+      <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
+        <div className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] p-5 text-white">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+            Empfohlener Satz
           </p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight">
+          <p className="mt-2 font-heading text-[2rem] font-normal tracking-tight">
             {formatCurrency(result.recommendedHourlyRate, currency)}
           </p>
-          <p className="mt-1 text-xs text-white/55">Netto, pro Stunde</p>
+          <p className="mt-1 text-[12px] text-white/55">Netto, pro Stunde</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <KpiCard label="Umsatz / Monat" value={formatCurrency(result.monthlyRevenue, currency)} />
-          <KpiCard label="Deckungsbeitrag / Std." value={formatCurrency(result.marginPerHour, currency)} />
-          <KpiCard label="Deckungsbeitrag / Monat" value={formatCurrency(result.marginPerMonth, currency)} />
-          <KpiCard label="Deckungsbeitrag / Jahr" value={formatCurrency(result.marginPerYear, currency)} />
+          <KpiCard label="DB / Std." value={formatCurrency(result.marginPerHour, currency)} />
+          <KpiCard label="DB / Monat" value={formatCurrency(result.marginPerMonth, currency)} />
+          <KpiCard label="DB / Jahr" value={formatCurrency(result.marginPerYear, currency)} />
         </div>
 
-        <div className="crm-panel p-5">
-          <p className="mb-3 text-sm font-medium text-ink">Umsatzverteilung pro Stunde</p>
+        <div className="border border-[#E8E4DC] bg-white p-4">
+          <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
+            Verteilung pro Stunde
+          </p>
           <RevenueDonutChart
             candidateShare={result.candidateHourlyRateNet}
             marginShare={result.marginPerHour}
@@ -232,26 +254,29 @@ export function Calculator({
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <Button onClick={handleSave} disabled={isPending}>
-            <Save className="h-4 w-4" />
-            {isPending ? "Speichert…" : "Angebot übernehmen"}
-          </Button>
-          {savedOfferId && (
-            <Button variant="secondary" asChild>
-              <Link href={`/rechner/pdf/${savedOfferId}?download=1`} target="_blank">
-                <Download className="h-4 w-4" />
-                Als PDF exportieren
-              </Link>
-            </Button>
-          )}
-          {savedOfferId && (
-            <p className="text-center text-xs text-status-done">
-              Angebot als Entwurf gespeichert — siehe Liste unten.
-            </p>
-          )}
-        </div>
-      </div>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={isPending}
+          className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#E4572E] px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+        >
+          <Save className="h-4 w-4" strokeWidth={2} />
+          {isPending ? "Speichert…" : "Angebot übernehmen"}
+        </button>
+        {savedOfferId ? (
+          <Link
+            href={`/rechner/pdf/${savedOfferId}?download=1`}
+            target="_blank"
+            className="inline-flex min-h-11 items-center justify-center gap-2 border border-[#0A111B] px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0A111B] hover:bg-[#0A111B] hover:text-white"
+          >
+            <Download className="h-4 w-4" strokeWidth={2} />
+            Als PDF exportieren
+          </Link>
+        ) : null}
+        {savedOfferId ? (
+          <p className="text-center text-[12px] text-[#0F7A4A]">Angebot als Entwurf gespeichert.</p>
+        ) : null}
+      </aside>
     </div>
   );
 }
@@ -259,7 +284,7 @@ export function Calculator({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-ink">{label}</label>
+      <label className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0A111B]/55">{label}</label>
       {children}
     </div>
   );
@@ -267,9 +292,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function KpiCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="crm-panel p-3">
-      <p className="text-xs text-ink-muted">{label}</p>
-      <p className="mt-1 text-base font-semibold text-ink">{value}</p>
+    <div className="border border-[#E8E4DC] bg-[#F7F4EE] p-3">
+      <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#0A111B]/50">{label}</p>
+      <p className="mt-1 text-[15px] font-semibold tracking-tight text-[#0A111B]">{value}</p>
     </div>
   );
 }

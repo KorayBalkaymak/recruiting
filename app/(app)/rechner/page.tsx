@@ -6,7 +6,6 @@ import { num } from "@/lib/db/crm";
 import { isDemoMode } from "@/lib/demo/mode";
 import { Calculator } from "@/components/rechner/calculator";
 import { OffersList } from "@/components/rechner/offers-list";
-import { PageHeader } from "@/components/ui/page-header";
 
 async function getCalculatorOptions() {
   if (isDemoMode()) {
@@ -58,10 +57,19 @@ export default async function RechnerPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title="Verrechnungssatzrechner"
-        description="Verrechnungssätze und Deckungsbeiträge kalkulieren und Angebote erzeugen."
-      />
+      <section className="relative overflow-hidden rounded-[1.35rem] border border-[#E8E4DC] bg-[#F7F4EE] px-6 py-7 text-[#0A111B] sm:px-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-white/80 blur-3xl"
+        />
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#0A111B]/55">Kalkulation</p>
+        <h1 className="mt-3 text-[clamp(1.85rem,3vw,2.55rem)] font-normal leading-[1.05] tracking-[-0.04em]">
+          Verrechnungssatzrechner
+        </h1>
+        <p className="mt-3 max-w-[48ch] text-sm leading-6 text-[#0A111B]/65">
+          Stundensatz oder Gehalt ansetzen, Faktor wählen, Angebot intern sichern.
+        </p>
+      </section>
 
       <Calculator
         companies={companyOptions.map((c: { id: string; name: string }) => ({
