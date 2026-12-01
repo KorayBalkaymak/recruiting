@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   assertSafeCvUpload,
+  buildContractStorageKey,
   buildPrivateStorageKey,
   contentDispositionAttachment,
   detectCvMimeFromBuffer,
@@ -110,6 +111,25 @@ describe("CV file validation (BA5)", () => {
     assert.equal(
       contentDispositionAttachment('evil"name.pdf'),
       'attachment; filename="evil_name.pdf"'
+    );
+  });
+
+  it("builds contract storage keys without user filenames", () => {
+    const key = buildContractStorageKey({
+      contractId: "11111111-1111-1111-1111-111111111111",
+      documentId: "22222222-2222-2222-2222-222222222222",
+    });
+    assert.equal(
+      key,
+      "contracts/11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222"
+    );
+    assert.throws(
+      () =>
+        buildContractStorageKey({
+          contractId: "not-a-uuid",
+          documentId: "22222222-2222-2222-2222-222222222222",
+        }),
+      FileValidationError
     );
   });
 });

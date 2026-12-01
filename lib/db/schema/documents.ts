@@ -12,7 +12,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { candidateAccounts } from "./accounts";
-import { candidates, companies, createdAt, profiles, updatedAt } from "./internal";
+import { candidates, companies, contracts, createdAt, profiles, updatedAt } from "./internal";
 
 const tz = { withTimezone: true } as const;
 
@@ -122,5 +122,26 @@ export const documentGrants = pgTable(
     uniqueIndex("document_grants_active_unique")
       .on(table.documentId, table.companyId)
       .where(sql`${table.revokedAt} is null`),
+  ]
+);
+
+export const contractDocuments = pgTable(
+  "contract_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contractId: uuid("contract_id")
+      .notNull()
+      .references(() => contracts.id, { onDelete: "cascade" }),
+    storageBucket: text("storage_bucket").notNull(),
+    storagePath: text("storage_path").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    uploadedByProfileId: uuid("uploaded_by_profile_id").references(() => profiles.id),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("contract_documents_bucket_path").on(table.storageBucket, table.storagePath),
+    index("idx_contract_documents_contract").on(table.contractId),
   ]
 );

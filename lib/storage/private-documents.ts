@@ -11,6 +11,8 @@ import type { PrivateDocumentStorage } from "./types";
 
 export {
   assertSafeCvUpload,
+  assertStorageUuid,
+  buildContractStorageKey,
   buildPrivateStorageKey,
   contentDispositionAttachment,
   CV_ALLOWED_MIME_TYPES,

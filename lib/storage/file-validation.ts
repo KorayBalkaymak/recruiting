@@ -122,6 +122,21 @@ export function buildPrivateStorageKey(parts: { candidateId: string; documentId:
   return `candidates/${parts.candidateId}/cv/${parts.documentId}`;
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function assertStorageUuid(value: string, label: string) {
+  if (!UUID_RE.test(value)) {
+    throw new FileValidationError(`Ungültige ${label}.`);
+  }
+}
+
+export function buildContractStorageKey(parts: { contractId: string; documentId: string }) {
+  assertStorageUuid(parts.contractId, "Vertrags-ID");
+  assertStorageUuid(parts.documentId, "Dokument-ID");
+  return `contracts/${parts.contractId}/${parts.documentId}`;
+}
+
 export function contentDispositionAttachment(fileName: string) {
   const safe = sanitizeUploadFileName(fileName).replace(/"/g, "");
   return `attachment; filename="${safe}"`;
