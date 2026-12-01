@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { updateContractStatus } from "@/app/(app)/vertraege/actions";
 import { ContractDocuments } from "@/components/vertraege/contract-documents";
-import type { ContractDocumentListItem } from "@/lib/contracts/types";
+import type { ContractDocumentListItem, ContractListRow } from "@/lib/contracts/types";
 import type { ContractStatus } from "@/types/supabase";
 
 const statusLabels: Record<ContractStatus, { label: string; variant: "neutral" | "green" | "amber" | "red" }> = {
@@ -20,7 +20,7 @@ export function ContractTable({
   contracts,
   documentsByContract,
 }: {
-  contracts: any[];
+  contracts: ContractListRow[];
   documentsByContract: Record<string, ContractDocumentListItem[]>;
 }) {
   const [isPending, startTransition] = useTransition();

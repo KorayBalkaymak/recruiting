@@ -7,7 +7,9 @@ import { Panel, PanelHeader } from "@/components/ui/panel";
 
 export default async function VertraegePage() {
   const [contracts, fillableVacancies] = await Promise.all([getContracts(), getFillableVacancies()]);
-  const documentsByContract = await listContractDocumentsByIds(contracts.map((c) => c.id));
+  const documentsByContract = await listContractDocumentsByIds(
+    contracts.map((contract) => contract.id)
+  );
 
   return (
     <div className="flex flex-col gap-5">

@@ -5,8 +5,10 @@ import { getDb } from "@/lib/db";
 import { candidates, companies, contracts, vacancies } from "@/lib/db/schema";
 import { isDemoMode } from "@/lib/demo/mode";
 import { num, toIsoRequired } from "@/lib/db/crm";
+import type { ContractListRow } from "@/lib/contracts/types";
+import type { ContractStatus } from "@/types/supabase";
 
-export async function getContracts() {
+export async function getContracts(): Promise<ContractListRow[]> {
   await requireCrmStaff();
   if (isDemoMode()) {
     const supabase = createClient();
@@ -20,7 +22,7 @@ export async function getContracts() {
       )
       .order("created_at", { ascending: false });
     if (error) throw error;
-    return data ?? [];
+    return (data ?? []) as ContractListRow[];
   }
 
   const db = getDb();
@@ -46,7 +48,7 @@ export async function getContracts() {
     return {
       id: c.id,
       contract_number: c.contractNumber,
-      status: c.status,
+      status: c.status as ContractStatus,
       start_date: c.startDate,
       end_date: c.endDate,
       hourly_rate: num(c.hourlyRate),
