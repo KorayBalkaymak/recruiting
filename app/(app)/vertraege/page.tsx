@@ -15,7 +15,7 @@ export default async function VertraegePage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Verträge"
-        description="Verträge aus erfolgreich besetzten Vakanzen verwalten. PDFs und Word-Dateien direkt am Vertrag ablegen."
+        description="Verträge aus erfolgreich besetzten Vakanzen verwalten. Über „Ordner öffnen“ Dateien hochladen — sie bleiben am Vertrag hinterlegt."
       />
 
       <FillableVacancies vacancies={fillableVacancies} />

@@ -35,7 +35,7 @@ export function ContractTable({
 
   return (
     <div className="scrollbar-thin overflow-x-auto">
-      <table className="w-full min-w-[1080px] text-sm">
+      <table className="w-full min-w-[980px] text-sm">
         <thead>
           <tr className="border-b border-surface-border text-left text-xs text-ink-muted">
             <th className="px-5 py-3 font-medium">Vertrag</th>
@@ -57,9 +57,11 @@ export function ContractTable({
               </td>
               <td className="px-5 py-3 text-ink-muted">{formatDate(c.start_date)}</td>
               <td className="px-5 py-3 text-ink">{formatCurrency(c.fee, c.currency)}</td>
-              <td className="px-5 py-3 align-top">
+              <td className="px-5 py-3">
                 <ContractDocuments
                   contractId={c.id}
+                  contractNumber={c.contract_number}
+                  companyName={c.company?.name}
                   documents={documentsByContract[c.id] ?? []}
                 />
               </td>
