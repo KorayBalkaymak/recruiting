@@ -1,12 +1,18 @@
 "use client";
 
 import { useTransition } from "react";
+import { Paperclip, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { updateContractStatus } from "@/app/(app)/vertraege/actions";
 import { ContractDocuments } from "@/components/vertraege/contract-documents";
-import type { ContractDocumentListItem, ContractListRow } from "@/lib/contracts/types";
+import type {
+  ContractDocumentListItem,
+  ContractListRow,
+  ContractVaultDocument,
+} from "@/lib/contracts/types";
 import type { ContractStatus } from "@/types/supabase";
 
 const statusLabels: Record<ContractStatus, { label: string; variant: "neutral" | "green" | "amber" | "red" }> = {
@@ -19,18 +25,31 @@ const statusLabels: Record<ContractStatus, { label: string; variant: "neutral" |
 export function ContractTable({
   contracts,
   documentsByContract,
+  vaultDocuments,
 }: {
   contracts: ContractListRow[];
   documentsByContract: Record<string, ContractDocumentListItem[]>;
+  vaultDocuments: ContractVaultDocument[];
 }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  if (contracts.length === 0) {
+  if (contracts.length === 0 && vaultDocuments.length === 0) {
     return (
       <p className="px-5 py-16 text-center text-sm text-ink-muted">
-        Noch keine Verträge vorhanden. Erstelle einen Vertrag aus einer besetzten Vakanz.
+        Noch keine Verträge vorhanden. Lade oben rechts ein Dokument hoch oder erstelle einen Vertrag aus
+        einer besetzten Vakanz.
       </p>
     );
+  }
+
+  function removeVaultDocument(documentId: string) {
+    startTransition(async () => {
+      const response = await fetch(`/api/vertraege/dokumente/${documentId}`, {
+        method: "DELETE",
+      });
+      if (response.ok) router.refresh();
+    });
   }
 
   return (
@@ -48,6 +67,45 @@ export function ContractTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-surface-border">
+          {vaultDocuments.map((doc) => (
+            <tr key={`vault-${doc.id}`} className="hover:bg-surface-subtle">
+              <td className="px-5 py-3">
+                <a
+                  href={`/api/vertraege/dokumente/${doc.id}`}
+                  className="inline-flex max-w-[280px] items-center gap-2 font-medium text-ink hover:text-[#E4572E]"
+                >
+                  <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#E4572E]" strokeWidth={1.75} />
+                  <span className="truncate">{doc.fileName}</span>
+                </a>
+              </td>
+              <td className="px-5 py-3 text-ink-muted">–</td>
+              <td className="px-5 py-3 text-ink-muted">–</td>
+              <td className="px-5 py-3 text-ink-muted">{formatDate(doc.createdAt)}</td>
+              <td className="px-5 py-3 text-ink-muted">–</td>
+              <td className="px-5 py-3">
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/vertraege/dokumente/${doc.id}`}
+                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4572E] hover:underline"
+                  >
+                    Öffnen
+                  </a>
+                  <button
+                    type="button"
+                    className="text-ink-muted hover:text-[#E4572E] disabled:opacity-50"
+                    aria-label={`${doc.fileName} entfernen`}
+                    disabled={isPending}
+                    onClick={() => removeVaultDocument(doc.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </button>
+                </div>
+              </td>
+              <td className="px-5 py-3">
+                <Badge variant="neutral">Dokument</Badge>
+              </td>
+            </tr>
+          ))}
           {contracts.map((c) => (
             <tr key={c.id} className="hover:bg-surface-subtle">
               <td className="px-5 py-3 font-medium text-ink">{c.contract_number}</td>
