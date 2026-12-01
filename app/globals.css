@@ -78,7 +78,7 @@
     --landing-navy-lift: #142b3d;
     --landing-sky: #e4572e;
     --landing-white: #ffffff;
-    --landing-paper: #fafbfc;
+    --landing-paper: #f7f4ee;
     --landing-gold: #e4572e;
     --landing-burgundy: #b83f16;
     background: var(--landing-paper);
@@ -113,7 +113,7 @@
   }
 
   .landing-hero {
-    background: linear-gradient(180deg, #050505 0%, #0a111b 46%, #0f1d2c 100%);
+    background: linear-gradient(165deg, #0a131c 0%, #102230 48%, #1c3d50 100%);
     color: var(--landing-paper);
   }
 
@@ -137,7 +137,7 @@
   }
 
   .landing-footer {
-    background: #050505;
+    background: #0a131c;
     color: rgba(255, 255, 255, 0.5);
   }
 

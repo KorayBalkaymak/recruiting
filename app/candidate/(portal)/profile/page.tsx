@@ -16,15 +16,17 @@ export default async function CandidateProfilePage() {
   ]);
 
   if (!profile) {
-    return <p className="text-sm text-status-danger">Profil konnte nicht geladen werden.</p>;
+    return <p className="text-sm text-red-600">Profil konnte nicht geladen werden.</p>;
   }
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand">Profil</p>
-        <h1 className="mt-2 text-[1.85rem] font-normal tracking-tight text-ink">Angaben zur Prüfung</h1>
-        <p className="mt-2 max-w-[48ch] text-sm leading-6 text-ink-muted">
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#E4572E]">Profil</p>
+        <h1 className="mt-2 font-heading text-[1.85rem] font-normal tracking-tight text-[#0A111B]">
+          Angaben zur Prüfung
+        </h1>
+        <p className="mt-2 max-w-[48ch] text-sm leading-6 text-[#0A111B]/60">
           Lebenslauf und Qualifikationen sind Pflicht. Danach Angaben speichern oder zur Prüfung
           einreichen.
         </p>
@@ -36,7 +38,7 @@ export default async function CandidateProfilePage() {
           currentFileName={certificate?.fileName}
         />
       </div>
-      <div className="rounded-lg border border-surface-border bg-white p-5 shadow-panel">
+      <div className="border border-[#E8E4DC] bg-white p-5">
         <CandidateProfileForm
           profile={profile}
           hasCv={Boolean(cv?.fileName)}

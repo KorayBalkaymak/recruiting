@@ -31,47 +31,37 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
       >
         <div
           ref={frontRef}
-          className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-[0.45rem] bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-[1.1rem] py-4 [backface-visibility:hidden]"
+          className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-3 border border-[#E8E4DC] bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-4 [backface-visibility:hidden]"
           style={{ pointerEvents: flipped ? "none" : "auto" }}
         >
-          <p className="text-[15px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             {profile.desiredRole || "Profil"}
           </p>
-          <h2 className="font-heading text-[1.05rem] font-normal tracking-tight text-white">
+          <h2 className="font-heading text-[1.35rem] font-normal leading-[1.1] tracking-tight text-white">
             {profile.displayName}
           </h2>
-          <dl className="mt-0.5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[11px] leading-4">
-            <div>
-              <dt className="uppercase tracking-[0.1em] text-white/55">Standort</dt>
-              <dd className="mt-0.5 text-white">{location}</dd>
-            </div>
-            <div>
-              <dt className="uppercase tracking-[0.1em] text-white/55">Stundensatz</dt>
-              <dd className="mt-0.5 text-white">
-                {profile.hourlyRateNet != null ? `${formatCurrency(profile.hourlyRateNet)} / Std.` : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="uppercase tracking-[0.1em] text-white/55">Verfügbar ab</dt>
-              <dd className="mt-0.5 text-white">
-                {profile.availabilityDate ? formatDate(profile.availabilityDate) : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="uppercase tracking-[0.1em] text-white/55">Tätigkeit</dt>
-              <dd className="mt-0.5 text-white">{profile.desiredRole || "—"}</dd>
-            </div>
+          <dl className="grid grid-cols-2 gap-2">
+            <Fact label="Standort" value={location} />
+            <Fact
+              label="Stundensatz"
+              value={profile.hourlyRateNet != null ? `${formatCurrency(profile.hourlyRateNet)} / Std.` : "—"}
+            />
+            <Fact
+              label="Verfügbar ab"
+              value={profile.availabilityDate ? formatDate(profile.availabilityDate) : "—"}
+            />
+            <Fact label="Tätigkeit" value={profile.desiredRole || "—"} />
           </dl>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <CardChips label="Skills" values={profile.skills} />
             <CardChips label="Schlagworte" values={profile.keywords} />
             <CardChips label="Qualifikationen" values={profile.qualifications} />
           </div>
-          <div className="mt-1 flex flex-col items-stretch gap-1.5">
+          <div className="mt-1 flex flex-col items-stretch gap-2">
             {profile.hasExpose ? (
               <a
                 href={`/marktplatz/${profile.id}/profil?preview=1`}
-                className="inline-flex min-h-8 items-center justify-center border border-white/80 px-3 text-[11px] font-semibold uppercase tracking-[0.04em] text-white"
+                className="inline-flex min-h-9 items-center justify-center border border-white/70 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-white hover:text-[#0A111B]"
               >
                 Profil öffnen
               </a>
@@ -79,7 +69,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
             <button
               type="button"
               onClick={() => setFlipped(true)}
-              className="landing-cta inline-flex min-h-8 px-3 py-2 text-[11px]"
+              className="inline-flex min-h-9 items-center justify-center bg-[#E4572E] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
             >
               Interesse
             </button>
@@ -106,11 +96,22 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
   );
 }
 
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="border border-white/10 bg-white/[0.06] px-2 py-1.5">
+      <dt className="text-[9px] font-medium uppercase tracking-[0.12em] text-white/50">{label}</dt>
+      <dd className="mt-0.5 text-[11px] leading-4 text-white">{value}</dd>
+    </div>
+  );
+}
+
 function CardChips({ label, values }: { label: string; values: string[] }) {
   return (
-    <p className="text-[11px] leading-4">
-      <span className="uppercase tracking-[0.1em] text-white/55">{label}: </span>
-      <span className="text-white">{values.length > 0 ? values.join(", ") : "—"}</span>
-    </p>
+    <div>
+      <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-white/50">{label}</p>
+      <p className="mt-0.5 text-[11px] leading-4 text-white/90">
+        {values.length > 0 ? values.join(" · ") : "—"}
+      </p>
+    </div>
   );
 }

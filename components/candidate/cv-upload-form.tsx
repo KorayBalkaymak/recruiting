@@ -76,29 +76,29 @@ export function CandidateDocumentUploadForm({
   return (
     <section
       id={spec.id}
-      className="scroll-mt-8 border border-brand/25 bg-white px-5 py-6 sm:px-7 sm:py-7"
+      className="scroll-mt-8 border border-[#E8E4DC] bg-white px-5 py-6 sm:px-7 sm:py-7"
     >
-      <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand">{spec.kicker}</p>
-      <h2 className="mt-2 text-[1.55rem] font-normal tracking-tight text-ink">{spec.title}</h2>
-      <p className="mt-2 max-w-[48ch] text-sm leading-6 text-ink-muted">{spec.hint}</p>
+      <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#E4572E]">{spec.kicker}</p>
+      <h2 className="mt-2 text-[1.55rem] font-normal tracking-tight text-[#0A111B]">{spec.title}</h2>
+      <p className="mt-2 max-w-[48ch] text-sm leading-6 text-[#0A111B]/60">{spec.hint}</p>
 
       {storedName ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-[#E6E8F0] py-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y border-[#E8E4DC] py-4">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#0F7A4A]">
               Hinterlegt
             </p>
-            <p className="mt-1 text-sm text-ink">{storedName}</p>
+            <p className="mt-1 text-sm text-[#0A111B]">{storedName}</p>
           </div>
           <a
             href={spec.endpoint}
-            className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink hover:text-brand"
+            className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0A111B] hover:text-[#E4572E]"
           >
             Herunterladen
           </a>
         </div>
       ) : (
-        <p className="mt-5 border-y border-brand/20 py-4 text-sm font-medium text-ink">{spec.empty}</p>
+        <p className="mt-5 border-y border-[#E8E4DC] py-4 text-sm font-medium text-[#0A111B]">{spec.empty}</p>
       )}
 
       <form
@@ -130,7 +130,7 @@ export function CandidateDocumentUploadForm({
         <label
           htmlFor={spec.inputId}
           className={`flex min-h-[9.5rem] cursor-pointer flex-col items-center justify-center border border-dashed px-6 text-center transition-colors ${
-            dragging ? "border-brand bg-brand-light/40" : "border-brand/40 bg-[#F7F8FC]"
+            dragging ? "border-[#E4572E] bg-[#E4572E]/10" : "border-[#E4572E]/45 bg-[#F7F4EE]"
           }`}
           onDragOver={(event) => {
             event.preventDefault();
@@ -153,7 +153,7 @@ export function CandidateDocumentUploadForm({
             accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={(event) => pickFile(event.target.files?.[0])}
           />
-          <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand">
+          <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#E4572E]">
             Datei wählen oder hierher ziehen
           </span>
           <span className="mt-2 text-sm text-ink-muted">{fileName ?? "PDF, DOC oder DOCX"}</span>
@@ -161,7 +161,7 @@ export function CandidateDocumentUploadForm({
         <button
           type="submit"
           disabled={isPending}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center bg-brand px-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-hover disabled:opacity-50 sm:w-auto"
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#c94a26] disabled:opacity-50 sm:w-auto"
         >
           {isPending ? "Wird gespeichert…" : storedName ? spec.replace : spec.upload}
         </button>

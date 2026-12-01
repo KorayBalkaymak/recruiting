@@ -36,17 +36,17 @@ export default async function CandidatePortalLayout({
   const candidate = access.user;
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
-      <header className="bg-[#080A12] text-white">
+    <div className="min-h-screen bg-[#F7F4EE]">
+      <header className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <Link href="/candidate/dashboard" className="flex items-baseline gap-2.5">
-            <span className="text-[1.2rem] leading-none tracking-tight">CMS</span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8B96D9]">
+            <span className="font-heading text-[1.2rem] leading-none tracking-tight">CMS</span>
+            <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
               Talents
             </span>
           </Link>
           <div className="flex flex-wrap items-center gap-6">
-            <p className="hidden text-[12px] text-white/45 sm:block">{candidate.fullName}</p>
+            <p className="hidden text-[12px] text-white/55 sm:block">{candidate.fullName}</p>
             <CandidatePortalNav />
           </div>
         </div>

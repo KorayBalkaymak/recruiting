@@ -75,11 +75,11 @@ function Chip({
             : "border-white/25 bg-white/15 text-white hover:border-white/50 hover:bg-white/25"
             : onDark
             ? selected
-              ? "border-[#8B96D9] bg-[#8B96D9] text-[#080A12]"
+              ? "border-[#E4572E] bg-[#E4572E] text-white"
               : "border-white/15 bg-white/[0.06] text-white hover:border-white/40 hover:bg-white/12"
             : selected
-              ? "border-[#141C6B] bg-[#141C6B] text-white"
-              : "border-[#D8DCE8] bg-white text-ink hover:border-[#141C6B]/40",
+              ? "border-[#E4572E] bg-[#E4572E] text-white"
+              : "border-[#E8E4DC] bg-white text-[#0A111B] hover:border-[#E4572E]/50",
         disabled && "cursor-not-allowed opacity-60"
       )}
     >
@@ -161,18 +161,18 @@ export function KeywordCatalogPicker({
         <p className="text-xs text-ink-muted">Noch keine Keywords ausgewählt.</p>
       )}
 
-      <div className="flex flex-col gap-4 rounded-xl bg-[#080A12] p-4 sm:p-5">
+      <div className="flex flex-col gap-4 bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] p-4 sm:p-5">
         <input
           type="search"
           value={query}
           disabled={disabled}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Position oder Gewerk suchen"
-          className="rounded-md border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/45 focus:border-[#8B96D9] focus:outline-none focus:ring-1 focus:ring-[#8B96D9] disabled:opacity-60"
+          className="border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/45 focus:border-[#E4572E] focus:outline-none disabled:opacity-60"
         />
 
         <section>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8B96D9]">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             Positionen
           </h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -190,7 +190,7 @@ export function KeywordCatalogPicker({
         </section>
 
         <section>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#8B96D9]">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             Fachbereiche / Gewerke
           </h3>
           <div className="mt-2 flex flex-wrap gap-1.5">

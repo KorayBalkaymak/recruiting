@@ -44,7 +44,7 @@ export function MarketplaceInterestForm({
         </p>
         <button
           type="button"
-          className="mt-4 inline-flex min-h-8 w-full items-center justify-center bg-[#141C6B] px-4 text-[11px] font-semibold uppercase tracking-[0.04em] text-white"
+          className="mt-4 inline-flex min-h-8 w-full items-center justify-center bg-[#0a131c] px-4 text-[11px] font-semibold uppercase tracking-[0.04em] text-white"
           onClick={goBack}
         >
           {compact ? "Profil wieder anschauen" : "Zurück zum Marktplatz"}
