@@ -59,6 +59,13 @@ export function MarketplaceInterestForm({
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
+        const missing = ["companyName", "contactName", "email", "phone", "message"].some(
+          (name) => !String(data.get(name) ?? "").trim()
+        );
+        if (missing) {
+          setError("Bitte alle Felder ausfüllen.");
+          return;
+        }
         startTransition(async () => {
           setError(null);
           const result = await submitCompanyInterestAction(data);
@@ -89,35 +96,38 @@ export function MarketplaceInterestForm({
         <h1 className="text-[1.45rem] font-normal tracking-tight text-white">{displayName}</h1>
       )}
       {compact ? null : roleLine ? <p className="text-[13px] text-white/80">{roleLine}</p> : null}
-      {compact ? null : (
+      {compact ? (
+        <p className="text-[11px] text-white/85">Alle Felder sind Pflichtfelder.</p>
+      ) : (
         <p className="text-sm leading-6 text-white/85">
-          Formular ausfüllen — die Anfrage geht an das Recruiting-Team.
+          Alle Felder sind Pflichtfelder. Die Anfrage geht an das Recruiting-Team.
         </p>
       )}
       <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
-        <span className="font-medium text-white">Firma</span>
-        <input name="companyName" required className={inputClass} />
+        <span className="font-medium text-white">Firma *</span>
+        <input name="companyName" required minLength={2} aria-required="true" className={inputClass} />
       </label>
       <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
-        <span className="font-medium text-white">Ansprechpartner</span>
-        <input name="contactName" required className={inputClass} />
+        <span className="font-medium text-white">Ansprechpartner *</span>
+        <input name="contactName" required minLength={2} aria-required="true" className={inputClass} />
       </label>
       <div className={compact ? "grid grid-cols-2 gap-1.5" : "grid gap-3 sm:grid-cols-2"}>
         <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
-          <span className="font-medium text-white">E-Mail</span>
-          <input name="email" type="email" required className={inputClass} />
+          <span className="font-medium text-white">E-Mail *</span>
+          <input name="email" type="email" required aria-required="true" className={inputClass} />
         </label>
         <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
-          <span className="font-medium text-white">Telefon</span>
-          <input name="phone" type="tel" required minLength={6} className={inputClass} />
+          <span className="font-medium text-white">Telefon *</span>
+          <input name="phone" type="tel" required minLength={6} aria-required="true" className={inputClass} />
         </label>
       </div>
       <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
-        <span className="font-medium text-white">Ihre Anfrage</span>
+        <span className="font-medium text-white">Ihre Anfrage *</span>
         <textarea
           name="message"
           required
           minLength={10}
+          aria-required="true"
           rows={compact ? 2 : 4}
           placeholder="Wofür suchen Sie dieses Profil?"
           className="border border-white/30 bg-white px-3 py-2 text-[#0A111B] placeholder:text-[#0A111B]/45"
