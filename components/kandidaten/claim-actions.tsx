@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { claimCandidate, releaseCandidateClaim } from "@/app/(app)/kandidaten/actions";
-import { Button } from "@/components/ui/button";
 import { claimLiveLabel } from "@/lib/candidate/recruiter-workflow";
 
 export function CandidateClaimActions({
@@ -32,49 +31,51 @@ export function CandidateClaimActions({
   return (
     <div className="flex flex-col items-start gap-2 sm:items-end">
       {claimedBy ? (
-        <p className="text-xs text-white/65">
+        <p className="text-xs text-[#0A111B]/55">
           {isOwner ? "Sie bearbeiten diesen Kandidaten gerade." : claimLiveLabel(claimedBy.full_name)}
         </p>
       ) : null}
 
       {!claimedBy ? (
-        <Button
+        <button
           type="button"
-          size="sm"
           disabled={isPending}
           onClick={() => run(() => claimCandidate(candidateId))}
+          className="inline-flex min-h-10 items-center justify-center bg-[#E4572E] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:opacity-50"
         >
           Kandidat bearbeiten übernehmen
-        </Button>
+        </button>
       ) : null}
 
       {isOwner ? (
-        <Button
+        <button
           type="button"
-          size="sm"
-          variant="secondary"
           disabled={isPending}
           onClick={() => run(() => releaseCandidateClaim(candidateId))}
+          className="inline-flex min-h-10 items-center justify-center border border-[#0A111B] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0A111B] hover:bg-[#0A111B] hover:text-white disabled:opacity-50"
         >
           Bearbeitung abschließen
-        </Button>
+        </button>
       ) : null}
 
       {isClaimedByOther ? (
         canForceRelease ? (
-          <Button
+          <button
             type="button"
-            size="sm"
-            variant="secondary"
             disabled={isPending}
             onClick={() => run(() => releaseCandidateClaim(candidateId))}
+            className="inline-flex min-h-10 items-center justify-center border border-[#0A111B] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0A111B] hover:bg-[#0A111B] hover:text-white disabled:opacity-50"
           >
             Übernahme aufheben
-          </Button>
+          </button>
         ) : (
-          <Button type="button" size="sm" disabled>
+          <button
+            type="button"
+            disabled
+            className="inline-flex min-h-10 items-center justify-center bg-[#E4572E] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white opacity-50"
+          >
             Kandidat bearbeiten übernehmen
-          </Button>
+          </button>
         )
       ) : null}
 

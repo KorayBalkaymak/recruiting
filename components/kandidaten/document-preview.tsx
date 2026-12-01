@@ -17,7 +17,7 @@ export function DocumentPreview({
 }) {
   if (!fileName) {
     return (
-      <div className="rounded-md border border-dashed border-white/20 px-4 py-8 text-center text-sm text-white/60">
+      <div className="border border-dashed border-[#E8E4DC] bg-[#F7F4EE] px-4 py-10 text-center text-sm text-[#0A111B]/55">
         {title}: noch keine Datei
       </div>
     );
@@ -26,13 +26,16 @@ export function DocumentPreview({
   const previewHref = `${href}?preview=1`;
 
   return (
-    <div className="overflow-hidden rounded-md border border-white/15 bg-[#0B1038]">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
-        <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-white">
+    <div className="overflow-hidden border border-[#E8E4DC] bg-white">
+      <div className="flex items-center justify-between gap-3 border-b border-[#E8E4DC] bg-[#F7F4EE] px-4 py-2.5">
+        <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-[#0A111B]">
           <FileText className="h-4 w-4 shrink-0 text-[#E4572E]" strokeWidth={1.75} />
           <span className="truncate">{title}</span>
         </p>
-        <a href={href} className="shrink-0 text-xs font-medium text-[#8B96D9] hover:underline">
+        <a
+          href={href}
+          className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4572E] hover:underline"
+        >
           Herunterladen
         </a>
       </div>
@@ -53,7 +56,7 @@ export function DocumentPreview({
           />
         </div>
       ) : (
-        <p className="px-4 py-6 text-sm text-white/65">
+        <p className="px-4 py-6 text-sm text-[#0A111B]/65">
           {fileName} — Vorschau nur für PDF. Datei über „Herunterladen“ öffnen.
         </p>
       )}
