@@ -103,16 +103,16 @@ export async function MarktplatzPage({
               </ul>
             )}
 
-            <div className="mt-10 flex flex-col items-start gap-3 border border-surface-border bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-10 flex flex-col items-start gap-3 bg-[#E4572E] px-5 py-5 text-white sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="font-heading text-[1.15rem] text-navy">Keinen passenden Kandidaten gefunden?</p>
-                <p className="mt-1 text-[13px] leading-6 text-ink-muted">
+                <p className="font-heading text-[1.15rem] text-white">Keinen passenden Kandidaten gefunden?</p>
+                <p className="mt-1 text-[13px] leading-6 text-white/85">
                   Senden Sie trotzdem eine Anfrage — mit Rolle, Ort und was Sie suchen.
                 </p>
               </div>
               <Link
                 href="/marktplatz/anfrage"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center bg-[#E4572E] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white hover:bg-[#c94a26]"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center bg-white px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-[#0A111B] hover:bg-white/90"
               >
                 Anfrage senden
               </Link>
