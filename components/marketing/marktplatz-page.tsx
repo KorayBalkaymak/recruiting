@@ -86,7 +86,10 @@ export async function MarktplatzPage({
                   Es sind gerade keine freigegebenen Profile für diesen Filter sichtbar. Unser Team
                   veröffentlicht geprüfte Talente, sobald sie freigegeben sind.
                 </p>
-                <Link href="/marktplatz/anfrage" className="landing-cta mt-6 inline-flex">
+                <Link
+                  href="/marktplatz/anfrage"
+                  className="mt-6 inline-flex min-h-11 items-center justify-center bg-[#E4572E] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white hover:bg-[#c94a26]"
+                >
                   Trotzdem Anfrage senden
                 </Link>
               </div>
@@ -107,7 +110,10 @@ export async function MarktplatzPage({
                   Senden Sie trotzdem eine Anfrage — mit Rolle, Ort und was Sie suchen.
                 </p>
               </div>
-              <Link href="/marktplatz/anfrage" className="landing-cta inline-flex shrink-0">
+              <Link
+                href="/marktplatz/anfrage"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center bg-[#E4572E] px-5 text-[13px] font-semibold uppercase tracking-[0.04em] text-white hover:bg-[#c94a26]"
+              >
                 Anfrage senden
               </Link>
             </div>
