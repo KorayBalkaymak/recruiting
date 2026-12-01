@@ -361,3 +361,66 @@ export async function updateSubmissionStatus(
 
   revalidatePath(`/vakanzen/${vacancyId}`);
 }
+
+export async function claimVacancyRequest(vacancyId: string) {
+  const staff = await requireStaff();
+  const id = vacancyId.trim();
+  if (!id) return { error: "Ungültige Anfrage." };
+
+  if (isDemoMode()) {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("vacancies")
+      .select("id, company_id, assigned_recruiter_id, status")
+      .eq("id", id)
+      .single();
+    if (error || !data) return { error: "Anfrage nicht gefunden." };
+    if (data.assigned_recruiter_id && data.assigned_recruiter_id !== staff.id) {
+      return { error: "Diese Anfrage wird bereits bearbeitet." };
+    }
+    const { error: updateError } = await supabase
+      .from("vacancies")
+      .update({
+        assigned_recruiter_id: staff.id,
+        status: "in_bearbeitung",
+      })
+      .eq("id", id);
+    if (updateError) return { error: "Anfrage konnte nicht übernommen werden." };
+    await logVacancyActivity(id, `${staff.fullName} bearbeitet diese Anfrage.`, staff.id);
+    revalidatePath("/anfragen");
+    revalidatePath("/vakanzen");
+    if (data.company_id) revalidatePath(`/kunden/${data.company_id}`);
+    return { ok: true as const };
+  }
+
+  const db = getDb();
+  const [row] = await db
+    .select({
+      id: vacancies.id,
+      companyId: vacancies.companyId,
+      assignedRecruiterId: vacancies.assignedRecruiterId,
+    })
+    .from(vacancies)
+    .where(eq(vacancies.id, id))
+    .limit(1);
+  if (!row) return { error: "Anfrage nicht gefunden." };
+  if (row.assignedRecruiterId && row.assignedRecruiterId !== staff.id) {
+    return { error: "Diese Anfrage wird bereits bearbeitet." };
+  }
+
+  await db
+    .update(vacancies)
+    .set({
+      assignedRecruiterId: staff.id,
+      status: "in_bearbeitung",
+      updatedAt: new Date(),
+    })
+    .where(eq(vacancies.id, id));
+
+  await logVacancyActivity(id, `${staff.fullName} bearbeitet diese Anfrage.`, staff.id);
+  revalidatePath("/anfragen");
+  revalidatePath("/vakanzen");
+  revalidatePath(`/vakanzen/${id}`);
+  revalidatePath(`/kunden/${row.companyId}`);
+  return { ok: true as const };
+}

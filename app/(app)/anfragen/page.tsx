@@ -87,36 +87,41 @@ export default async function AnfragenPage() {
           <ul className="divide-y divide-surface-border">
             {requests.map((r: any) => {
               const Icon = sourceIcons[r.source] ?? Inbox;
+              const profileHref = r.company?.id
+                ? `/kunden/${r.company.id}?anfrage=${r.id}`
+                : `/vakanzen/${r.id}`;
               return (
-                <li key={r.id} className="flex items-center justify-between gap-3 px-5 py-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-light text-brand">
-                      <Icon className="h-4 w-4" strokeWidth={1.75} />
-                    </span>
-                    <div>
-                      <p className="text-sm font-medium text-ink">{r.title}</p>
-                      <p className="text-xs text-ink-muted">
-                        {r.company?.name ?? "Unbekannter Kunde"} · {sourceLabels[r.source]} ·{" "}
-                        {employmentTypeLabels[r.employment_type]} · {r.location ?? "Ort offen"}
-                      </p>
-                      {typeof r.requirements === "string" &&
-                      r.requirements.includes("ohne passendes Profil") ? (
-                        <p className="mt-1 text-xs text-brand">Offene Suche vom Marktplatz</p>
-                      ) : typeof r.requirements === "string" &&
-                        r.requirements.includes("Marktplatz-Anfrage") ? (
-                        <p className="mt-1 text-xs text-brand">Talentinteresse vom Marktplatz</p>
-                      ) : null}
+                <li key={r.id}>
+                  <Link
+                    href={profileHref}
+                    className="flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-surface-subtle"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-light text-brand">
+                        <Icon className="h-4 w-4" strokeWidth={1.75} />
+                      </span>
+                      <div>
+                        <p className="text-sm font-medium text-ink">{r.company?.name ?? r.title}</p>
+                        <p className="text-xs text-ink-muted">
+                          {r.title} · {sourceLabels[r.source]} ·{" "}
+                          {employmentTypeLabels[r.employment_type]} · {r.location ?? "Ort offen"}
+                        </p>
+                        {typeof r.requirements === "string" &&
+                        r.requirements.includes("ohne passendes Profil") ? (
+                          <p className="mt-1 text-xs text-brand">Offene Suche vom Marktplatz</p>
+                        ) : typeof r.requirements === "string" &&
+                          r.requirements.includes("Marktplatz-Anfrage") ? (
+                          <p className="mt-1 text-xs text-brand">Talentinteresse vom Marktplatz</p>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-ink-muted">{formatDate(r.created_at)}</span>
-                    <Link
-                      href={`/vakanzen/${r.id}`}
-                      className="bg-brand px-3 py-1.5 text-xs font-medium text-navy transition-colors hover:bg-brand-hover hover:text-white"
-                    >
-                      Prüfen & zuweisen
-                    </Link>
-                  </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-ink-muted">{formatDate(r.created_at)}</span>
+                      <span className="bg-[#E4572E] px-3 py-1.5 text-xs font-medium text-white">
+                        Kundenprofil öffnen
+                      </span>
+                    </div>
+                  </Link>
                 </li>
               );
             })}

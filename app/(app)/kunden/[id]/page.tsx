@@ -3,7 +3,8 @@ import { ArrowLeft, Mail, Phone, Star } from "lucide-react";
 import { and, desc, eq } from "drizzle-orm";
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
-import { activityLogs, vacancies } from "@/lib/db/schema";
+import { activityLogs, profiles, vacancies } from "@/lib/db/schema";
+import { requireStaff } from "@/lib/auth";
 import { toIsoRequired } from "@/lib/db/crm";
 import { isDemoMode } from "@/lib/demo/mode";
 import { getCompanyById } from "@/lib/queries/companies";
@@ -12,6 +13,7 @@ import { companyStatusLabels, companyInactiveReasonLabels, vacancyStatusLabels }
 import { formatDate } from "@/lib/utils";
 import { CompanyStatusControl } from "@/components/kunden/company-status-control";
 import { CompanyNoteForm } from "@/components/kunden/company-note-form";
+import { RequestClaimButton } from "@/components/kunden/request-claim-button";
 
 async function getCompanyDetailExtras(companyId: string) {
   if (isDemoMode()) {
@@ -19,7 +21,9 @@ async function getCompanyDetailExtras(companyId: string) {
     const [{ data: vacancyRows }, { data: activityRows }] = await Promise.all([
       supabase
         .from("vacancies")
-        .select("id, title, status, employment_type, location, created_at")
+        .select(
+          "id, title, status, employment_type, location, requirements, assigned_recruiter_id, created_at, assigned_recruiter:profiles(full_name)"
+        )
         .eq("company_id", companyId)
         .order("created_at", { ascending: false }),
       supabase
@@ -29,7 +33,30 @@ async function getCompanyDetailExtras(companyId: string) {
         .eq("entity_id", companyId)
         .order("created_at", { ascending: false }),
     ]);
-    return { vacancies: vacancyRows ?? [], activity: activityRows ?? [] };
+    return {
+      vacancies: ((vacancyRows ?? []) as Array<{
+        id: string;
+        title: string;
+        status: string;
+        employment_type?: string;
+        location?: string | null;
+        requirements?: string | null;
+        assigned_recruiter_id?: string | null;
+        assigned_recruiter?: { full_name?: string | null } | null;
+        created_at: string;
+      }>).map((v) => ({
+        id: v.id,
+        title: v.title,
+        status: v.status,
+        employment_type: v.employment_type,
+        location: v.location ?? null,
+        requirements: v.requirements ?? null,
+        assigned_recruiter_id: v.assigned_recruiter_id ?? null,
+        assigned_recruiter_name: v.assigned_recruiter?.full_name ?? null,
+        created_at: v.created_at,
+      })),
+      activity: activityRows ?? [],
+    };
   }
 
   const db = getDb();
@@ -41,9 +68,13 @@ async function getCompanyDetailExtras(companyId: string) {
         status: vacancies.status,
         employmentType: vacancies.employmentType,
         location: vacancies.location,
+        requirements: vacancies.requirements,
+        assignedRecruiterId: vacancies.assignedRecruiterId,
         createdAt: vacancies.createdAt,
+        recruiterName: profiles.fullName,
       })
       .from(vacancies)
+      .leftJoin(profiles, eq(profiles.id, vacancies.assignedRecruiterId))
       .where(eq(vacancies.companyId, companyId))
       .orderBy(desc(vacancies.createdAt)),
     db
@@ -65,6 +96,9 @@ async function getCompanyDetailExtras(companyId: string) {
       status: v.status,
       employment_type: v.employmentType,
       location: v.location,
+      requirements: v.requirements,
+      assigned_recruiter_id: v.assignedRecruiterId,
+      assigned_recruiter_name: v.recruiterName,
       created_at: toIsoRequired(v.createdAt),
     })),
     activity: activityRows.map((a) => ({
@@ -76,10 +110,21 @@ async function getCompanyDetailExtras(companyId: string) {
   };
 }
 
-export default async function CompanyDetailPage({ params }: { params: { id: string } }) {
+export default async function CompanyDetailPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams: { anfrage?: string };
+}) {
+  const staff = await requireStaff();
   const company = await getCompanyById(params.id);
   const { vacancies: companyVacancies, activity } = await getCompanyDetailExtras(params.id);
   const statusInfo = companyStatusLabels[company.status as keyof typeof companyStatusLabels];
+  const openRequest =
+    companyVacancies.find((v) => v.id === searchParams.anfrage) ??
+    companyVacancies.find((v) => v.status === "neue_anfrage") ??
+    null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -91,14 +136,23 @@ export default async function CompanyDetailPage({ params }: { params: { id: stri
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-4">
           <div className="crm-panel p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between gap-4">
               <div>
                 <h1 className="text-lg font-semibold text-ink">{company.name}</h1>
                 <p className="text-sm text-ink-muted">
-                  {company.industry ?? "Branche unbekannt"} · {company.city ?? "Ort unbekannt"}
+                  {[company.industry, [company.postal_code, company.city].filter(Boolean).join(" "), company.country]
+                    .filter(Boolean)
+                    .join(" · ") || "Kein Standort hinterlegt"}
                 </p>
+                {company.website ? (
+                  <a href={company.website} className="mt-1 block text-sm text-brand hover:underline">
+                    {company.website}
+                  </a>
+                ) : null}
+                {company.address ? <p className="mt-1 text-sm text-ink-muted">{company.address}</p> : null}
+                {company.notes ? <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-ink">{company.notes}</p> : null}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                 {company.status === "inaktiv" && company.inactive_reason && (
                   <span className="text-xs text-ink-muted">
@@ -108,6 +162,27 @@ export default async function CompanyDetailPage({ params }: { params: { id: stri
               </div>
             </div>
           </div>
+
+          {openRequest ? (
+            <div className="crm-panel bg-[#E4572E] p-5 text-white">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Anfrage</p>
+              <h2 className="mt-1 text-lg font-semibold text-white">{openRequest.title}</h2>
+              <p className="mt-1 text-sm text-white/80">
+                {[openRequest.location, formatDate(openRequest.created_at)].filter(Boolean).join(" · ")}
+              </p>
+              {openRequest.requirements ? (
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-white/90">{openRequest.requirements}</p>
+              ) : null}
+              <div className="mt-4">
+                <RequestClaimButton
+                  vacancyId={openRequest.id}
+                  assignedRecruiterId={openRequest.assigned_recruiter_id ?? null}
+                  assignedRecruiterName={openRequest.assigned_recruiter_name ?? null}
+                  currentUserId={staff.id}
+                />
+              </div>
+            </div>
+          ) : null}
 
           <div className="crm-panel">
             <div className="border-b border-surface-border px-5 py-3">
