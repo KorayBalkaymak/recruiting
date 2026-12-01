@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileWarning, Plus, Search } from "lucide-react";
+import { FileWarning, Search } from "lucide-react";
 import { candidateTabs } from "@/lib/labels";
 import { MISSING_DOCUMENTS_TAB } from "@/lib/candidate/recruiter-workflow";
 import { getCandidateTabCounts, getCandidates } from "@/lib/queries/candidates";
@@ -58,13 +58,6 @@ export default async function KandidatenPage({
                 className="talent-search h-11 w-full rounded-full border border-[#3BB8C9] bg-[#5EC8D8] pl-10 pr-4 text-sm text-[#0A111B] placeholder:text-[#0A111B]/55 outline-none focus:border-[#2AA7B8] focus:ring-1 focus:ring-[#5EC8D8]"
               />
             </form>
-            <Link
-              href="/kandidaten/neu"
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#E4572E] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#c94a26]"
-            >
-              <Plus className="h-4 w-4" strokeWidth={2} />
-              Neuer Kandidat
-            </Link>
           </div>
         </div>
       </section>
