@@ -81,7 +81,7 @@ export function Calculator({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid grid-cols-1 gap-5 overflow-x-hidden xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="overflow-hidden rounded-lg border border-[#E8E4DC] bg-white">
         <div className="flex border-b border-[#E8E4DC]">
           <button
@@ -193,7 +193,7 @@ export function Calculator({
             <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
               Faktor
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(Object.entries(factorTierLabels) as [FactorTier, (typeof factorTierLabels)[FactorTier]][]).map(
                 ([tier, meta]) => (
                   <button
@@ -225,7 +225,7 @@ export function Calculator({
         </div>
       </div>
 
-      <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
+      <aside className="flex min-w-0 flex-col gap-3 overflow-hidden xl:sticky xl:top-4">
         <div className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] p-5 text-white">
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             Empfohlener Satz
@@ -243,7 +243,7 @@ export function Calculator({
           <KpiCard label="DB / Jahr" value={formatCurrency(result.marginPerYear, currency)} />
         </div>
 
-        <div className="border border-[#E8E4DC] bg-white p-4">
+        <div className="min-w-0 overflow-hidden border border-[#E8E4DC] bg-white p-4">
           <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
             Verteilung pro Stunde
           </p>
