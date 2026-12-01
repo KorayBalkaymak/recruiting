@@ -34,7 +34,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
           className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-[0.45rem] bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-[1.1rem] py-4 [backface-visibility:hidden]"
           style={{ pointerEvents: flipped ? "none" : "auto" }}
         >
-          <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#E4572E]">
+          <p className="text-[15px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#E4572E]">
             {profile.desiredRole || "Profil"}
           </p>
           <h2 className="font-heading text-[1.05rem] font-normal tracking-tight text-white">
