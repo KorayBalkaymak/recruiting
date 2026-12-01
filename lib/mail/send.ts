@@ -156,7 +156,7 @@ export async function notifyStaffPortalSubmitted(input: {
     buildPortalSubmittedStaffEmail({
       to: parsed.config.notifyTo,
       candidateLabel: input.candidateLabel,
-      reviewUrl: `${base}/portal-pruefungen/${input.candidateId}`,
+      reviewUrl: `${base}/kandidaten/${input.candidateId}`,
     })
   );
 }

@@ -10,7 +10,6 @@ import {
   Calculator,
   BarChart3,
   UserCog,
-  ClipboardCheck,
 } from "lucide-react";
 
 export type NavItem = {
@@ -25,7 +24,6 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { label: "Dashboard", href: "/uebersicht", icon: LayoutDashboard },
   { label: "Kandidaten", href: "/kandidaten", icon: Users },
-  { label: "Portal-Prüfungen", href: "/portal-pruefungen", icon: ClipboardCheck },
   { label: "Kunden", href: "/kunden", icon: Building2 },
   { label: "Vakanzen", href: "/vakanzen", icon: Briefcase },
   { label: "Anfragen", href: "/anfragen", icon: Inbox, badgeCountKey: "openRequests" },

@@ -101,10 +101,10 @@ export default async function DashboardPage() {
     { label: "Offene Vakanzen", value: data.openVacancies, icon: Briefcase, href: "/vakanzen" },
     { label: "Aktive Kunden", value: data.activeCompanies, icon: Building2, href: "/kunden" },
     {
-      label: "Portal-Prüfungen",
+      label: "Eingereichte Profile",
       value: portalPending.length,
       icon: ClipboardCheck,
-      href: "/portal-pruefungen",
+      href: "/kandidaten",
     },
     {
       label: "Einreichungen in Prüfung",
@@ -143,7 +143,7 @@ export default async function DashboardPage() {
       <div className="rounded-lg border border-surface-border bg-white shadow-panel">
         <div className="flex items-center justify-between border-b border-surface-border px-5 py-4">
           <h2 className="text-sm font-medium text-ink">Zur Prüfung eingereicht</h2>
-          <Link href="/portal-pruefungen" className="text-xs font-medium text-brand hover:underline">
+          <Link href="/kandidaten" className="text-xs font-medium text-brand hover:underline">
             Alle ansehen
           </Link>
         </div>
@@ -166,7 +166,7 @@ export default async function DashboardPage() {
                   </p>
                 </div>
                 <Link
-                  href={`/portal-pruefungen/${row.candidateId}`}
+                  href={`/kandidaten/${row.candidateId}`}
                   className="shrink-0 text-sm font-medium text-brand hover:underline"
                 >
                   Prüfen
