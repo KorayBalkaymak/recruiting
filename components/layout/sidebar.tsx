@@ -12,7 +12,7 @@ type SidebarProps = {
 
 const groups: { label: string; hrefs: string[] }[] = [
   { label: "Talente", hrefs: ["/kandidaten"] },
-  { label: "Mandate", hrefs: ["/kunden", "/vakanzen", "/anfragen", "/einreichungen"] },
+  { label: "Mandate", hrefs: ["/kunden", "/anfragen"] },
   { label: "Dokumente", hrefs: ["/vertraege"] },
   { label: "Steuerung", hrefs: ["/rechner", "/reporting", "/nutzerverwaltung"] },
 ];

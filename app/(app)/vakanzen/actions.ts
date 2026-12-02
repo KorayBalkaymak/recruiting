@@ -92,6 +92,7 @@ export async function createVacancy(input: {
     if (error) throw error;
     await logVacancyActivity(data.id, "Vakanz angelegt.", staff.id, "notiz");
     revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
     redirect(`/vakanzen/${data.id}`);
   }
 
@@ -116,6 +117,7 @@ export async function createVacancy(input: {
 
   await logVacancyActivity(created.id, "Vakanz angelegt.", staff.id, "notiz");
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
   redirect(`/vakanzen/${created.id}`);
 }
 
@@ -135,7 +137,9 @@ export async function publishVacancy(vacancyId: string) {
 
   await logVacancyActivity(vacancyId, "Anfrage als offene Vakanz veröffentlicht.", staff.id);
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
   revalidatePath(`/vakanzen/${vacancyId}`);
+  revalidatePath("/kunden");
 }
 
 export async function mergeRequestIntoVacancy(requestVacancyId: string, targetVacancyId: string) {
@@ -202,6 +206,7 @@ export async function mergeRequestIntoVacancy(requestVacancyId: string, targetVa
   }
 
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
 }
 
 export async function startProcessing(vacancyId: string) {
@@ -223,7 +228,9 @@ export async function startProcessing(vacancyId: string) {
 
   await logVacancyActivity(vacancyId, "Status geändert auf „In Bearbeitung“.", staff.id);
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
   revalidatePath(`/vakanzen/${vacancyId}`);
+  revalidatePath("/kunden");
 }
 
 export async function fillVacancy(
@@ -268,7 +275,9 @@ export async function fillVacancy(
 
   await logVacancyActivity(vacancyId, "Vakanz erfolgreich besetzt.", staff.id);
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
   revalidatePath(`/vakanzen/${vacancyId}`);
+  revalidatePath("/kunden");
 }
 
 export async function closeVacancy(
@@ -299,7 +308,9 @@ export async function closeVacancy(
 
   await logVacancyActivity(vacancyId, `Vakanz geschlossen (Grund: ${reason}).`, staff.id);
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
   revalidatePath(`/vakanzen/${vacancyId}`);
+  revalidatePath("/kunden");
 }
 
 export async function addCandidateToMatching(
@@ -328,6 +339,7 @@ export async function addCandidateToMatching(
   }
 
   revalidatePath(`/vakanzen/${vacancyId}`);
+  revalidatePath("/kunden");
 }
 
 export async function updateSubmissionStatus(
@@ -360,6 +372,7 @@ export async function updateSubmissionStatus(
   }
 
   revalidatePath(`/vakanzen/${vacancyId}`);
+  revalidatePath("/kunden");
 }
 
 export async function claimVacancyRequest(vacancyId: string) {
@@ -389,6 +402,7 @@ export async function claimVacancyRequest(vacancyId: string) {
     await logVacancyActivity(id, `${staff.fullName} bearbeitet diese Anfrage.`, staff.id);
     revalidatePath("/anfragen");
     revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
     if (data.company_id) revalidatePath(`/kunden/${data.company_id}`);
     return { ok: true as const };
   }
@@ -420,6 +434,7 @@ export async function claimVacancyRequest(vacancyId: string) {
   await logVacancyActivity(id, `${staff.fullName} bearbeitet diese Anfrage.`, staff.id);
   revalidatePath("/anfragen");
   revalidatePath("/vakanzen");
+    revalidatePath("/kunden");
   revalidatePath(`/vakanzen/${id}`);
   revalidatePath(`/kunden/${row.companyId}`);
   return { ok: true as const };

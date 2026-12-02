@@ -32,9 +32,12 @@ export default async function VacancyDetailPage({ params }: { params: { id: stri
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/vakanzen" className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
+      <Link
+        href={vacancy.company_id ? `/kunden/${vacancy.company_id}` : "/kunden"}
+        className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"
+      >
         <ArrowLeft className="h-4 w-4" />
-        Zurück zur Pipeline
+        Zurück zum Kunden
       </Link>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">

@@ -1,9 +1,7 @@
 import {
   Users,
   Building2,
-  Briefcase,
   Inbox,
-  SendHorizonal,
   FileSignature,
   Calculator,
   BarChart3,
@@ -23,9 +21,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { label: "Kandidaten", href: "/kandidaten", icon: Users },
   { label: "Kunden", href: "/kunden", icon: Building2 },
-  { label: "Vakanzen", href: "/vakanzen", icon: Briefcase },
   { label: "Anfragen", href: "/anfragen", icon: Inbox, badgeCountKey: "openRequests" },
-  { label: "Einreichungen", href: "/einreichungen", icon: SendHorizonal },
   { label: "Verträge", href: "/vertraege", icon: FileSignature },
   { label: "Verrechnungssatzrechner", href: "/rechner", icon: Calculator },
   { label: "Reporting", href: "/reporting", icon: BarChart3 },

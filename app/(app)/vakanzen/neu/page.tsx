@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
 import { companies, contacts } from "@/lib/db/schema";
 import { isDemoMode } from "@/lib/demo/mode";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { VacancyFormWizard } from "@/components/vakanzen/vacancy-form-wizard";
 
 async function getCompaniesWithContacts() {
@@ -56,6 +58,10 @@ export default async function NewVacancyPage() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <Link href="/kunden" className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink">
+        <ArrowLeft className="h-4 w-4" />
+        Zurück zu Kunden
+      </Link>
       <div>
         <h1 className="text-xl font-semibold text-ink">Vakanz anlegen</h1>
         <p className="text-sm text-ink-muted">

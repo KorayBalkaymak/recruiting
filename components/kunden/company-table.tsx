@@ -23,6 +23,7 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
             <th className="px-5 py-3">Unternehmen</th>
             <th className="px-5 py-3">Status</th>
             <th className="px-5 py-3">Offene Vakanzen</th>
+            <th className="px-5 py-3">Interessenten</th>
             <th className="px-5 py-3">KAM</th>
             <th className="px-5 py-3">Letzter Kontakt</th>
           </tr>
@@ -60,6 +61,11 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
                 <td className="px-5 py-3">
                   <Link href={`/kunden/${company.id}`} className="block font-medium text-[#0A111B]">
                     {company.open_vacancies_count}
+                  </Link>
+                </td>
+                <td className="px-5 py-3">
+                  <Link href={`/kunden/${company.id}`} className="block font-medium text-[#0A111B]">
+                    {company.interest_count}
                   </Link>
                 </td>
                 <td className="px-5 py-3">

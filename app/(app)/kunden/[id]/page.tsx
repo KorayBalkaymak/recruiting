@@ -7,9 +7,9 @@ import { activityLogs, profiles, vacancies } from "@/lib/db/schema";
 import { requireStaff } from "@/lib/auth";
 import { toIsoRequired } from "@/lib/db/crm";
 import { isDemoMode } from "@/lib/demo/mode";
-import { getCompanyById } from "@/lib/queries/companies";
+import { getCompanyById, getCompanyInterests } from "@/lib/queries/companies";
 import { Badge } from "@/components/ui/badge";
-import { companyStatusLabels, companyInactiveReasonLabels, vacancyStatusLabels } from "@/lib/labels";
+import { companyStatusLabels, companyInactiveReasonLabels, vacancyStatusLabels, submissionStatusLabels } from "@/lib/labels";
 import { formatDate } from "@/lib/utils";
 import { CompanyStatusControl } from "@/components/kunden/company-status-control";
 import { CompanyNoteForm } from "@/components/kunden/company-note-form";
@@ -119,7 +119,10 @@ export default async function CompanyDetailPage({
 }) {
   const staff = await requireStaff();
   const company = await getCompanyById(params.id);
-  const { vacancies: companyVacancies, activity } = await getCompanyDetailExtras(params.id);
+  const [{ vacancies: companyVacancies, activity }, interests] = await Promise.all([
+    getCompanyDetailExtras(params.id),
+    getCompanyInterests(params.id),
+  ]);
   const statusInfo = companyStatusLabels[company.status as keyof typeof companyStatusLabels];
   const openRequest =
     companyVacancies.find((v) => v.id === searchParams.anfrage) ??
@@ -185,8 +188,11 @@ export default async function CompanyDetailPage({
           ) : null}
 
           <div className="crm-panel">
-            <div className="border-b border-surface-border px-5 py-3">
+            <div className="flex items-center justify-between border-b border-surface-border px-5 py-3">
               <h2 className="text-sm font-medium text-ink">Vakanzen</h2>
+              <Link href="/vakanzen/neu" className="text-xs font-medium text-[#E4572E] hover:underline">
+                Vakanz anlegen
+              </Link>
             </div>
             {companyVacancies.length === 0 ? (
               <p className="px-5 py-6 text-sm text-ink-muted">Noch keine Vakanzen erfasst.</p>
@@ -203,6 +209,36 @@ export default async function CompanyDetailPage({
                     </li>
                   );
                 })}
+              </ul>
+            )}
+          </div>
+
+          <div className="crm-panel">
+            <div className="border-b border-surface-border px-5 py-3">
+              <h2 className="text-sm font-medium text-ink">Interessenten</h2>
+            </div>
+            {interests.length === 0 ? (
+              <p className="px-5 py-6 text-sm text-ink-muted">Noch keine Interessenten an diesem Kunden.</p>
+            ) : (
+              <ul className="divide-y divide-surface-border">
+                {interests.map((interest) => (
+                  <li key={interest.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/kandidaten/${interest.candidate.id}`}
+                        className="font-medium text-ink hover:text-brand"
+                      >
+                        {interest.candidate.first_name} {interest.candidate.last_name}
+                      </Link>
+                      <p className="truncate text-xs text-ink-muted">
+                        {interest.vacancy.title} · {formatDate(interest.created_at)}
+                      </p>
+                    </div>
+                    <Badge variant="neutral">
+                      {submissionStatusLabels[interest.status] ?? interest.status}
+                    </Badge>
+                  </li>
+                ))}
               </ul>
             )}
           </div>

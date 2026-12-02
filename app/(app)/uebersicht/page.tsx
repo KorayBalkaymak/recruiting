@@ -98,7 +98,7 @@ export default async function DashboardPage() {
 
   const kpis = [
     { label: "Aktive Kandidaten", value: data.activeCandidates, icon: Users, href: "/kandidaten" },
-    { label: "Offene Vakanzen", value: data.openVacancies, icon: Briefcase, href: "/vakanzen" },
+    { label: "Offene Vakanzen", value: data.openVacancies, icon: Briefcase, href: "/kunden?tab=offen" },
     { label: "Aktive Kunden", value: data.activeCompanies, icon: Building2, href: "/kunden" },
     {
       label: "Eingereichte Profile",
@@ -110,7 +110,7 @@ export default async function DashboardPage() {
       label: "Einreichungen in Prüfung",
       value: data.pendingSubmissions,
       icon: SendHorizonal,
-      href: "/einreichungen",
+      href: "/kunden",
     },
   ];
 

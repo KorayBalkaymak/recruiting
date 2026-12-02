@@ -1,19 +1,19 @@
-import { and, count, desc, eq, gte, ilike, inArray } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, isNotNull, sql } from "drizzle-orm";
 import { createClient } from "@/lib/supabase/server";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import { getDb } from "@/lib/db";
 import {
   activityLogs,
+  candidates,
   companies,
-  companiesActive,
-  companiesWithoutActiveVacancy,
   contacts,
   profiles,
   vacancies,
+  vacancySubmissions,
 } from "@/lib/db/schema";
 import { isDemoMode } from "@/lib/demo/mode";
 import { toIso, toIsoRequired } from "@/lib/db/crm";
-import type { CompanyStatus } from "@/types/supabase";
+import type { CompanyStatus, VacancyStatus } from "@/types/supabase";
 
 export type CompanyContact = {
   id: string;
@@ -46,9 +46,23 @@ export type CompanyListItem = {
   contacts: CompanyContact[];
   recent_activity: CompanyActivity[];
   open_vacancies_count: number;
+  interest_count: number;
 };
 
-export type CompanyTab = "alle" | "neukunde" | "aktiv" | "ohne_aktive_vakanz" | "inaktiv";
+export type CompanyTab = "alle" | "offen" | "in_bearbeitung" | "geschlossen";
+
+const vacancyStatusesByTab: Record<Exclude<CompanyTab, "alle">, VacancyStatus[]> = {
+  offen: ["offen"],
+  in_bearbeitung: ["in_bearbeitung"],
+  geschlossen: ["geschlossen", "besetzt"],
+};
+
+export function parseCompanyTab(raw?: string): CompanyTab {
+  if (raw === "offen" || raw === "neukunde") return "offen";
+  if (raw === "in_bearbeitung" || raw === "aktiv") return "in_bearbeitung";
+  if (raw === "geschlossen" || raw === "inaktiv") return "geschlossen";
+  return "alle";
+}
 
 function mapCompanyRow(row: typeof companies.$inferSelect, kam?: { id: string; fullName: string } | null) {
   return {
@@ -72,41 +86,62 @@ function mapCompanyRow(row: typeof companies.$inferSelect, kam?: { id: string; f
   };
 }
 
+async function demoCompanyIdsForVacancyStatuses(statuses: VacancyStatus[]): Promise<string[]> {
+  const supabase = createClient();
+  const { data } = await supabase.from("vacancies").select("company_id").in("status", statuses);
+  return [...new Set((data ?? []).map((row: { company_id: string | null }) => row.company_id).filter(Boolean))] as string[];
+}
+
+async function liveCompanyIdsForVacancyStatuses(statuses: VacancyStatus[]): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ companyId: vacancies.companyId })
+    .from(vacancies)
+    .where(and(isNotNull(vacancies.companyId), inArray(vacancies.status, statuses)));
+  return rows.map((row) => row.companyId).filter(Boolean) as string[];
+}
+
 export async function getCompanyTabCounts() {
   await requireCrmStaff();
   if (isDemoMode()) {
     const supabase = createClient();
-    const [total, neukunde, aktiv, ohneVakanz, inaktiv] = await Promise.all([
+    const [total, offenIds, inProgressIds, closedIds] = await Promise.all([
       supabase.from("companies").select("id", { count: "exact", head: true }),
-      supabase.from("companies").select("id", { count: "exact", head: true }).eq("status", "neukunde"),
-      supabase.from("v_companies_active").select("id", { count: "exact", head: true }),
-      supabase.from("v_companies_without_active_vacancy").select("id", { count: "exact", head: true }),
-      supabase.from("companies").select("id", { count: "exact", head: true }).eq("status", "inaktiv"),
+      demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab.offen),
+      demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab.in_bearbeitung),
+      demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab.geschlossen),
     ]);
     return {
       alle: total.count ?? 0,
-      neukunde: neukunde.count ?? 0,
-      aktiv: aktiv.count ?? 0,
-      ohne_aktive_vakanz: ohneVakanz.count ?? 0,
-      inaktiv: inaktiv.count ?? 0,
+      offen: offenIds.length,
+      in_bearbeitung: inProgressIds.length,
+      geschlossen: closedIds.length,
     };
   }
 
   const db = getDb();
-  const [[total], [neukunde], [aktiv], [ohneVakanz], [inaktiv]] = await Promise.all([
+  const [[total], [offen], [inProgress], [closed]] = await Promise.all([
     db.select({ n: count() }).from(companies),
-    db.select({ n: count() }).from(companies).where(eq(companies.status, "neukunde")),
-    db.select({ n: count() }).from(companiesActive),
-    db.select({ n: count() }).from(companiesWithoutActiveVacancy),
-    db.select({ n: count() }).from(companies).where(eq(companies.status, "inaktiv")),
+    db
+      .select({ n: sql<number>`count(distinct ${vacancies.companyId})` })
+      .from(vacancies)
+      .where(and(isNotNull(vacancies.companyId), eq(vacancies.status, "offen"))),
+    db
+      .select({ n: sql<number>`count(distinct ${vacancies.companyId})` })
+      .from(vacancies)
+      .where(and(isNotNull(vacancies.companyId), eq(vacancies.status, "in_bearbeitung"))),
+    db
+      .select({ n: sql<number>`count(distinct ${vacancies.companyId})` })
+      .from(vacancies)
+      .where(
+        and(isNotNull(vacancies.companyId), inArray(vacancies.status, ["geschlossen", "besetzt"]))
+      ),
   ]);
 
   return {
     alle: Number(total.n),
-    neukunde: Number(neukunde.n),
-    aktiv: Number(aktiv.n),
-    ohne_aktive_vakanz: Number(ohneVakanz.n),
-    inaktiv: Number(inaktiv.n),
+    offen: Number(offen.n),
+    in_bearbeitung: Number(inProgress.n),
+    geschlossen: Number(closed.n),
   };
 }
 
@@ -117,7 +152,7 @@ async function enrichCompaniesLive(
   const db = getDb();
   const ids = rows.map((r) => r.id);
 
-  const [contactRows, activityRows, vacancyRows] = await Promise.all([
+  const [contactRows, activityRows, vacancyRows, interestRows] = await Promise.all([
     db.select().from(contacts).where(inArray(contacts.companyId, ids)),
     db
       .select({
@@ -139,6 +174,11 @@ async function enrichCompaniesLive(
           inArray(vacancies.status, ["neue_anfrage", "offen", "in_bearbeitung"])
         )
       ),
+    db
+      .select({ companyId: vacancies.companyId })
+      .from(vacancySubmissions)
+      .innerJoin(vacancies, eq(vacancies.id, vacancySubmissions.vacancyId))
+      .where(inArray(vacancies.companyId, ids)),
   ]);
 
   return rows.map((row) => ({
@@ -164,172 +204,41 @@ async function enrichCompaniesLive(
         created_at: toIsoRequired(a.createdAt),
       })),
     open_vacancies_count: vacancyRows.filter((v) => v.companyId === row.id).length,
+    interest_count: interestRows.filter((v) => v.companyId === row.id).length,
   }));
 }
 
 export async function getCompanies(
   tab: CompanyTab,
-  options: { minMonthsWithoutVacancy?: number; search?: string } = {}
+  options: { search?: string } = {}
 ): Promise<CompanyListItem[]> {
   await requireCrmStaff();
   if (isDemoMode()) {
     const supabase = createClient();
-    if (tab === "aktiv") {
-      let query = supabase
-        .from("v_companies_active")
-        .select("*, assigned_kam:profiles(id, full_name)")
-        .order("last_contact_at", { ascending: false });
-      if (options.search) query = query.ilike("name", `%${options.search}%`);
-      const { data, error } = await query;
-      if (error) throw error;
-      return enrichCompaniesDemo(data ?? []);
-    }
-    if (tab === "ohne_aktive_vakanz") {
-      let query = supabase
-        .from("v_companies_without_active_vacancy")
-        .select("*, assigned_kam:profiles(id, full_name)")
-        .order("months_without_vacancy", { ascending: false });
-      if (options.minMonthsWithoutVacancy) {
-        query = query.gte("months_without_vacancy", options.minMonthsWithoutVacancy);
-      }
-      if (options.search) query = query.ilike("name", `%${options.search}%`);
-      const { data, error } = await query;
-      if (error) throw error;
-      return enrichCompaniesDemo(data ?? []);
-    }
     let query = supabase
       .from("companies")
       .select("*, assigned_kam:profiles(id, full_name)")
       .order("updated_at", { ascending: false });
-    if (tab !== "alle") query = query.eq("status", tab as CompanyStatus);
     if (options.search) query = query.ilike("name", `%${options.search}%`);
     const { data, error } = await query;
     if (error) throw error;
-    return enrichCompaniesDemo(data ?? []);
+    let rows = data ?? [];
+    if (tab !== "alle") {
+      const ids = new Set(await demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab[tab]));
+      rows = rows.filter((row: { id: string }) => ids.has(row.id));
+    }
+    return enrichCompaniesDemo(rows);
   }
 
   const db = getDb();
-
-  if (tab === "aktiv") {
-    const filters = [];
-    if (options.search?.trim()) filters.push(ilike(companiesActive.name, `%${options.search.trim()}%`));
-    const rows = await db
-      .select({
-        id: companiesActive.id,
-        name: companiesActive.name,
-        industry: companiesActive.industry,
-        website: companiesActive.website,
-        address: companiesActive.address,
-        city: companiesActive.city,
-        postalCode: companiesActive.postalCode,
-        country: companiesActive.country,
-        status: companiesActive.status,
-        inactiveReason: companiesActive.inactiveReason,
-        inactiveSince: companiesActive.inactiveSince,
-        assignedKamId: companiesActive.assignedKamId,
-        lastContactAt: companiesActive.lastContactAt,
-        notes: companiesActive.notes,
-        createdAt: companiesActive.createdAt,
-        updatedAt: companiesActive.updatedAt,
-        kamId: profiles.id,
-        kamName: profiles.fullName,
-      })
-      .from(companiesActive)
-      .leftJoin(profiles, eq(profiles.id, companiesActive.assignedKamId))
-      .where(filters.length ? and(...filters) : undefined)
-      .orderBy(desc(companiesActive.lastContactAt));
-    return enrichCompaniesLive(
-      rows.map((r) =>
-        mapCompanyRow(
-          {
-            id: r.id,
-            name: r.name,
-            industry: r.industry,
-            website: r.website,
-            address: r.address,
-            city: r.city,
-            postalCode: r.postalCode,
-            country: r.country,
-            status: r.status,
-            inactiveReason: r.inactiveReason,
-            inactiveSince: r.inactiveSince,
-            assignedKamId: r.assignedKamId,
-            lastContactAt: r.lastContactAt,
-            notes: r.notes,
-            createdAt: r.createdAt,
-            updatedAt: r.updatedAt,
-          },
-          r.kamId ? { id: r.kamId, fullName: r.kamName! } : null
-        )
-      )
-    );
-  }
-
-  if (tab === "ohne_aktive_vakanz") {
-    const filters = [];
-    if (options.minMonthsWithoutVacancy != null) {
-      filters.push(gte(companiesWithoutActiveVacancy.monthsWithoutVacancy, options.minMonthsWithoutVacancy));
-    }
-    if (options.search?.trim()) {
-      filters.push(ilike(companiesWithoutActiveVacancy.name, `%${options.search.trim()}%`));
-    }
-    const rows = await db
-      .select({
-        id: companiesWithoutActiveVacancy.id,
-        name: companiesWithoutActiveVacancy.name,
-        industry: companiesWithoutActiveVacancy.industry,
-        website: companiesWithoutActiveVacancy.website,
-        address: companiesWithoutActiveVacancy.address,
-        city: companiesWithoutActiveVacancy.city,
-        postalCode: companiesWithoutActiveVacancy.postalCode,
-        country: companiesWithoutActiveVacancy.country,
-        status: companiesWithoutActiveVacancy.status,
-        inactiveReason: companiesWithoutActiveVacancy.inactiveReason,
-        inactiveSince: companiesWithoutActiveVacancy.inactiveSince,
-        assignedKamId: companiesWithoutActiveVacancy.assignedKamId,
-        lastContactAt: companiesWithoutActiveVacancy.lastContactAt,
-        notes: companiesWithoutActiveVacancy.notes,
-        createdAt: companiesWithoutActiveVacancy.createdAt,
-        updatedAt: companiesWithoutActiveVacancy.updatedAt,
-        monthsWithoutVacancy: companiesWithoutActiveVacancy.monthsWithoutVacancy,
-        kamId: profiles.id,
-        kamName: profiles.fullName,
-      })
-      .from(companiesWithoutActiveVacancy)
-      .leftJoin(profiles, eq(profiles.id, companiesWithoutActiveVacancy.assignedKamId))
-      .where(filters.length ? and(...filters) : undefined)
-      .orderBy(desc(companiesWithoutActiveVacancy.monthsWithoutVacancy));
-    return enrichCompaniesLive(
-      rows.map((r) => ({
-        ...mapCompanyRow(
-          {
-            id: r.id,
-            name: r.name,
-            industry: r.industry,
-            website: r.website,
-            address: r.address,
-            city: r.city,
-            postalCode: r.postalCode,
-            country: r.country,
-            status: r.status,
-            inactiveReason: r.inactiveReason,
-            inactiveSince: r.inactiveSince,
-            assignedKamId: r.assignedKamId,
-            lastContactAt: r.lastContactAt,
-            notes: r.notes,
-            createdAt: r.createdAt,
-            updatedAt: r.updatedAt,
-          },
-          r.kamId ? { id: r.kamId, fullName: r.kamName! } : null
-        ),
-        months_without_vacancy: r.monthsWithoutVacancy ?? null,
-      }))
-    );
-  }
-
   const filters = [];
-  if (tab !== "alle") filters.push(eq(companies.status, tab));
   if (options.search?.trim()) filters.push(ilike(companies.name, `%${options.search.trim()}%`));
+  if (tab !== "alle") {
+    const ids = await liveCompanyIdsForVacancyStatuses(vacancyStatusesByTab[tab]);
+    if (ids.length === 0) return [];
+    filters.push(inArray(companies.id, ids));
+  }
+
   const rows = await db
     .select({
       company: companies,
@@ -383,6 +292,7 @@ async function enrichCompaniesDemo(
     open_vacancies_count: (vacancyCounts ?? []).filter(
       (v: { company_id: string }) => v.company_id === row.id
     ).length,
+    interest_count: 0,
   }));
 }
 
@@ -428,4 +338,69 @@ export async function getCompanyById(id: string) {
       updated_at: toIsoRequired(c.updatedAt),
     })),
   };
+}
+
+export type CompanyInterest = {
+  id: string;
+  status: string;
+  created_at: string;
+  candidate: { id: string; first_name: string; last_name: string };
+  vacancy: { id: string; title: string };
+};
+
+export async function getCompanyInterests(companyId: string): Promise<CompanyInterest[]> {
+  await requireCrmStaff();
+  if (isDemoMode()) {
+    const supabase = createClient();
+    const { data: vacancyRows } = await supabase.from("vacancies").select("id, title").eq("company_id", companyId);
+    const vacancyIds = (vacancyRows ?? []).map((v: { id: string }) => v.id);
+    const vacancyMap = new Map((vacancyRows ?? []).map((v: { id: string; title: string }) => [v.id, v.title]));
+    if (vacancyIds.length === 0) return [];
+    const { data } = await supabase
+      .from("vacancy_submissions")
+      .select("id, status, created_at, candidate:candidates(id, first_name, last_name), vacancy_id")
+      .in("vacancy_id", vacancyIds)
+      .order("created_at", { ascending: false });
+    return (data ?? []).map((row: {
+      id: string;
+      status: string;
+      created_at: string;
+      vacancy_id: string;
+      candidate: { id: string; first_name: string; last_name: string } | { id: string; first_name: string; last_name: string }[] | null;
+    }) => {
+      const candidate = Array.isArray(row.candidate) ? row.candidate[0] : row.candidate;
+      return {
+        id: row.id,
+        status: row.status,
+        created_at: row.created_at,
+        candidate: candidate ?? { id: "", first_name: "–", last_name: "" },
+        vacancy: { id: row.vacancy_id, title: vacancyMap.get(row.vacancy_id) ?? "Vakanz" },
+      };
+    });
+  }
+
+  const rows = await getDb()
+    .select({
+      id: vacancySubmissions.id,
+      status: vacancySubmissions.status,
+      createdAt: vacancySubmissions.createdAt,
+      candidateId: candidates.id,
+      firstName: candidates.firstName,
+      lastName: candidates.lastName,
+      vacancyId: vacancies.id,
+      vacancyTitle: vacancies.title,
+    })
+    .from(vacancySubmissions)
+    .innerJoin(vacancies, eq(vacancies.id, vacancySubmissions.vacancyId))
+    .innerJoin(candidates, eq(candidates.id, vacancySubmissions.candidateId))
+    .where(eq(vacancies.companyId, companyId))
+    .orderBy(desc(vacancySubmissions.createdAt));
+
+  return rows.map((row) => ({
+    id: row.id,
+    status: row.status,
+    created_at: toIsoRequired(row.createdAt),
+    candidate: { id: row.candidateId, first_name: row.firstName, last_name: row.lastName },
+    vacancy: { id: row.vacancyId, title: row.vacancyTitle },
+  }));
 }
