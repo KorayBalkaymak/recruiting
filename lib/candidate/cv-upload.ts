@@ -56,6 +56,12 @@ export function demoHasOriginalCertificate(candidateId: string) {
   return demoHasOriginalDocument(candidateId, "certificate");
 }
 
+export function clearDemoOriginalDocuments(candidateId: string) {
+  for (const kind of ["cv", "certificate", "expose"] as const) {
+    demoMeta().delete(demoKey(candidateId, kind));
+  }
+}
+
 export async function getOwnOriginalDocumentMeta(
   candidate: CandidateUser,
   kind: OriginalDocumentKind

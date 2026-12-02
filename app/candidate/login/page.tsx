@@ -26,7 +26,7 @@ import {
 export default async function CandidateLoginPage({
   searchParams,
 }: {
-  searchParams: { error?: string };
+  searchParams: { error?: string; status?: string };
 }) {
   const candidate = await peekCandidateSession();
   if (candidate) redirect("/candidate/dashboard");
@@ -45,6 +45,9 @@ export default async function CandidateLoginPage({
           Du bist intern angemeldet. Eine Kandidaten-Anmeldung beendet die Recruiter-Sitzung und
           prüft die Rolle candidate.
         </AuthAlert>
+      ) : null}
+      {searchParams.status === "deleted" ? (
+        <AuthAlert tone="ok">Dein Konto wurde gelöscht.</AuthAlert>
       ) : null}
       {searchParams.error ? <AuthAlert tone="error">{searchParams.error}</AuthAlert> : null}
 

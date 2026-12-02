@@ -6,8 +6,13 @@ import {
 import { getCandidatePortalView } from "@/lib/candidate/portal-service";
 import { CandidateProfileForm } from "@/components/candidate/profile-form";
 import { CandidateDocumentUploadForm } from "@/components/candidate/cv-upload-form";
+import { DeleteCandidateAccountForm } from "@/components/candidate/delete-account-form";
 
-export default async function CandidateProfilePage() {
+export default async function CandidateProfilePage({
+  searchParams,
+}: {
+  searchParams: { error?: string };
+}) {
   const candidate = await requireCandidate();
   const [profile, cv, certificate] = await Promise.all([
     getCandidatePortalView(candidate),
@@ -30,6 +35,9 @@ export default async function CandidateProfilePage() {
           Lebenslauf und Qualifikationen sind Pflicht. Danach Angaben speichern oder zur Prüfung
           einreichen.
         </p>
+        {searchParams.error ? (
+          <p className="mt-3 text-sm text-red-600">{searchParams.error}</p>
+        ) : null}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <CandidateDocumentUploadForm kind="cv" currentFileName={cv?.fileName} />
@@ -45,6 +53,17 @@ export default async function CandidateProfilePage() {
           hasQualifications={Boolean(certificate?.fileName)}
         />
       </div>
+      <section className="border border-[#E8E4DC] bg-white p-5">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">Konto</p>
+        <h2 className="mt-2 text-lg tracking-tight text-[#0A111B]">Konto löschen</h2>
+        <p className="mt-2 max-w-[52ch] text-sm leading-6 text-[#0A111B]/60">
+          Damit werden dein Zugang und dein Profil unwiderruflich entfernt. Du erscheinst danach
+          nicht mehr in der Recruiter-Ansicht.
+        </p>
+        <div className="mt-4">
+          <DeleteCandidateAccountForm variant="page" />
+        </div>
+      </section>
     </div>
   );
 }

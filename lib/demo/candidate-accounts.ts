@@ -51,6 +51,12 @@ export function addDemoCandidateAccount(account: DemoCandidateAccount) {
   getDemoCandidateAccounts().push(account);
 }
 
+export function removeDemoCandidateAccount(accountId: string) {
+  const list = getDemoCandidateAccounts();
+  const index = list.findIndex((account) => account.accountId === accountId);
+  if (index >= 0) list.splice(index, 1);
+}
+
 export const DEMO_CANDIDATE_LOGIN_HINT = {
   email: "kandidat@example.com",
   password: "demo1234",

@@ -25,6 +25,7 @@ import {
   registerDemoCandidate,
 } from "@/lib/demo/candidate-portal";
 import { saveCandidateDraft, submitCandidateProfile, type ProfileSaveInput } from "@/lib/candidate/portal-service";
+import { deleteRegisteredCandidateAccount } from "@/lib/candidate/delete-account";
 
 async function setDemoCandidateCookie(accountId: string) {
   const token = await createDemoCandidateSessionToken(accountId);
@@ -260,6 +261,37 @@ export async function candidateResendVerificationAction(formData: FormData) {
   }
 
   redirect(`${CANDIDATE_VERIFY_EMAIL_PATH}?status=resent`);
+}
+
+export async function candidateDeleteAccountAction() {
+  const candidate = await requireCandidate();
+
+  try {
+    await deleteRegisteredCandidateAccount(candidate);
+  } catch (error) {
+    if (isNextRuntimeControlError(error)) throw error;
+    redirect(
+      `/candidate/profile?error=${encodeURIComponent(
+        "Konto konnte nicht gelöscht werden. Bitte später erneut versuchen."
+      )}`
+    );
+  }
+
+  if (isDemoMode()) {
+    clearDemoCandidateCookie();
+  } else {
+    try {
+      await getAuth().api.signOut({ headers: headers() });
+    } catch {
+      // User row may already be gone.
+    }
+  }
+
+  revalidatePath("/kandidaten");
+  revalidatePath("/uebersicht");
+  revalidatePath("/marktplatz");
+  revalidatePath("/kunden");
+  redirect("/candidate/login?status=deleted");
 }
 
 export async function candidateLogoutAction() {

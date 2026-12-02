@@ -7,8 +7,10 @@ import {
   DEMO_PORTAL_CANDIDATE_ID,
   addDemoCandidateAccount,
   getDemoCandidateAccounts,
+  removeDemoCandidateAccount,
   type DemoCandidateAccount,
 } from "./candidate-accounts";
+import { getDemoStore } from "./store";
 
 import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
 
@@ -203,6 +205,15 @@ export function registerDemoCandidate(input: {
     createdAt: new Date().toISOString(),
   });
   return account;
+}
+
+export function deleteDemoCandidateAccount(accountId: string, candidateId: string) {
+  removeDemoCandidateAccount(accountId);
+  const store = getStore();
+  delete store.profiles[candidateId];
+  store.events = store.events.filter((event) => event.candidateId !== candidateId);
+  const crm = getDemoStore();
+  crm.candidates = crm.candidates.filter((row) => String(row.id) !== candidateId);
 }
 
 export function replaceDemoTerms(candidateId: string, kind: CandidateTermKind, terms: string[]) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { candidateLogoutAction } from "@/app/candidate/actions";
+import { DeleteCandidateAccountForm } from "@/components/candidate/delete-account-form";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -42,6 +43,9 @@ export function CandidatePortalNav() {
           Abmelden
         </button>
       </form>
+      <div className="px-3 py-2">
+        <DeleteCandidateAccountForm />
+      </div>
     </nav>
   );
 }
