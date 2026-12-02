@@ -99,12 +99,6 @@ export function Sidebar({ openRequestsCount = 0, canManageUsers = false }: Sideb
           );
         })}
       </nav>
-
-      <div className="px-5 py-4">
-        <div className="h-px bg-white/10" />
-        <p className="mt-4 text-[10px] uppercase tracking-[0.16em] text-white/30">Interner Zugriff</p>
-        <p className="mt-1 text-[11px] text-white/40">Nur für das CMS-Team</p>
-      </div>
     </aside>
   );
 }
