@@ -1,6 +1,5 @@
 import {
   Users,
-  Building2,
   Inbox,
   FileSignature,
   Calculator,
@@ -20,8 +19,7 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { label: "Kandidaten", href: "/kandidaten", icon: Users },
-  { label: "Kunden", href: "/kunden", icon: Building2 },
-  { label: "Anfragen", href: "/anfragen", icon: Inbox, badgeCountKey: "openRequests" },
+  { label: "Anfragen", href: "/kunden", icon: Inbox, badgeCountKey: "openRequests" },
   { label: "Verträge", href: "/vertraege", icon: FileSignature },
   { label: "Verrechnungssatzrechner", href: "/rechner", icon: Calculator },
   { label: "Reporting", href: "/reporting", icon: BarChart3 },

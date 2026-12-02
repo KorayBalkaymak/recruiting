@@ -20,7 +20,7 @@ export default async function KundenPage({
     <div className="flex flex-col gap-5">
       <DeskHero
         kicker="Mandanten"
-        title="Kunden"
+        title="Anfragen"
         description="Kunden, offene Vakanzen und Interessenten in einer Pipeline — von Offen bis Geschlossen."
       >
         <Link
