@@ -282,7 +282,16 @@ export async function candidateResendVerificationAction(formData: FormData) {
   redirect(`${CANDIDATE_VERIFY_EMAIL_PATH}?status=resent`);
 }
 
-export async function candidateDeleteAccountAction() {
+export async function candidateDeleteAccountAction(formData: FormData) {
+  const confirmation = String(formData.get("confirm") ?? "").trim().toLowerCase();
+  if (confirmation !== "löschen") {
+    redirect(
+      `/candidate/profile?error=${encodeURIComponent(
+        "Bitte tippe „löschen“ ein, um das Konto zu löschen."
+      )}`
+    );
+  }
+
   const candidate = await requireCandidate();
 
   try {
