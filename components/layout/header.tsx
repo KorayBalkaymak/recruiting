@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,10 +18,9 @@ type HeaderProps = {
     email: string;
     role: string;
   } | null;
-  unreadNotifications?: number;
 };
 
-export function Header({ currentUser, unreadNotifications = 0 }: HeaderProps) {
+export function Header({ currentUser }: HeaderProps) {
   const [firstName, lastName] = (currentUser?.fullName ?? "").split(" ");
 
   return (
@@ -34,17 +33,6 @@ export function Header({ currentUser, unreadNotifications = 0 }: HeaderProps) {
           className="h-9 w-full rounded-md border border-surface-border bg-surface-subtle py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand"
         />
       </div>
-
-      <button
-        type="button"
-        aria-label="Benachrichtigungen"
-        className="relative flex h-9 w-9 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
-      >
-        <Bell className="h-4.5 w-4.5" strokeWidth={1.75} />
-        {unreadNotifications > 0 && (
-          <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand ring-2 ring-white" />
-        )}
-      </button>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
