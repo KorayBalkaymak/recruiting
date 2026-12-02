@@ -76,7 +76,7 @@ export function CandidateDocumentUploadForm({
   return (
     <section
       id={spec.id}
-      className="scroll-mt-8 border border-[#E8E4DC] bg-white px-5 py-6 sm:px-7 sm:py-7"
+      className="scroll-mt-8 border border-[#E8E4DC] bg-[#F7F4EE] px-5 py-6 sm:px-7 sm:py-7"
     >
       <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#E4572E]">{spec.kicker}</p>
       <h2 className="mt-2 text-[1.55rem] font-normal tracking-tight text-[#0A111B]">{spec.title}</h2>
@@ -130,7 +130,7 @@ export function CandidateDocumentUploadForm({
         <label
           htmlFor={spec.inputId}
           className={`flex min-h-[9.5rem] cursor-pointer flex-col items-center justify-center border border-dashed px-6 text-center transition-colors ${
-            dragging ? "border-[#E4572E] bg-[#E4572E]/10" : "border-[#E4572E]/45 bg-[#F7F4EE]"
+            dragging ? "border-[#E4572E] bg-[#E4572E]/10" : "border-[#E4572E]/45 bg-white"
           }`}
           onDragOver={(event) => {
             event.preventDefault();

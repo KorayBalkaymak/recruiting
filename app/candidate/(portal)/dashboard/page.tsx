@@ -155,7 +155,7 @@ export default async function CandidateDashboardPage() {
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="border border-[#E8E4DC] bg-white px-6 py-7 sm:px-8">
+        <div className="border border-[#E8E4DC] bg-[#F7F4EE] px-6 py-7 sm:px-8">
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]">
             Nächster Schritt
           </p>
@@ -163,7 +163,7 @@ export default async function CandidateDashboardPage() {
           <p className="mt-3 max-w-[44ch] text-[15px] leading-7 text-[#0A111B]/60">{step.text}</p>
         </div>
 
-        <div className="border border-[#E8E4DC] bg-white px-6 py-6 sm:px-7">
+        <div className="border border-[#E8E4DC] bg-[#F7F4EE] px-6 py-6 sm:px-7">
           <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#0A111B]/50">
             Checkliste
           </p>
@@ -189,7 +189,7 @@ export default async function CandidateDashboardPage() {
       <section className="grid gap-4 sm:grid-cols-2">
         <Link
           href="/candidate/profile#lebenslauf"
-          className="group border border-[#E8E4DC] bg-white px-6 py-7 transition-colors hover:border-[#E4572E] sm:px-8"
+          className="group border border-[#E8E4DC] bg-[#F7F4EE] px-6 py-7 transition-colors hover:border-[#E4572E] sm:px-8"
         >
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">01</p>
           <p className="mt-3 text-xl tracking-tight text-[#0A111B]">Unterlagen & Profil</p>

@@ -43,8 +43,8 @@ export default async function CandidateStatusPage({
         ) : null}
       </div>
 
-      <div className="overflow-hidden border border-[#E8E4DC] bg-white">
-        <div className="border-b border-[#E8E4DC] bg-[#F7F4EE] px-5 py-3">
+      <div className="overflow-hidden border border-[#E8E4DC] bg-[#F7F4EE]">
+        <div className="border-b border-[#E8E4DC] bg-white px-5 py-3">
           <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
             Verlauf
           </h2>

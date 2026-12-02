@@ -29,7 +29,7 @@ export function SubmitSuccessToast({ show }: { show: boolean }) {
       <div
         role="status"
         aria-live="polite"
-        className="relative flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-white px-6 py-8 text-center shadow-xl"
+        className="relative flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-[#F7F4EE] px-6 py-8 text-center shadow-xl"
       >
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white">
           <Check className="h-9 w-9" strokeWidth={2.5} />

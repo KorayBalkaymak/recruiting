@@ -36,7 +36,7 @@ export default async function CandidatePortalLayout({
   const candidate = access.user;
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE]">
+    <div className="min-h-screen bg-white">
       <header className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <Link href="/candidate/dashboard" className="flex items-baseline gap-2.5">
