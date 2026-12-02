@@ -45,6 +45,25 @@ function clearDemoCandidateCookie() {
   });
 }
 
+function clearAuthCookies() {
+  clearDemoCandidateCookie();
+  const store = cookies();
+  for (const cookie of store.getAll()) {
+    if (
+      cookie.name.includes("better-auth") ||
+      cookie.name.includes("session_token") ||
+      cookie.name.includes("session_data")
+    ) {
+      store.set({
+        name: cookie.name,
+        value: "",
+        path: "/",
+        maxAge: 0,
+      });
+    }
+  }
+}
+
 function clearDemoStaffCookie() {
   cookies().set({
     name: DEMO_COOKIE,
@@ -270,6 +289,7 @@ export async function candidateDeleteAccountAction() {
     await deleteRegisteredCandidateAccount(candidate);
   } catch (error) {
     if (isNextRuntimeControlError(error)) throw error;
+    console.error("[candidate] account delete failed", error);
     redirect(
       `/candidate/profile?error=${encodeURIComponent(
         "Konto konnte nicht gelöscht werden. Bitte später erneut versuchen."
@@ -277,20 +297,20 @@ export async function candidateDeleteAccountAction() {
     );
   }
 
-  if (isDemoMode()) {
-    clearDemoCandidateCookie();
-  } else {
+  if (!isDemoMode()) {
     try {
       await getAuth().api.signOut({ headers: headers() });
     } catch {
       // User row may already be gone.
     }
   }
+  clearAuthCookies();
 
   revalidatePath("/kandidaten");
   revalidatePath("/uebersicht");
   revalidatePath("/marktplatz");
   revalidatePath("/kunden");
+  revalidatePath("/candidate/dashboard");
   redirect("/candidate/login?status=deleted");
 }
 

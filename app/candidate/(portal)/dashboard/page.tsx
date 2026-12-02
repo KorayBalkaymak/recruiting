@@ -6,6 +6,7 @@ import {
 } from "@/lib/candidate/cv-upload";
 import { getCandidatePortalView } from "@/lib/candidate/portal-service";
 import { portalStatusLabels } from "@/lib/candidate/status-labels";
+import { DeleteCandidateAccountForm } from "@/components/candidate/delete-account-form";
 import type { PortalProfileStatus } from "@/lib/candidate/portal-types";
 
 function firstNameOf(fullName: string) {
@@ -213,6 +214,18 @@ export default async function CandidateDashboardPage() {
             Öffnen
           </p>
         </Link>
+      </section>
+
+      <section className="border border-[#E8E4DC] bg-[#F7F4EE] px-6 py-6 sm:px-8">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">Konto</p>
+        <h2 className="mt-2 text-lg tracking-tight text-[#0A111B]">Konto löschen</h2>
+        <p className="mt-2 max-w-[52ch] text-sm leading-6 text-[#0A111B]/60">
+          Dein Zugang und dein Profil werden unwiderruflich entfernt. Du wirst danach in der
+          Recruiter-Ansicht nicht mehr angezeigt.
+        </p>
+        <div className="mt-4">
+          <DeleteCandidateAccountForm variant="page" />
+        </div>
       </section>
     </div>
   );
