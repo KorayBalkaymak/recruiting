@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { candidateDeleteAccountAction } from "@/app/candidate/actions";
-import { cn } from "@/lib/utils";
 
 const CONFIRM_WORD = "löschen";
 
@@ -26,11 +25,8 @@ export function DeleteCandidateAccountForm({
         }}
         className={
           isNav
-            ? "px-3 py-2 text-[13px] text-white/70 transition-colors hover:text-white"
-            : cn(
-                "inline-flex min-h-11 items-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white",
-                "hover:bg-[#c94a26]"
-              )
+            ? "px-3 py-2 text-[13px] text-white/45 transition-colors hover:text-white/80"
+            : "text-sm text-[#0A111B]/45 underline-offset-2 hover:text-[#0A111B]/70 hover:underline"
         }
       >
         Konto löschen

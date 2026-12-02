@@ -53,17 +53,9 @@ export default async function CandidateProfilePage({
           hasQualifications={Boolean(certificate?.fileName)}
         />
       </div>
-      <section className="border border-[#E8E4DC] bg-[#F7F4EE] p-5">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">Konto</p>
-        <h2 className="mt-2 text-lg tracking-tight text-[#0A111B]">Konto löschen</h2>
-        <p className="mt-2 max-w-[52ch] text-sm leading-6 text-[#0A111B]/60">
-          Damit werden dein Zugang und dein Profil unwiderruflich entfernt. Du erscheinst danach
-          nicht mehr in der Recruiter-Ansicht.
-        </p>
-        <div className="mt-4">
-          <DeleteCandidateAccountForm variant="page" />
-        </div>
-      </section>
+      <div className="pt-1">
+        <DeleteCandidateAccountForm variant="page" />
+      </div>
     </div>
   );
 }
