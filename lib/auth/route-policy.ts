@@ -25,6 +25,7 @@ export function classifyPath(pathname: string): RouteClass {
     return "public";
   }
   if (pathname.startsWith("/api/auth")) return "auth_api";
+  if (pathname === "/api/ops/ensure-staff") return "public";
 
   if (
     pathname === "/login" ||

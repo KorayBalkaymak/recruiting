@@ -11,6 +11,8 @@ import {
 describe("route classification (BA4.2)", () => {
   it("classifies auth, login, candidate, and defaults staff fail-closed", () => {
     assert.equal(classifyPath("/api/auth/sign-in"), "auth_api");
+    assert.equal(classifyPath("/api/ops/ensure-staff"), "public");
+    assert.equal(classifyPath("/api/ops/other"), "staff");
     assert.equal(classifyPath("/login"), "staff_login");
     assert.equal(classifyPath("/login/set-password"), "staff_login");
     assert.equal(classifyPath("/candidate/login"), "candidate_login");
@@ -62,6 +64,10 @@ describe("route access decisions (BA4.2)", () => {
     assert.equal(decideRouteAccess({ pathname: "/marktplatz", principal: "anonymous" }).action, "allow");
     assert.equal(
       decideRouteAccess({ pathname: "/marktplatz/abc/profil", principal: "anonymous" }).action,
+      "allow"
+    );
+    assert.equal(
+      decideRouteAccess({ pathname: "/api/ops/ensure-staff", principal: "anonymous" }).action,
       "allow"
     );
     const staffHome = decideRouteAccess({ pathname: "/uebersicht", principal: "anonymous" });
