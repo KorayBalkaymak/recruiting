@@ -14,6 +14,8 @@ import { formatDate } from "@/lib/utils";
 import { CompanyStatusControl } from "@/components/kunden/company-status-control";
 import { CompanyNoteForm } from "@/components/kunden/company-note-form";
 import { RequestClaimButton } from "@/components/kunden/request-claim-button";
+import { OfferEmailPanel } from "@/components/vakanzen/offer-email-panel";
+import { getOfferEmailPanel } from "@/lib/offers/offer-email-service";
 
 async function getCompanyDetailExtras(companyId: string) {
   if (isDemoMode()) {
@@ -127,7 +129,10 @@ export default async function CompanyDetailPage({
   const openRequest =
     companyVacancies.find((v) => v.id === searchParams.anfrage) ??
     companyVacancies.find((v) => v.status === "neue_anfrage") ??
+    companyVacancies.find((v) => v.status === "offen" || v.status === "in_bearbeitung") ??
+    companyVacancies[0] ??
     null;
+  const offerEmail = openRequest ? await getOfferEmailPanel(openRequest.id) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -176,14 +181,26 @@ export default async function CompanyDetailPage({
               {openRequest.requirements ? (
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-white/90">{openRequest.requirements}</p>
               ) : null}
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <RequestClaimButton
                   vacancyId={openRequest.id}
                   assignedRecruiterId={openRequest.assigned_recruiter_id ?? null}
                   assignedRecruiterName={openRequest.assigned_recruiter_name ?? null}
                   currentUserId={staff.id}
                 />
+                <a
+                  href="#angebots-email"
+                  className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E4572E]"
+                >
+                  Angebot per E-Mail
+                </a>
               </div>
+            </div>
+          ) : null}
+
+          {offerEmail ? (
+            <div id="angebots-email">
+              <OfferEmailPanel panel={offerEmail} />
             </div>
           ) : null}
 
