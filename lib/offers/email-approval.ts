@@ -130,10 +130,8 @@ export function validateOfferEmailContent(input: OfferEmailContent): string | nu
 export function deriveOfferEmailLifecycle(state: OfferEmailApprovalState): OfferEmailLifecycle {
   if (state.sentAt) return "sent";
   if (!state.submittedAt) return "draft";
+  if (state.kam.status === "approved" || state.gl.status === "approved") return "fully_approved";
   if (state.kam.status === "rejected" || state.gl.status === "rejected") return "rejected";
-  if (state.kam.status === "approved" && state.gl.status === "approved") return "fully_approved";
-  if (state.kam.status === "approved") return "kam_approved";
-  if (state.gl.status === "approved") return "gl_approved";
   return "pending_approval";
 }
 
@@ -213,7 +211,7 @@ const FAILURE_MESSAGES: Record<
   reason_required: "Eine Ablehnung braucht eine Begründung.",
   self_approval: "Die eigene Angebots-E-Mail darf nicht selbst freigegeben werden.",
   send_in_progress: "Der Versand läuft bereits.",
-  not_approved: "Versand erst nach Freigabe durch KAM und Geschäftsleitung möglich.",
+  not_approved: "Versand erst nach Freigabe durch KAM oder Geschäftsleitung möglich.",
   invalid_content: "E-Mail-Inhalt ist unvollständig.",
   already_pending: "Diese Version wartet bereits auf Freigabe.",
 };
@@ -236,9 +234,6 @@ export function evaluateDecisionAttempt(input: {
   if (!input.state.submittedAt) return { ok: false, reason: "not_submitted" };
   if (input.fingerprint !== input.state.contentFingerprint) {
     return { ok: false, reason: "version_mismatch" };
-  }
-  if (input.state.kam.status === "rejected" || input.state.gl.status === "rejected") {
-    return { ok: false, reason: "already_rejected" };
   }
   const hasSeatRole =
     input.seat === "kam"

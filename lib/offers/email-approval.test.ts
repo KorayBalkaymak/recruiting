@@ -48,62 +48,22 @@ function state(overrides: Partial<OfferEmailApprovalState> = {}): OfferEmailAppr
 }
 
 describe("offer email dual approval", () => {
-  it("dispatches to the stored recipient as soon as both seats have approved", () => {
-    const both = applyDecision({
-      state: applyDecision({
-        state: state(),
-        seat: "kam",
-        decision: "approved",
-        actor: kam,
-        actorName: "Max",
-        decidedAt: "2026-12-03T11:00:00.000Z",
-      }),
-      seat: "geschaeftsleitung",
-      decision: "approved",
-      actor: gl,
-      actorName: "Sabine",
-      decidedAt: "2026-12-03T12:00:00.000Z",
-    });
-    const auto = evaluateReleaseSendAttempt({
-      fingerprint: both.contentFingerprint,
-      state: both,
-    });
-    assert.equal(auto.ok, true);
-  });
-
-  it("requires both KAM and management before send is allowed", () => {
-    const pending = state();
-    assert.equal(deriveOfferEmailLifecycle(pending), "pending_approval");
-    assert.equal(evaluateSendAttempt({ actor: recruiter, fingerprint: pending.contentFingerprint, state: pending }).ok, false);
-
+  it("dispatches after a single KAM or management approval", () => {
     const kamOnly = applyDecision({
-      state: pending,
+      state: state(),
       seat: "kam",
       decision: "approved",
       actor: kam,
       actorName: "Max",
       decidedAt: "2026-12-03T11:00:00.000Z",
     });
-    assert.equal(deriveOfferEmailLifecycle(kamOnly), "kam_approved");
+    assert.equal(deriveOfferEmailLifecycle(kamOnly), "fully_approved");
     assert.equal(
-      evaluateSendAttempt({ actor: recruiter, fingerprint: kamOnly.contentFingerprint, state: kamOnly }).ok,
-      false
+      evaluateReleaseSendAttempt({ fingerprint: kamOnly.contentFingerprint, state: kamOnly }).ok,
+      true
     );
 
-    const both = applyDecision({
-      state: kamOnly,
-      seat: "geschaeftsleitung",
-      decision: "approved",
-      actor: gl,
-      actorName: "Sabine",
-      decidedAt: "2026-12-03T12:00:00.000Z",
-    });
-    assert.equal(deriveOfferEmailLifecycle(both), "fully_approved");
-    assert.equal(evaluateSendAttempt({ actor: recruiter, fingerprint: both.contentFingerprint, state: both }).ok, true);
-  });
-
-  it("lets management approve in parallel before the KAM", () => {
-    const glFirst = applyDecision({
+    const glOnly = applyDecision({
       state: state(),
       seat: "geschaeftsleitung",
       decision: "approved",
@@ -111,7 +71,17 @@ describe("offer email dual approval", () => {
       actorName: "Sabine",
       decidedAt: "2026-12-03T11:00:00.000Z",
     });
-    assert.equal(deriveOfferEmailLifecycle(glFirst), "gl_approved");
+    assert.equal(deriveOfferEmailLifecycle(glOnly), "fully_approved");
+    assert.equal(
+      evaluateSendAttempt({ actor: recruiter, fingerprint: glOnly.contentFingerprint, state: glOnly }).ok,
+      true
+    );
+  });
+
+  it("blocks send until at least one seat has approved", () => {
+    const pending = state();
+    assert.equal(deriveOfferEmailLifecycle(pending), "pending_approval");
+    assert.equal(evaluateSendAttempt({ actor: recruiter, fingerprint: pending.contentFingerprint, state: pending }).ok, false);
   });
 
   it("blocks send when the KAM rejects", () => {
@@ -134,17 +104,9 @@ describe("offer email dual approval", () => {
     if (!send.ok) assert.equal(send.reason, "not_approved");
   });
 
-  it("blocks send when management rejects", () => {
-    const kamApproved = applyDecision({
-      state: state(),
-      seat: "kam",
-      decision: "approved",
-      actor: kam,
-      actorName: "Max",
-      decidedAt: "2026-12-03T11:00:00.000Z",
-    });
+  it("blocks send when management rejects without a prior approval", () => {
     const rejected = applyDecision({
-      state: kamApproved,
+      state: state(),
       seat: "geschaeftsleitung",
       decision: "rejected",
       actor: gl,

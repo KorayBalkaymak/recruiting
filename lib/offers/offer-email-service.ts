@@ -704,7 +704,15 @@ export async function listPendingOfferApprovals(): Promise<OfferEmailPanelView[]
       return panelFrom(staff, ctx, email);
     })
   );
-  return panels.filter((panel) => panel.email && (panel.lifecycle === "pending_approval" || panel.lifecycle === "kam_approved" || panel.lifecycle === "gl_approved"));
+  return panels.filter(
+    (panel) =>
+      panel.email &&
+      !panel.email.sentAt &&
+      (panel.lifecycle === "pending_approval" ||
+        panel.lifecycle === "kam_approved" ||
+        panel.lifecycle === "gl_approved" ||
+        panel.lifecycle === "fully_approved")
+  );
 }
 
 export async function countActionableOfferApprovals(): Promise<number> {

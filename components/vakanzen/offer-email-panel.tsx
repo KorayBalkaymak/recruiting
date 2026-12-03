@@ -152,9 +152,10 @@ CMS Talents`
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             Angebots-E-Mail
           </p>
-          <h2 className="mt-1 text-base font-semibold text-ink">Versand nur nach KAM- und GL-Freigabe</h2>
+          <h2 className="mt-1 text-base font-semibold text-ink">Versand nach Freigabe durch KAM oder GL</h2>
           <p className="mt-1 max-w-[42ch] text-sm text-ink-muted">
-            Sobald beide freigeben, geht die E-Mail automatisch an die hinterlegte Anfrage-Adresse
+            Sobald KAM oder Geschäftsleitung freigibt, geht die E-Mail automatisch an die hinterlegte
+            Anfrage-Adresse
             {panel.contactEmail ? ` (${panel.contactEmail})` : ""}.
           </p>
         </div>
