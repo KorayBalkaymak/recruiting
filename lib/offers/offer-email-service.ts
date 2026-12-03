@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import type { StaffUser } from "@/lib/auth/roles";
 import { getDb } from "@/lib/db";
@@ -661,6 +661,55 @@ export async function getOfferEmailPanel(vacancyId: string): Promise<OfferEmailP
   const ctx = await loadContext(vacancyId);
   const email = await loadOpenEmail(vacancyId);
   return panelFrom(staff, ctx, email);
+}
+
+function isOpenApprovalRow(row: {
+  submitted_at?: unknown;
+  sent_at?: unknown;
+  kam_status?: unknown;
+  gl_status?: unknown;
+}) {
+  return Boolean(row.submitted_at) && !row.sent_at && row.kam_status !== "rejected" && row.gl_status !== "rejected";
+}
+
+export async function listPendingOfferApprovals(): Promise<OfferEmailPanelView[]> {
+  const staff = await requireCrmStaff();
+  const ids: string[] = [];
+  if (isDemoMode()) {
+    for (const row of getDemoStore().offer_emails) {
+      if (isOpenApprovalRow(row) && typeof row.vacancy_id === "string") ids.push(row.vacancy_id);
+    }
+  } else {
+    await ensureOfferEmailTables();
+    const rows = await getDb()
+      .select({ vacancyId: offerEmails.vacancyId })
+      .from(offerEmails)
+      .where(
+        and(
+          isNotNull(offerEmails.submittedAt),
+          isNull(offerEmails.sentAt),
+          ne(offerEmails.kamStatus, "rejected"),
+          ne(offerEmails.glStatus, "rejected")
+        )
+      )
+      .orderBy(desc(offerEmails.submittedAt));
+    ids.push(...rows.map((row) => row.vacancyId));
+  }
+
+  const unique = [...new Set(ids)];
+  const panels = await Promise.all(
+    unique.map(async (vacancyId) => {
+      const ctx = await loadContext(vacancyId);
+      const email = await loadOpenEmail(vacancyId);
+      return panelFrom(staff, ctx, email);
+    })
+  );
+  return panels.filter((panel) => panel.email && (panel.lifecycle === "pending_approval" || panel.lifecycle === "kam_approved" || panel.lifecycle === "gl_approved"));
+}
+
+export async function countActionableOfferApprovals(): Promise<number> {
+  const panels = await listPendingOfferApprovals();
+  return panels.filter((panel) => panel.canDecideKam || panel.canDecideGl).length;
 }
 
 export async function saveOfferEmailDraft(input: OfferEmailDraftInput) {

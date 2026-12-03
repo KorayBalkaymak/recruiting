@@ -14,6 +14,7 @@ import type { OfferEmailDraftInput } from "@/lib/offers/offer-email-types";
 function revalidateVacancy(vacancyId: string) {
   revalidatePath(`/vakanzen/${vacancyId}`);
   revalidatePath("/kunden");
+  revalidatePath("/freigaben");
 }
 
 function fail(error: unknown) {

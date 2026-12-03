@@ -7,12 +7,14 @@ import { cn } from "@/lib/utils";
 
 type SidebarProps = {
   openRequestsCount?: number;
+  pendingApprovalsCount?: number;
   canManageUsers?: boolean;
+  canReviewOffers?: boolean;
 };
 
 const groups: { label: string; hrefs: string[] }[] = [
   { label: "Talente", hrefs: ["/kandidaten"] },
-  { label: "Mandate", hrefs: ["/kunden"] },
+  { label: "Mandate", hrefs: ["/kunden", "/freigaben"] },
   { label: "Dokumente", hrefs: ["/vertraege"] },
   { label: "Steuerung", hrefs: ["/rechner", "/reporting", "/nutzerverwaltung"] },
 ];
@@ -21,9 +23,18 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Sidebar({ openRequestsCount = 0, canManageUsers = false }: SidebarProps) {
+export function Sidebar({
+  openRequestsCount = 0,
+  pendingApprovalsCount = 0,
+  canManageUsers = false,
+  canReviewOffers = false,
+}: SidebarProps) {
   const pathname = usePathname();
-  const visibleItems = navItems.filter((item) => !item.requiresUserManager || canManageUsers);
+  const visibleItems = navItems.filter(
+    (item) =>
+      (!item.requiresUserManager || canManageUsers) &&
+      (!item.requiresOfferReviewer || canReviewOffers)
+  );
   const byHref = new Map(visibleItems.map((item) => [item.href, item]));
 
   return (
@@ -54,7 +65,11 @@ export function Sidebar({ openRequestsCount = 0, canManageUsers = false }: Sideb
                   const active = isActivePath(pathname, item.href);
                   const Icon = item.icon;
                   const badgeCount =
-                    item.badgeCountKey === "openRequests" ? openRequestsCount : undefined;
+                    item.badgeCountKey === "openRequests"
+                      ? openRequestsCount
+                      : item.badgeCountKey === "pendingApprovals"
+                        ? pendingApprovalsCount
+                        : undefined;
                   return (
                     <li key={item.href}>
                       <Link

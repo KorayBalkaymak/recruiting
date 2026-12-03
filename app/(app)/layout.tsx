@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { count, eq } from "drizzle-orm";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
-import { canManageUsers, getSessionCandidate, getSessionStaff } from "@/lib/auth";
+import { canManageUsers, canReviewOffers, getSessionCandidate, getSessionStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
 import { vacancies } from "@/lib/db/schema";
@@ -39,13 +39,26 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     redirect("/login");
   }
 
+  const reviewer = canReviewOffers(staff.role);
   const openRequestsCount = await getOpenRequestsCount();
+  let pendingApprovalsCount = 0;
+  if (reviewer) {
+    try {
+      pendingApprovalsCount = await (
+        await import("@/lib/offers/offer-email-service")
+      ).countActionableOfferApprovals();
+    } catch {
+      pendingApprovalsCount = 0;
+    }
+  }
 
   return (
     <div className="flex h-dvh max-h-dvh overflow-hidden overscroll-none">
       <Sidebar
         openRequestsCount={openRequestsCount}
+        pendingApprovalsCount={pendingApprovalsCount}
         canManageUsers={canManageUsers(staff.role)}
+        canReviewOffers={reviewer}
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Header
