@@ -889,3 +889,115 @@ export async function getCandidateReviewEvents(
     createdAt: e.createdAt.toISOString(),
   }));
 }
+
+export type StaffCandidateCreateInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  desiredRole: string;
+  summary: string;
+  city: string;
+  postalCode: string;
+  country: string;
+  hourlyRateNet: number | null;
+  availabilityDate: string | null;
+  keywords: string[];
+  qualifications: string[];
+};
+
+export async function createStaffCandidate(staff: StaffUser, input: StaffCandidateCreateInput) {
+  assertStaffActor(staff);
+  const firstName = input.firstName.trim();
+  const lastName = input.lastName.trim();
+  const email = input.email.trim().toLowerCase();
+  if (!firstName || !lastName) throw new Error("Vor- und Nachname sind erforderlich.");
+  if (!email) throw new Error("E-Mail ist erforderlich.");
+  const keywords = sanitizeTermList(input.keywords, "keyword");
+  const qualifications = sanitizeTermList(input.qualifications, "qualification");
+  const skills = keywords;
+  const availabilityDate = input.availabilityDate?.trim() || null;
+  if (availabilityDate && !isIsoDateOnly(availabilityDate)) {
+    throw new Error("Verfügbarkeitsdatum ist ungültig.");
+  }
+  const city = input.city.trim() || null;
+  const desiredRole = input.desiredRole.trim() || null;
+  const summary = input.summary.trim() || null;
+  const phone = input.phone.trim() || null;
+  const postalCode = input.postalCode.trim() || null;
+  const country = input.country.trim() || "Deutschland";
+
+  if (isDemoMode()) {
+    const { createDemoStaffCandidate } = await import("@/lib/demo/candidate-portal");
+    return createDemoStaffCandidate({
+      firstName,
+      lastName,
+      email,
+      phone,
+      desiredRole,
+      summary,
+      city,
+      postalCode,
+      country,
+      hourlyRateNet: input.hourlyRateNet,
+      availabilityDate,
+      skills,
+      keywords,
+      qualifications,
+    });
+  }
+
+  const db = getDb();
+  const { candidatesHaveClaimColumns } = await import("@/lib/db/candidate-schema-compat");
+  const hasClaimCols = await candidatesHaveClaimColumns();
+  const [created] = await db
+    .insert(candidates)
+    .values({
+      firstName,
+      lastName,
+      email,
+      phone,
+      anonymizedTitle: desiredRole,
+      status: "neu_eingegangen",
+      hourlyRateNet: input.hourlyRateNet != null ? String(input.hourlyRateNet) : null,
+      availabilityDate,
+      location: city,
+      assignedRecruiterId: staff.id,
+      ...(hasClaimCols
+        ? {
+            lastRecruiterActionAt: new Date(),
+            claimedByProfileId: staff.id,
+            claimedAt: new Date(),
+          }
+        : {}),
+    })
+    .returning({ id: candidates.id });
+
+  const candidateId = created.id;
+  const now = new Date();
+  await db.insert(candidatePortalProfiles).values({
+    candidateId,
+    status: "submitted",
+    summary,
+    submittedAt: now,
+  });
+  await db.insert(candidateSearchProfiles).values({
+    candidateId,
+    desiredRole,
+    city,
+    postalCode,
+    country,
+    searchRadiusKm: 50,
+  });
+  await replaceTermsLive(candidateId, "skill", skills);
+  await replaceTermsLive(candidateId, "keyword", keywords);
+  await replaceTermsLive(candidateId, "qualification", qualifications);
+  await db.insert(candidateProfileReviewEvents).values({
+    candidateId,
+    actorProfileId: staff.id,
+    fromStatus: null,
+    toStatus: "submitted",
+    note: "Vom Recruiter angelegt",
+  });
+  return candidateId;
+}

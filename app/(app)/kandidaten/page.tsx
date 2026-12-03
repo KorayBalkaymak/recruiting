@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileWarning, Search } from "lucide-react";
+import { FileWarning, Plus, Search } from "lucide-react";
 import { candidateTabs } from "@/lib/labels";
 import { MISSING_DOCUMENTS_TAB } from "@/lib/candidate/recruiter-workflow";
 import { getCandidateTabCounts, getCandidates } from "@/lib/queries/candidates";
@@ -43,6 +43,14 @@ export default async function KandidatenPage({
               {total} Profile in der Übersicht. Status, Satz und Verfügbarkeit auf einen Blick.
             </p>
           </div>
+          <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+          <Link
+            href="/kandidaten/neu"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-[#E4572E] px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} />
+            Kandidat hinzufügen
+          </Link>
           <form action="/kandidaten" className="relative w-full min-w-0 lg:w-80">
             {tab !== "alle" ? <input type="hidden" name="tab" value={tab} /> : null}
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45" />
@@ -53,6 +61,7 @@ export default async function KandidatenPage({
               className="h-11 w-full border border-white/15 bg-white/10 pl-10 pr-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#E4572E]"
             />
           </form>
+          </div>
         </div>
       </section>
 

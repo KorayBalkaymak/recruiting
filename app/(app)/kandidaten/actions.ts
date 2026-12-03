@@ -16,12 +16,31 @@ import { AuthError } from "@/lib/auth";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import { canManageUsers } from "@/lib/auth/roles";
 import { ConflictError } from "@/lib/auth/conflicts";
+import { isNextRuntimeControlError } from "@/lib/auth/next-runtime-error";
+import { redirect } from "next/navigation";
 import {
+  createStaffCandidate,
   getPortalProfileForStaff,
   transitionPortalReview,
+  type StaffCandidateCreateInput,
 } from "@/lib/candidate/portal-service";
 import { assertExposePdfForApproval } from "@/lib/candidate/cv-upload";
 import { assignAnonymizedPublicName } from "@/lib/marketplace/assign-public-name";
+
+export async function createStaffCandidateAction(input: StaffCandidateCreateInput) {
+  const staff = await requireCrmStaff();
+  try {
+    const id = await createStaffCandidate(staff, input);
+    revalidatePath("/kandidaten");
+    revalidatePath("/portal-pruefungen");
+    redirect(`/kandidaten/${id}`);
+  } catch (error) {
+    if (isNextRuntimeControlError(error)) throw error;
+    return {
+      error: error instanceof Error && error.message ? error.message : "Kandidat konnte nicht angelegt werden.",
+    };
+  }
+}
 
 function revalidateCandidate(candidateId: string) {
   revalidatePath("/kandidaten");

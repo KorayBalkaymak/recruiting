@@ -207,6 +207,76 @@ export function registerDemoCandidate(input: {
   return account;
 }
 
+export function createDemoStaffCandidate(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  desiredRole: string | null;
+  summary: string | null;
+  city: string | null;
+  postalCode: string | null;
+  country: string;
+  hourlyRateNet: number | null;
+  availabilityDate: string | null;
+  skills: string[];
+  keywords: string[];
+  qualifications: string[];
+}) {
+  const candidateId = crypto.randomUUID();
+  const now = new Date().toISOString();
+  getDemoStore().candidates.unshift({
+    id: candidateId,
+    first_name: input.firstName,
+    last_name: input.lastName,
+    email: input.email,
+    phone: input.phone,
+    anonymized_title: input.desiredRole,
+    anonymized_profile: {},
+    status: "neu_eingegangen",
+    hourly_rate_net: input.hourlyRateNet,
+    location: input.city,
+    assigned_recruiter_id: null,
+    availability_date: input.availabilityDate,
+    cv_file_path: null,
+    last_recruiter_action_at: now,
+    claimed_by_profile_id: null,
+    claimed_at: null,
+    created_at: now,
+    updated_at: now,
+  });
+  const store = getStore();
+  store.profiles[candidateId] = {
+    candidateId,
+    status: "submitted",
+    summary: input.summary,
+    yearsExperience: null,
+    reviewNote: null,
+    submittedAt: now,
+    desiredRole: input.desiredRole,
+    city: input.city,
+    postalCode: input.postalCode,
+    country: input.country,
+    searchRadiusKm: 50,
+    hourlyRateNet: input.hourlyRateNet,
+    availabilityDate: input.availabilityDate,
+    skills: input.skills,
+    keywords: input.keywords,
+    qualifications: input.qualifications,
+  };
+  store.events.push({
+    id: crypto.randomUUID(),
+    candidateId,
+    actorProfileId: null,
+    actorCandidateAccountId: null,
+    fromStatus: null,
+    toStatus: "submitted",
+    note: "Vom Recruiter angelegt",
+    createdAt: now,
+  });
+  return candidateId;
+}
+
 export function deleteDemoCandidateAccount(accountId: string, candidateId: string) {
   removeDemoCandidateAccount(accountId);
   const store = getStore();
