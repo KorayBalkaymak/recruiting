@@ -3,7 +3,6 @@ import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { getCandidateById } from "@/lib/queries/candidates";
 import { ProfileEditor } from "@/components/kandidaten/profile-editor";
 import { PortalSubmissionPanel } from "@/components/kandidaten/portal-submission-panel";
-import { CandidateStatusSelect } from "@/components/kandidaten/status-select";
 import { CandidateClaimActions } from "@/components/kandidaten/claim-actions";
 import { Badge } from "@/components/ui/badge";
 import { submissionStatusLabels } from "@/lib/labels";
@@ -80,7 +79,6 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
             </div>
           </div>
           <div className="flex flex-col items-stretch gap-3 sm:items-end">
-            <CandidateStatusSelect candidateId={candidate.id} status={candidate.status} />
             <CandidateClaimActions
               candidateId={candidate.id}
               currentUserId={staff.id}
