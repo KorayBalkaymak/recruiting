@@ -349,8 +349,7 @@ export function applyContentChange(
 
 const SEND_LOCK_MS = 2 * 60 * 1000;
 
-export function evaluateSendAttempt(input: {
-  actor: OfferEmailActor;
+export function evaluateReleaseSendAttempt(input: {
   fingerprint: string;
   state: OfferEmailApprovalState;
   now?: number;
@@ -363,9 +362,6 @@ export function evaluateSendAttempt(input: {
       return { ok: false, reason: "send_in_progress" };
     }
   }
-  if (!canSendApprovedOfferEmail(input.actor, input.state.createdBy)) {
-    return { ok: false, reason: "forbidden" };
-  }
   if (input.fingerprint !== input.state.contentFingerprint) {
     return { ok: false, reason: "version_mismatch" };
   }
@@ -373,4 +369,16 @@ export function evaluateSendAttempt(input: {
     return { ok: false, reason: "not_approved" };
   }
   return { ok: true };
+}
+
+export function evaluateSendAttempt(input: {
+  actor: OfferEmailActor;
+  fingerprint: string;
+  state: OfferEmailApprovalState;
+  now?: number;
+}): { ok: true } | { ok: false; reason: SendAttemptFailure } {
+  if (!canSendApprovedOfferEmail(input.actor, input.state.createdBy)) {
+    return { ok: false, reason: "forbidden" };
+  }
+  return evaluateReleaseSendAttempt(input);
 }

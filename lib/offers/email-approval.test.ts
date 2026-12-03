@@ -8,6 +8,7 @@ import {
   deriveOfferEmailLifecycle,
   evaluateDecisionAttempt,
   evaluateEditAttempt,
+  evaluateReleaseSendAttempt,
   evaluateSendAttempt,
   evaluateSubmitAttempt,
   fingerprintOfferEmailContent,
@@ -47,6 +48,29 @@ function state(overrides: Partial<OfferEmailApprovalState> = {}): OfferEmailAppr
 }
 
 describe("offer email dual approval", () => {
+  it("dispatches to the stored recipient as soon as both seats have approved", () => {
+    const both = applyDecision({
+      state: applyDecision({
+        state: state(),
+        seat: "kam",
+        decision: "approved",
+        actor: kam,
+        actorName: "Max",
+        decidedAt: "2026-12-03T11:00:00.000Z",
+      }),
+      seat: "geschaeftsleitung",
+      decision: "approved",
+      actor: gl,
+      actorName: "Sabine",
+      decidedAt: "2026-12-03T12:00:00.000Z",
+    });
+    const auto = evaluateReleaseSendAttempt({
+      fingerprint: both.contentFingerprint,
+      state: both,
+    });
+    assert.equal(auto.ok, true);
+  });
+
   it("requires both KAM and management before send is allowed", () => {
     const pending = state();
     assert.equal(deriveOfferEmailLifecycle(pending), "pending_approval");

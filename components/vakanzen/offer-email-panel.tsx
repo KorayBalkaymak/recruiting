@@ -153,6 +153,10 @@ CMS Talents`
             Angebots-E-Mail
           </p>
           <h2 className="mt-1 text-base font-semibold text-ink">Versand nur nach KAM- und GL-Freigabe</h2>
+          <p className="mt-1 max-w-[42ch] text-sm text-ink-muted">
+            Sobald beide freigeben, geht die E-Mail automatisch an die hinterlegte Anfrage-Adresse
+            {panel.contactEmail ? ` (${panel.contactEmail})` : ""}.
+          </p>
         </div>
         <Badge variant={status.variant}>{status.label}</Badge>
       </div>
@@ -315,14 +319,14 @@ CMS Talents`
                     )
                   }
                 >
-                  E-Mail jetzt senden
+                  Erneut senden
                 </Button>
               ) : null}
             </div>
           ) : (
             <p className="text-sm text-ink">
-              Versendet {email?.sentAt ? formatDateTime(email.sentAt) : ""}
-              {email?.resendId ? ` · ${email.resendId}` : ""}
+              Versendet an {email?.recipientEmail}
+              {email?.sentAt ? ` · ${formatDateTime(email.sentAt)}` : ""}
             </p>
           )}
         </div>

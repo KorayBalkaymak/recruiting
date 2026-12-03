@@ -36,6 +36,7 @@ import {
   emptyApprovalTrack,
   evaluateDecisionAttempt,
   evaluateEditAttempt,
+  evaluateReleaseSendAttempt,
   evaluateSendAttempt,
   evaluateSubmitAttempt,
   fingerprintOfferEmailContent,
@@ -665,6 +666,9 @@ export async function getOfferEmailPanel(vacancyId: string): Promise<OfferEmailP
 export async function saveOfferEmailDraft(input: OfferEmailDraftInput) {
   const staff = await requireCrmStaff();
   const ctx = await loadContext(input.vacancyId);
+  if (!input.recipientEmail.trim() && ctx.contactEmail) {
+    input = { ...input, recipientEmail: ctx.contactEmail };
+  }
   const existing = await loadOpenEmail(input.vacancyId);
   const attachments = normalizeAttachments(input.attachments, existing?.attachments ?? []);
   const content = contentFrom(input, attachments);
@@ -819,6 +823,19 @@ export async function decideOfferEmail(input: {
   }
   await persistRecord(next);
 
+  if (deriveOfferEmailLifecycle(nextState) === "fully_approved") {
+    try {
+      await dispatchApprovedOfferEmail({
+        vacancyId: input.vacancyId,
+        fingerprint: next.contentFingerprint,
+        sentBy: existing.createdBy,
+        requireRecruiterActor: false,
+      });
+    } catch {
+      // Approval stands; recruiter can retry send if Resend failed.
+    }
+  }
+
   const creator = isDemoMode()
     ? getDemoStore().profiles.find((row) => row.id === existing.createdBy)
     : (
@@ -854,17 +871,27 @@ export async function decideOfferEmail(input: {
   }
 }
 
-export async function sendApprovedOfferEmail(input: { vacancyId: string; fingerprint: string }) {
-  const staff = await requireCrmStaff();
+async function dispatchApprovedOfferEmail(input: {
+  vacancyId: string;
+  fingerprint: string;
+  sentBy: string;
+  requireRecruiterActor: boolean;
+  actor?: OfferEmailActor;
+}) {
   const ctx = await loadContext(input.vacancyId);
   const existing = await loadOpenEmail(input.vacancyId);
   if (!existing) throw new Error("Keine Angebots-E-Mail zum Versand gefunden.");
   const state = stateFromRecord(existing, ctx.assignedKamId);
-  const attempt = evaluateSendAttempt({
-    actor: actorFromStaff(staff),
-    fingerprint: input.fingerprint,
-    state,
-  });
+  const attempt = input.requireRecruiterActor
+    ? evaluateSendAttempt({
+        actor: input.actor!,
+        fingerprint: input.fingerprint,
+        state,
+      })
+    : evaluateReleaseSendAttempt({
+        fingerprint: input.fingerprint,
+        state,
+      });
   if (!attempt.ok) throw new Error(offerEmailFailureMessage(attempt.reason));
 
   const locked: OfferEmailRecord = { ...existing, sendLockAt: new Date().toISOString() };
@@ -899,15 +926,26 @@ export async function sendApprovedOfferEmail(input: { vacancyId: string; fingerp
     ...existing,
     sendLockAt: null,
     sentAt,
-    sentBy: staff.id,
+    sentBy: input.sentBy,
     resendId: result.id ?? null,
   });
   await logEmailActivity(
     ctx.companyId,
     ctx.vacancyId,
     `Angebots-E-Mail an ${existing.recipientEmail} versendet (Version ${existing.version}).`,
-    staff.id
+    input.sentBy
   );
+}
+
+export async function sendApprovedOfferEmail(input: { vacancyId: string; fingerprint: string }) {
+  const staff = await requireCrmStaff();
+  await dispatchApprovedOfferEmail({
+    vacancyId: input.vacancyId,
+    fingerprint: input.fingerprint,
+    sentBy: staff.id,
+    requireRecruiterActor: true,
+    actor: actorFromStaff(staff),
+  });
 }
 
 export function defaultOfferEmailBody(ctx: {
