@@ -4,7 +4,6 @@ import { Search } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -55,9 +54,6 @@ export function Header({ currentUser }: HeaderProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>{currentUser?.email}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>Profil & Einstellungen</DropdownMenuItem>
-          <DropdownMenuItem>Nutzerverwaltung</DropdownMenuItem>
           <DropdownMenuSeparator />
           <LogoutMenuItem />
         </DropdownMenuContent>

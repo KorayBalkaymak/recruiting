@@ -192,7 +192,7 @@ export default async function CompanyDetailPage({
                   href="#angebots-email"
                   className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E4572E]"
                 >
-                  Angebot per E-Mail
+                  Angebot per Mail senden
                 </a>
               </div>
             </div>

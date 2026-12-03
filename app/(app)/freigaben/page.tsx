@@ -18,7 +18,7 @@ export default async function FreigabenPage() {
       <DeskHero
         kicker="Prüfung"
         title="Freigaben"
-        description="Angebots-E-Mails zur Prüfung durch KAM oder Geschäftsleitung. Eine Freigabe reicht; danach geht die Mail an die hinterlegte Anfrage-Adresse."
+        description="Angebots-E-Mails zur Prüfung durch KAM oder Geschäftsleitung. Eine Freigabe reicht; danach sendet der Recruiter die Mail an die hinterlegte Anfrage-Adresse."
       />
       <ApprovalQueue panels={panels} />
     </div>

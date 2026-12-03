@@ -217,11 +217,19 @@ export function buildOfferEmailDecisionNotice(input: {
     `Hallo ${input.recruiterName},`,
     "",
     `die Angebots-E-Mail an ${input.companyName} („${input.subject}“) wurde ${outcome}.`,
+    input.approved
+      ? "Du kannst sie jetzt auf der Anfrage mit „Angebot per Mail senden“ an den Kunden schicken."
+      : "Bitte Inhalt anpassen und erneut zur Freigabe einreichen.",
     `Details: ${input.reviewUrl}`,
   ].join("\n");
   const html = `
     <p>Hallo ${escapeHtml(input.recruiterName)},</p>
     <p>die Angebots-E-Mail an ${escapeHtml(input.companyName)} („${escapeHtml(input.subject)}“) wurde ${outcome}.</p>
+    <p>${
+      input.approved
+        ? "Du kannst sie jetzt auf der Anfrage mit „Angebot per Mail senden“ an den Kunden schicken."
+        : "Bitte Inhalt anpassen und erneut zur Freigabe einreichen."
+    }</p>
     <p><a href="${escapeHtml(input.reviewUrl)}">Zur Anfrage</a></p>
   `.trim();
   return { kind: "offer_email_decision", to: input.to, subject, text, html };

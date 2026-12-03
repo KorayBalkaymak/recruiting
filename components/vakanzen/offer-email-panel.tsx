@@ -106,6 +106,15 @@ CMS Talents`
   const [isPending, startTransition] = useTransition();
   const sent = Boolean(email?.sentAt);
   const readOnly = sent || !panel.canEdit;
+  const recipientLabel = recipientEmail || panel.contactEmail;
+  const sendHint =
+    lifecycle === "fully_approved"
+      ? `Geht an ${recipientLabel || "die hinterlegte Anfrage-Adresse"}.`
+      : lifecycle === "pending_approval"
+        ? "Wartet auf Freigabe durch KAM oder Geschäftsleitung."
+        : lifecycle === "rejected"
+          ? "Abgelehnt — Text anpassen und erneut zur Freigabe einreichen."
+          : "Zuerst zur Freigabe einreichen. Nach der Freigabe sendest du hier.";
 
   const draft = useMemo(
     () => ({
@@ -150,17 +159,43 @@ CMS Talents`
       <div className="flex flex-col gap-3 border-b border-[#E8E4DC] bg-[#F7F4EE] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
-            Angebots-E-Mail
+            Angebot per Mail senden
           </p>
-          <h2 className="mt-1 text-base font-semibold text-ink">Versand nach Freigabe durch KAM oder GL</h2>
-          <p className="mt-1 max-w-[42ch] text-sm text-ink-muted">
-            Sobald KAM oder Geschäftsleitung freigibt, geht die E-Mail automatisch an die hinterlegte
-            Anfrage-Adresse
-            {panel.contactEmail ? ` (${panel.contactEmail})` : ""}.
+          <h2 className="mt-1 text-base font-semibold text-ink">Angebot an die Anfrage-Adresse schicken</h2>
+          <p className="mt-1 max-w-[46ch] text-sm text-ink-muted">
+            {sendHint}
           </p>
         </div>
         <Badge variant={status.variant}>{status.label}</Badge>
       </div>
+
+      {!sent ? (
+        <div className="flex flex-col gap-3 border-b border-[#E8E4DC] bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-ink">Angebot per Mail senden</p>
+            <p className="mt-0.5 text-sm text-ink-muted">
+              Empfänger: {recipientLabel || "noch keine Anfrage-Mail hinterlegt"}
+            </p>
+          </div>
+          <Button
+            type="button"
+            className="min-h-11 shrink-0"
+            disabled={isPending || !panel.canSend || !email}
+            onClick={() =>
+              email
+                ? run(() =>
+                    sendOfferEmailAction({
+                      vacancyId: panel.vacancyId,
+                      fingerprint: email.contentFingerprint,
+                    })
+                  )
+                : undefined
+            }
+          >
+            Angebot per Mail senden
+          </Button>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)]">
         <div className="flex flex-col gap-3">
@@ -320,7 +355,7 @@ CMS Talents`
                     )
                   }
                 >
-                  Erneut senden
+                  Angebot per Mail senden
                 </Button>
               ) : null}
             </div>

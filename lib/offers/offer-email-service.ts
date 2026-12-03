@@ -880,19 +880,6 @@ export async function decideOfferEmail(input: {
   }
   await persistRecord(next);
 
-  if (deriveOfferEmailLifecycle(nextState) === "fully_approved") {
-    try {
-      await dispatchApprovedOfferEmail({
-        vacancyId: input.vacancyId,
-        fingerprint: next.contentFingerprint,
-        sentBy: existing.createdBy,
-        requireRecruiterActor: false,
-      });
-    } catch {
-      // Approval stands; recruiter can retry send if Resend failed.
-    }
-  }
-
   const creator = isDemoMode()
     ? getDemoStore().profiles.find((row) => row.id === existing.createdBy)
     : (
