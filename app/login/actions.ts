@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAuth, summarizeAuthError, toSafeAuthMessage } from "@/lib/auth";
+import { STAFF_HOME } from "@/lib/auth/route-policy";
 import { isDemoMode } from "@/lib/demo/mode";
 import { RATE_LIMITS, enforceRateLimit, rateLimitKey } from "@/lib/security/rate-limit";
 import { getRequestClientIp } from "@/lib/security/request-ip";
@@ -34,7 +35,7 @@ export async function loginAction(formData: FormData) {
     if (error) {
       redirect(`/login?error=${encodeURIComponent("Ungültige Anmeldedaten")}`);
     }
-    redirect("/uebersicht");
+    redirect(STAFF_HOME);
   }
 
   try {
@@ -57,7 +58,7 @@ export async function loginAction(formData: FormData) {
     );
   }
 
-  redirect("/uebersicht");
+  redirect(STAFF_HOME);
 }
 
 export async function logoutAction() {

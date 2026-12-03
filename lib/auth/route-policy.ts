@@ -1,7 +1,7 @@
 export type PrincipalKind = "anonymous" | "staff" | "candidate";
 
 /** Internal CRM home after staff login. Public marketing lives at `/`. */
-export const STAFF_HOME = "/uebersicht";
+export const STAFF_HOME = "/kandidaten";
 
 export type RouteClass =
   | "public"

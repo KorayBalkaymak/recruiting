@@ -16,7 +16,7 @@ export default async function CandidatePortalLayout({
 }) {
   const staff = await getSessionStaff();
   if (staff) {
-    redirect("/uebersicht");
+    redirect("/kandidaten");
   }
 
   const access = await resolveCandidatePortalAccess();

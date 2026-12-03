@@ -86,7 +86,7 @@ describe("route access decisions (BA4.2)", () => {
     );
     assert.deepEqual(decideRouteAccess({ pathname: "/candidate/dashboard", principal: "staff" }), {
       action: "redirect",
-      location: "/uebersicht",
+      location: "/kandidaten",
     });
     assert.deepEqual(decideRouteAccess({ pathname: "/api/candidate/cv", principal: "staff" }), {
       action: "unauthorized",
@@ -135,7 +135,7 @@ describe("route access decisions (BA4.2)", () => {
   it("redirects authenticated users away from the other area login pages", () => {
     assert.deepEqual(decideRouteAccess({ pathname: "/login", principal: "staff" }), {
       action: "redirect",
-      location: "/uebersicht",
+      location: "/kandidaten",
     });
     assert.equal(
       decideRouteAccess({ pathname: "/login/set-password", principal: "staff" }).action,
@@ -170,7 +170,7 @@ describe("route access decisions (BA4.2)", () => {
   it("does not treat a staff session as candidate portal access", () => {
     assert.deepEqual(decideRouteAccess({ pathname: "/candidate/dashboard", principal: "staff" }), {
       action: "redirect",
-      location: "/uebersicht",
+      location: "/kandidaten",
     });
     assert.deepEqual(decideRouteAccess({ pathname: "/api/candidate/cv", principal: "staff" }), {
       action: "unauthorized",
