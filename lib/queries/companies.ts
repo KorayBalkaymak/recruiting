@@ -47,6 +47,14 @@ export type CompanyListItem = {
   recent_activity: CompanyActivity[];
   open_vacancies_count: number;
   interest_count: number;
+  interests: CompanyListInterest[];
+};
+
+export type CompanyListInterest = {
+  candidate_id: string;
+  first_name: string;
+  last_name: string;
+  vacancy_title: string;
 };
 
 export type CompanyTab = "alle" | "offen" | "in_bearbeitung" | "geschlossen";
@@ -175,10 +183,18 @@ async function enrichCompaniesLive(
         )
       ),
     db
-      .select({ companyId: vacancies.companyId })
+      .select({
+        companyId: vacancies.companyId,
+        candidateId: candidates.id,
+        firstName: candidates.firstName,
+        lastName: candidates.lastName,
+        vacancyTitle: vacancies.title,
+      })
       .from(vacancySubmissions)
       .innerJoin(vacancies, eq(vacancies.id, vacancySubmissions.vacancyId))
-      .where(inArray(vacancies.companyId, ids)),
+      .innerJoin(candidates, eq(candidates.id, vacancySubmissions.candidateId))
+      .where(inArray(vacancies.companyId, ids))
+      .orderBy(desc(vacancySubmissions.createdAt)),
   ]);
 
   return rows.map((row) => ({
@@ -204,6 +220,14 @@ async function enrichCompaniesLive(
         created_at: toIsoRequired(a.createdAt),
       })),
     open_vacancies_count: vacancyRows.filter((v) => v.companyId === row.id).length,
+    interests: interestRows
+      .filter((v) => v.companyId === row.id)
+      .map((v) => ({
+        candidate_id: v.candidateId,
+        first_name: v.firstName,
+        last_name: v.lastName,
+        vacancy_title: v.vacancyTitle,
+      })),
     interest_count: interestRows.filter((v) => v.companyId === row.id).length,
   }));
 }
@@ -292,6 +316,7 @@ async function enrichCompaniesDemo(
     open_vacancies_count: (vacancyCounts ?? []).filter(
       (v: { company_id: string }) => v.company_id === row.id
     ).length,
+    interests: [],
     interest_count: 0,
   }));
 }

@@ -64,9 +64,29 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
                   </Link>
                 </td>
                 <td className="px-5 py-3">
-                  <Link href={`/kunden/${company.id}`} className="block font-medium text-[#0A111B]">
-                    {company.interest_count}
-                  </Link>
+                  {company.interests.length === 0 ? (
+                    <Link href={`/kunden/${company.id}`} className="block text-[#0A111B]/45">
+                      –
+                    </Link>
+                  ) : (
+                    <ul className="flex flex-col gap-1.5">
+                      {company.interests.map((interest) => (
+                        <li key={`${interest.candidate_id}-${interest.vacancy_title}`}>
+                          <Link
+                            href={`/kandidaten/${interest.candidate_id}`}
+                            className="block hover:text-[#E4572E]"
+                          >
+                            <span className="font-medium text-[#0A111B]">
+                              {interest.first_name} {interest.last_name}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-[#0A111B]/55">
+                              {interest.vacancy_title}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </td>
                 <td className="px-5 py-3">
                   <Link href={`/kunden/${company.id}`} className="block text-[#0A111B]/65">
