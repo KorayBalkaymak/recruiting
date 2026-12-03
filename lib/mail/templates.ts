@@ -1,4 +1,4 @@
-import type { MailKind, MailMessage } from "./types";
+import type { MailAttachment, MailKind, MailMessage } from "./types";
 
 /** Keep labels aligned with lib/candidate/status-labels.ts (inlined for Node tests). */
 const PORTAL_STATUS_LABELS: Record<string, string> = {
@@ -157,4 +157,72 @@ export function buildCandidateVerificationEmail(input: {
   `.trim();
 
   return { kind: "email_verification", to: input.to, subject, text, html };
+}
+
+export function buildOfferCustomerEmail(input: {
+  to: string;
+  subject: string;
+  body: string;
+  attachments?: MailAttachment[];
+}): MailMessage {
+  const text = input.body.trim();
+  const html = `<pre style="font-family:Inter,Arial,sans-serif;white-space:pre-wrap;line-height:1.5;">${escapeHtml(text)}</pre>`;
+  return {
+    kind: "offer_email_customer",
+    to: input.to,
+    subject: input.subject,
+    text,
+    html,
+    attachments: input.attachments,
+  };
+}
+
+export function buildOfferEmailReviewNotice(input: {
+  to: string;
+  reviewerName: string;
+  companyName: string;
+  subject: string;
+  reviewUrl: string;
+}): MailMessage {
+  const subject = "Angebots-E-Mail zur Freigabe";
+  const text = [
+    `Hallo ${input.reviewerName},`,
+    "",
+    `eine Angebots-E-Mail an ${input.companyName} wartet auf Ihre Freigabe.`,
+    `Betreff: ${input.subject}`,
+    `Prüfen: ${input.reviewUrl}`,
+  ].join("\n");
+  const html = `
+    <p>Hallo ${escapeHtml(input.reviewerName)},</p>
+    <p>eine Angebots-E-Mail an ${escapeHtml(input.companyName)} wartet auf Ihre Freigabe.</p>
+    <p>Betreff: ${escapeHtml(input.subject)}</p>
+    <p><a href="${escapeHtml(input.reviewUrl)}">Zur Prüfung</a></p>
+  `.trim();
+  return { kind: "offer_email_review", to: input.to, subject, text, html };
+}
+
+export function buildOfferEmailDecisionNotice(input: {
+  to: string;
+  recruiterName: string;
+  companyName: string;
+  subject: string;
+  approved: boolean;
+  reviewUrl: string;
+}): MailMessage {
+  const subject = input.approved
+    ? "Angebots-E-Mail freigegeben"
+    : "Angebots-E-Mail abgelehnt";
+  const outcome = input.approved ? "freigegeben" : "abgelehnt";
+  const text = [
+    `Hallo ${input.recruiterName},`,
+    "",
+    `die Angebots-E-Mail an ${input.companyName} („${input.subject}“) wurde ${outcome}.`,
+    `Details: ${input.reviewUrl}`,
+  ].join("\n");
+  const html = `
+    <p>Hallo ${escapeHtml(input.recruiterName)},</p>
+    <p>die Angebots-E-Mail an ${escapeHtml(input.companyName)} („${escapeHtml(input.subject)}“) wurde ${outcome}.</p>
+    <p><a href="${escapeHtml(input.reviewUrl)}">Zur Anfrage</a></p>
+  `.trim();
+  return { kind: "offer_email_decision", to: input.to, subject, text, html };
 }

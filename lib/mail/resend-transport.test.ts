@@ -105,4 +105,41 @@ describe("mail transports (BA5.1)", () => {
     );
     assert.deepEqual(result, { ok: true, provider: "resend", id: "email_123" });
   });
+
+  it("forwards attachments on the existing Resend payload", async () => {
+    const transport = createResendTransport(
+      {
+        apiKey: "re_test",
+        from: "CMS <noreply@example.com>",
+        replyTo: null,
+        notifyTo: null,
+      },
+      async (_url, init) => {
+        const body = JSON.parse(init.body) as {
+          attachments?: Array<{ filename: string; content: string }>;
+        };
+        assert.equal(body.attachments?.[0]?.filename, "angebot.pdf");
+        assert.equal(body.attachments?.[0]?.content, "AAA");
+        return {
+          ok: true,
+          status: 200,
+          async json() {
+            return { id: "email_att" };
+          },
+          async text() {
+            return "";
+          },
+        };
+      }
+    );
+
+    const result = await transport.send({
+      kind: "offer_email_customer",
+      to: "kunde@example.com",
+      subject: "Angebot",
+      text: "Text",
+      attachments: [{ filename: "angebot.pdf", content: "AAA", contentType: "application/pdf" }],
+    });
+    assert.equal(result.ok, true);
+  });
 });

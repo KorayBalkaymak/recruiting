@@ -14,6 +14,8 @@ import {
   NewRequestActions,
   ProcessingActions,
 } from "@/components/vakanzen/vacancy-status-actions";
+import { OfferEmailPanel } from "@/components/vakanzen/offer-email-panel";
+import { getOfferEmailPanel } from "@/lib/offers/offer-email-service";
 
 export default async function VacancyDetailPage({ params }: { params: { id: string } }) {
   const vacancy = await getVacancyById(params.id);
@@ -23,11 +25,12 @@ export default async function VacancyDetailPage({ params }: { params: { id: stri
     .map((s: any) => s.candidate?.id)
     .filter(Boolean);
 
-  const [openVacanciesForCompany, availableCandidates] = await Promise.all([
+  const [openVacanciesForCompany, availableCandidates, offerEmail] = await Promise.all([
     vacancy.status === "neue_anfrage"
       ? getOpenVacanciesForCompany(vacancy.company_id, vacancy.id)
       : Promise.resolve([]),
     getCandidatesForMatching(existingCandidateIds),
+    getOfferEmailPanel(params.id),
   ]);
 
   return (
@@ -107,6 +110,8 @@ export default async function VacancyDetailPage({ params }: { params: { id: stri
               availableCandidates={availableCandidates}
             />
           )}
+
+          <OfferEmailPanel panel={offerEmail} />
         </div>
 
         <div className="flex flex-col gap-4">

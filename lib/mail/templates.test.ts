@@ -4,6 +4,7 @@ import { redactEmail, redactUrlForLog } from "./log.ts";
 import { rewriteEmailVerificationUrl, rewriteResetCallbackUrl } from "./send-url.ts";
 import {
   buildCandidateVerificationEmail,
+  buildOfferCustomerEmail,
   buildPasswordResetEmail,
   buildPortalStatusEmail,
   buildStaffInviteEmail,
@@ -41,6 +42,18 @@ describe("mail templates + redaction (BA5.1)", () => {
     assert.equal(mail.kind, "portal_status");
     assert.match(mail.subject, /Änderungen angefordert/);
     assert.match(mail.text, /Lebenslauf/);
+  });
+
+  it("builds customer offer mail with attachments", () => {
+    const mail = buildOfferCustomerEmail({
+      to: "kunde@example.com",
+      subject: "Angebot Senior Java",
+      body: "Sehr geehrte Damen und Herren",
+      attachments: [{ filename: "angebot.pdf", content: "AAA" }],
+    });
+    assert.equal(mail.kind, "offer_email_customer");
+    assert.equal(mail.to, "kunde@example.com");
+    assert.equal(mail.attachments?.[0]?.filename, "angebot.pdf");
   });
 
   it("redacts email local-part and URL query tokens", () => {

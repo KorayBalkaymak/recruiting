@@ -3,7 +3,16 @@ export type MailKind =
   | "password_reset"
   | "portal_status"
   | "portal_submitted"
-  | "email_verification";
+  | "email_verification"
+  | "offer_email_customer"
+  | "offer_email_review"
+  | "offer_email_decision";
+
+export type MailAttachment = {
+  filename: string;
+  content: string;
+  contentType?: string;
+};
 
 export type MailMessage = {
   kind: MailKind;
@@ -12,6 +21,7 @@ export type MailMessage = {
   text: string;
   html?: string;
   replyTo?: string;
+  attachments?: MailAttachment[];
 };
 
 export type MailSendResult =

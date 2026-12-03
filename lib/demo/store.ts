@@ -65,6 +65,8 @@ export type DemoStore = {
   offers_calculations: Record<string, unknown>[];
   activity_logs: Record<string, unknown>[];
   contracts: Record<string, unknown>[];
+  offer_emails: Record<string, unknown>[];
+  offer_email_decisions: Record<string, unknown>[];
 };
 
 function createSeed(): DemoStore {
@@ -409,6 +411,8 @@ function createSeed(): DemoStore {
       },
     ],
     contracts: [],
+    offer_emails: [],
+    offer_email_decisions: [],
   };
 }
 
@@ -418,7 +422,10 @@ export function getDemoStore(): DemoStore {
   if (!globalForDemo.__cmsDemoStore) {
     globalForDemo.__cmsDemoStore = createSeed();
   }
-  return globalForDemo.__cmsDemoStore;
+  const store = globalForDemo.__cmsDemoStore;
+  if (!store.offer_emails) store.offer_emails = [];
+  if (!store.offer_email_decisions) store.offer_email_decisions = [];
+  return store;
 }
 
 export function findDemoUser(email: string, password: string) {

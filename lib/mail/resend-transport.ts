@@ -38,6 +38,15 @@ export function createResendTransport(
             ...(message.replyTo || config.replyTo
               ? { reply_to: message.replyTo || config.replyTo }
               : {}),
+            ...(message.attachments?.length
+              ? {
+                  attachments: message.attachments.map((attachment) => ({
+                    filename: attachment.filename,
+                    content: attachment.content,
+                    content_type: attachment.contentType,
+                  })),
+                }
+              : {}),
           }),
         });
 
