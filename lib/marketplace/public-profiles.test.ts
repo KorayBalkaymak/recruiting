@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   createAnonymizedPublicName,
+  marketplaceListHref,
   matchesPublicMarketplaceFilter,
+  paginateMarketplace,
+  parseMarketplacePage,
   publicDisplayName,
   uniqueDesiredRoles,
 } from "./public-profiles.ts";
@@ -81,5 +84,20 @@ describe("public marketplace listing", () => {
       ]),
       ["Controller", "Projektleiterin"]
     );
+  });
+
+  it("paginates twelve profiles per page and clamps out-of-range pages", () => {
+    const items = Array.from({ length: 13 }, (_, i) => i + 1);
+    const first = paginateMarketplace(items, 1);
+    assert.equal(first.page, 1);
+    assert.equal(first.totalPages, 2);
+    assert.deepEqual(first.items, items.slice(0, 12));
+    const second = paginateMarketplace(items, 2);
+    assert.deepEqual(second.items, [13]);
+    assert.equal(paginateMarketplace(items, 99).page, 2);
+    assert.equal(parseMarketplacePage("0"), 1);
+    assert.equal(parseMarketplacePage("abc"), 1);
+    assert.equal(marketplaceListHref({ seite: 1 }), "/marktplatz");
+    assert.equal(marketplaceListHref({ beruf: "Controller", seite: 2 }), "/marktplatz?beruf=Controller&seite=2");
   });
 });

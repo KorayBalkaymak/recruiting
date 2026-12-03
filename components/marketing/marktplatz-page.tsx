@@ -1,7 +1,12 @@
 import Link from "next/link";
-import type { PublicMarketplaceFilter } from "@/lib/marketplace/public-profiles";
+import {
+  paginateMarketplace,
+  parseMarketplacePage,
+  type PublicMarketplaceFilter,
+} from "@/lib/marketplace/public-profiles";
 import { listPublicMarketplace } from "@/lib/queries/public-marketplace";
 import { MarketplaceProfileCard } from "@/components/marketing/marketplace-profile-card";
+import { MarketplacePagination } from "@/components/marketing/marketplace-pagination";
 
 export async function MarktplatzPage({
   searchParams,
@@ -11,6 +16,7 @@ export async function MarktplatzPage({
   const beruf = searchParams.beruf?.trim() ?? "";
   const q = searchParams.q?.trim() ?? "";
   const { profiles, roles } = await listPublicMarketplace({ beruf, q });
+  const listing = paginateMarketplace(profiles, parseMarketplacePage(searchParams.seite));
 
   return (
     <div className="landing-shell flex min-h-screen flex-col bg-white">
@@ -90,12 +96,15 @@ export async function MarktplatzPage({
             </form>
 
             <p className="mt-8 text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/50">
-              {profiles.length === 1
+              {listing.total === 1
                 ? "1 freigegebenes Profil"
-                : `${profiles.length} freigegebene Profile`}
+                : `${listing.total} freigegebene Profile`}
+              {listing.total > listing.pageSize
+                ? ` · Seite ${listing.page} von ${listing.totalPages}`
+                : ""}
             </p>
 
-            {profiles.length === 0 ? (
+            {listing.total === 0 ? (
               <div className="mt-5 border border-[#E8E4DC] bg-white px-6 py-14 text-center">
                 <p className="font-heading text-xl text-[#0A111B]">Keine passenden Profile</p>
                 <p className="mx-auto mt-3 max-w-[42ch] text-[15px] leading-7 text-[#0A111B]/60">
@@ -110,13 +119,21 @@ export async function MarktplatzPage({
                 </Link>
               </div>
             ) : (
-              <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {profiles.map((profile) => (
-                  <li key={profile.id}>
-                    <MarketplaceProfileCard profile={profile} />
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {listing.items.map((profile) => (
+                    <li key={profile.id}>
+                      <MarketplaceProfileCard profile={profile} />
+                    </li>
+                  ))}
+                </ul>
+                <MarketplacePagination
+                  page={listing.page}
+                  totalPages={listing.totalPages}
+                  beruf={beruf}
+                  q={q}
+                />
+              </>
             )}
 
             <div className="mt-10 flex flex-col items-start gap-4 bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
