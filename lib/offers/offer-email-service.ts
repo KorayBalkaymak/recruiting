@@ -641,6 +641,8 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
     assignedKamName: ctx.assignedKamName,
     contactName: ctx.contactName,
     contactEmail: ctx.contactEmail,
+    senderName: staff.fullName,
+    senderEmail: staff.email,
     candidates: ctx.candidates,
     calculations: ctx.calculations,
     email,

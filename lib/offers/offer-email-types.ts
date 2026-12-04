@@ -34,6 +34,8 @@ export type OfferEmailPanelView = {
   assignedKamName: string | null;
   contactName: string;
   contactEmail: string;
+  senderName: string;
+  senderEmail: string;
   candidates: Array<{ id: string; label: string }>;
   calculations: Array<{ id: string; label: string }>;
   email: OfferEmailRecord | null;
