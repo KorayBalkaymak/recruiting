@@ -291,7 +291,10 @@ ${panel.senderName || "CMS Talents"}`
             <p className="text-ink-muted">Freigegeben — Senden schickt die Mail wirklich an {recipientEmail}.</p>
           ) : null}
           {sent ? (
-            <p className="text-ink">Bereits versendet. Keine erneute Freigabe nötig.</p>
+            <p className="text-ink">
+              An Resend übergeben{email?.resendId ? ` (ID ${email.resendId})` : ""}. Keine erneute
+              Freigabe.
+            </p>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">

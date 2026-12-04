@@ -66,7 +66,7 @@ export const OFFER_EMAIL_LIFECYCLE_LABELS: Record<
   gl_approved: { label: "Geschäftsleitung hat freigegeben", variant: "amber" },
   rejected: { label: "Abgelehnt", variant: "red" },
   fully_approved: { label: "Final freigegeben – Versand möglich", variant: "green" },
-  sent: { label: "Erfolgreich versendet", variant: "green" },
+  sent: { label: "An Resend übergeben", variant: "green" },
 };
 
 export const APPROVAL_TRACK_LABELS: Record<ApprovalTrackStatus, string> = {

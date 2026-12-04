@@ -113,7 +113,7 @@ function stateFromRecord(
     kam: record.kam,
     gl: record.gl,
     submittedAt: record.submittedAt,
-    sentAt: record.sentAt,
+    sentAt: record.resendId ? record.sentAt : null,
     sendLockAt: record.sendLockAt,
   };
 }
