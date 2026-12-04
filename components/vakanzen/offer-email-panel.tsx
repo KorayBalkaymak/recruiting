@@ -279,14 +279,19 @@ ${panel.senderName || "CMS Talents"}`
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E4DC] bg-[#F7F4EE] px-5 py-3">
         <div className="min-w-0 text-sm">
           {error ? <p className="text-red-700">{error}</p> : null}
+          {!error && !panel.mailReady && !sent ? (
+            <p className="text-red-700">
+              Echter Versand ist nicht eingerichtet (RESEND_API_KEY / verifizierte EMAIL_FROM-Domain).
+            </p>
+          ) : null}
           {waiting ? (
             <p className="text-ink-muted">Freigabe durch KAM oder Geschäftsleitung steht noch aus.</p>
           ) : null}
-          {approved && !sent ? (
-            <p className="text-ink-muted">Freigegeben — mit Senden geht die Mail an {recipientEmail}.</p>
+          {approved && !sent && panel.mailReady ? (
+            <p className="text-ink-muted">Freigegeben — Senden schickt die Mail wirklich an {recipientEmail}.</p>
           ) : null}
           {sent ? (
-            <p className="text-ink">Bereits versendet.</p>
+            <p className="text-ink">Bereits versendet. Keine erneute Freigabe nötig.</p>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -300,7 +305,7 @@ ${panel.senderName || "CMS Talents"}`
               Entwurf
             </Button>
           ) : null}
-          {!sent && panel.canSubmit ? (
+          {!sent && !approved && !waiting && panel.canSubmit ? (
             <Button
               type="button"
               variant="secondary"

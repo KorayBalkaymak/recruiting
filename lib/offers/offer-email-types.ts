@@ -45,6 +45,7 @@ export type OfferEmailPanelView = {
   canSend: boolean;
   canDecideKam: boolean;
   canDecideGl: boolean;
+  mailReady: boolean;
 };
 
 export type OfferEmailDraftInput = {

@@ -25,6 +25,7 @@ import {
   buildOfferEmailDecisionNotice,
   buildOfferEmailReviewNotice,
 } from "@/lib/mail/templates";
+import { describeMailStatus } from "@/lib/mail/transport";
 import { sendMail } from "@/lib/mail/send";
 import {
   applyContentChange,
@@ -405,50 +406,81 @@ async function loadOpenEmail(vacancyId: string): Promise<OfferEmailRecord | null
     .where(and(eq(offerEmails.vacancyId, vacancyId), isNull(offerEmails.sentAt)))
     .limit(1);
   if (!row) return null;
-  const glProfile = row.email.glDecidedBy
+  return hydrateLiveEmail(row.email, row.kamName);
+}
+
+async function loadLatestEmail(vacancyId: string): Promise<OfferEmailRecord | null> {
+  if (isDemoMode()) {
+    const store = getDemoStore();
+    const names = Object.fromEntries(store.profiles.map((row) => [String(row.id), String(row.full_name)]));
+    const rows = store.offer_emails.filter((item) => item.vacancy_id === vacancyId);
+    const row = [...rows].reverse()[0];
+    return row ? recordFromDemo(row, names) : null;
+  }
+  await ensureOfferEmailTables();
+  const db = getDb();
+  const [row] = await db
+    .select({
+      email: offerEmails,
+      kamName: profiles.fullName,
+    })
+    .from(offerEmails)
+    .leftJoin(profiles, eq(profiles.id, offerEmails.kamDecidedBy))
+    .where(eq(offerEmails.vacancyId, vacancyId))
+    .orderBy(desc(offerEmails.updatedAt))
+    .limit(1);
+  if (!row) return null;
+  return hydrateLiveEmail(row.email, row.kamName);
+}
+
+async function hydrateLiveEmail(
+  email: typeof offerEmails.$inferSelect,
+  kamName: string | null
+): Promise<OfferEmailRecord> {
+  const glProfile = email.glDecidedBy
     ? (
-        await db
+        await getDb()
           .select({ id: profiles.id, fullName: profiles.fullName })
           .from(profiles)
-          .where(eq(profiles.id, row.email.glDecidedBy))
+          .where(eq(profiles.id, email.glDecidedBy))
           .limit(1)
       )[0]
     : null;
   return {
-    id: row.email.id,
-    vacancyId: row.email.vacancyId,
-    companyId: row.email.companyId,
-    candidateId: row.email.candidateId,
-    offerCalculationId: row.email.offerCalculationId,
-    createdBy: row.email.createdBy,
-    version: row.email.version,
-    contentFingerprint: row.email.contentFingerprint,
-    recipientEmail: row.email.recipientEmail,
-    recipientName: row.email.recipientName ?? "",
-    companyName: row.email.companyName ?? "",
-    subject: row.email.subject,
-    body: row.email.body,
-    offerDetails: row.email.offerDetails ?? "",
-    attachments: parseStoredAttachments(row.email.attachments),
+    id: email.id,
+    vacancyId: email.vacancyId,
+    companyId: email.companyId,
+    candidateId: email.candidateId,
+    offerCalculationId: email.offerCalculationId,
+    createdBy: email.createdBy,
+    version: email.version,
+    contentFingerprint: email.contentFingerprint,
+    recipientEmail: email.recipientEmail,
+    recipientName: email.recipientName ?? "",
+    companyName: email.companyName ?? "",
+    subject: email.subject,
+    body: email.body,
+    offerDetails: email.offerDetails ?? "",
+    attachments: parseStoredAttachments(email.attachments),
     kam: trackFrom(
-      row.email.kamStatus,
-      row.email.kamDecidedBy,
-      row.kamName,
-      row.email.kamDecidedAt,
-      row.email.kamReason
+      email.kamStatus,
+      email.kamDecidedBy,
+      kamName,
+      email.kamDecidedAt,
+      email.kamReason
     ),
     gl: trackFrom(
-      row.email.glStatus,
-      row.email.glDecidedBy,
+      email.glStatus,
+      email.glDecidedBy,
       glProfile?.fullName ?? null,
-      row.email.glDecidedAt,
-      row.email.glReason
+      email.glDecidedAt,
+      email.glReason
     ),
-    submittedAt: toIso(row.email.submittedAt),
-    sendLockAt: toIso(row.email.sendLockAt),
-    sentAt: toIso(row.email.sentAt),
-    sentBy: row.email.sentBy,
-    resendId: row.email.resendId,
+    submittedAt: toIso(email.submittedAt),
+    sendLockAt: toIso(email.sendLockAt),
+    sentAt: toIso(email.sentAt),
+    sentBy: email.sentBy,
+    resendId: email.resendId,
   };
 }
 
@@ -655,13 +687,14 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
     canSend: Boolean(email) && evaluateSendAttempt({ actor, fingerprint: seed.contentFingerprint, state: seed }).ok,
     canDecideKam: Boolean(email) && canDecideOfferEmailSeat(actor, "kam", seed),
     canDecideGl: Boolean(email) && canDecideOfferEmailSeat(actor, "geschaeftsleitung", seed),
+    mailReady: describeMailStatus().provider === "resend",
   };
 }
 
 export async function getOfferEmailPanel(vacancyId: string): Promise<OfferEmailPanelView> {
   const staff = await requireCrmStaff();
   const ctx = await loadContext(vacancyId);
-  const email = await loadOpenEmail(vacancyId);
+  const email = (await loadOpenEmail(vacancyId)) ?? (await loadLatestEmail(vacancyId));
   return panelFrom(staff, ctx, email);
 }
 
@@ -940,6 +973,12 @@ async function dispatchApprovedOfferEmail(input: {
       });
   if (!attempt.ok) throw new Error(offerEmailFailureMessage(attempt.reason));
 
+  if (isDemoMode() || describeMailStatus().provider !== "resend") {
+    throw new Error(
+      "Echter Versand ist nicht eingerichtet. In Vercel RESEND_API_KEY und EMAIL_FROM setzen (verifizierte Domain)."
+    );
+  }
+
   const locked: OfferEmailRecord = { ...existing, sendLockAt: new Date().toISOString() };
   await persistRecord(locked);
 
@@ -958,29 +997,73 @@ async function dispatchApprovedOfferEmail(input: {
     })
   );
 
-  if (!result.ok) {
+  if (!result.ok || result.provider !== "resend" || !result.id) {
     await persistRecord({ ...existing, sendLockAt: null });
-    throw new Error(
-      result.provider === "unavailable"
-        ? "E-Mail-Versand ist nicht konfiguriert (RESEND_API_KEY / EMAIL_FROM)."
-        : "E-Mail-Versand ist fehlgeschlagen."
-    );
+    throw new Error(customerMailFailureMessage(result));
   }
 
-  const sentAt = new Date().toISOString();
-  await persistRecord({
-    ...existing,
-    sendLockAt: null,
-    sentAt,
+  const marked = await markOfferEmailSent({
+    id: existing.id,
     sentBy: input.sentBy,
-    resendId: result.id ?? null,
+    resendId: result.id,
   });
+  if (!marked) {
+    await persistRecord({
+      ...existing,
+      sendLockAt: null,
+      sentAt: new Date().toISOString(),
+      sentBy: input.sentBy,
+      resendId: result.id,
+    });
+  }
+
   await logEmailActivity(
     ctx.companyId,
     ctx.vacancyId,
-    `Angebots-E-Mail an ${existing.recipientEmail} versendet (Version ${existing.version}).`,
+    `Angebots-E-Mail an ${existing.recipientEmail} über Resend versendet.`,
     input.sentBy
   );
+}
+
+function customerMailFailureMessage(result: { ok: boolean; provider: string; reason?: string }) {
+  if (result.provider === "unavailable" || result.provider === "demo") {
+    return "Echter Versand ist nicht eingerichtet. RESEND_API_KEY und EMAIL_FROM (verifizierte Domain) setzen.";
+  }
+  const reason = result.reason ?? "";
+  if (reason.includes("403")) {
+    return "Resend hat die Mail abgelehnt. Die Absenderdomain ist oft nicht verifiziert — dann kommt nichts im Kundenpostfach an.";
+  }
+  if (reason.includes("422")) {
+    return "Resend hat die Mail abgelehnt (ungültiger Inhalt oder Empfänger).";
+  }
+  return "E-Mail-Versand über Resend ist fehlgeschlagen. Die Historie wird nur nach echtem Versand geschrieben.";
+}
+
+async function markOfferEmailSent(input: { id: string; sentBy: string; resendId: string }) {
+  const sentAt = new Date();
+  if (isDemoMode()) {
+    const store = getDemoStore();
+    const row = store.offer_emails.find((item) => item.id === input.id && !item.sent_at);
+    if (!row) return false;
+    row.sent_at = sentAt.toISOString();
+    row.sent_by = input.sentBy;
+    row.resend_id = input.resendId;
+    row.send_lock_at = null;
+    return true;
+  }
+  await ensureOfferEmailTables();
+  const [updated] = await getDb()
+    .update(offerEmails)
+    .set({
+      sendLockAt: null,
+      sentAt,
+      sentBy: input.sentBy,
+      resendId: input.resendId,
+      updatedAt: sentAt,
+    })
+    .where(and(eq(offerEmails.id, input.id), isNull(offerEmails.sentAt)))
+    .returning({ id: offerEmails.id, sentAt: offerEmails.sentAt });
+  return Boolean(updated?.sentAt);
 }
 
 export async function sendApprovedOfferEmail(input: { vacancyId: string; fingerprint: string }) {
