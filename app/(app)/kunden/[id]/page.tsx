@@ -188,19 +188,8 @@ export default async function CompanyDetailPage({
                   assignedRecruiterName={openRequest.assigned_recruiter_name ?? null}
                   currentUserId={staff.id}
                 />
-                <a
-                  href="#angebots-email"
-                  className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E4572E]"
-                >
-                  Angebot per Mail senden
-                </a>
+                {offerEmail ? <OfferEmailPanel panel={offerEmail} variant="cta" /> : null}
               </div>
-            </div>
-          ) : null}
-
-          {offerEmail ? (
-            <div id="angebots-email">
-              <OfferEmailPanel panel={offerEmail} />
             </div>
           ) : null}
 
