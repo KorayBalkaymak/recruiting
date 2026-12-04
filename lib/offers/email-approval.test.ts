@@ -76,6 +76,14 @@ describe("offer email dual approval", () => {
       evaluateSendAttempt({ actor: recruiter, fingerprint: glOnly.contentFingerprint, state: glOnly }).ok,
       true
     );
+    assert.equal(
+      evaluateSendAttempt({ actor: gl, fingerprint: glOnly.contentFingerprint, state: glOnly }).ok,
+      true
+    );
+    assert.equal(
+      evaluateSendAttempt({ actor: kam, fingerprint: kamOnly.contentFingerprint, state: kamOnly }).ok,
+      true
+    );
   });
 
   it("blocks send until at least one seat has approved", () => {

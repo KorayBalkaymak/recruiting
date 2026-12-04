@@ -132,7 +132,9 @@ export default async function CompanyDetailPage({
     companyVacancies.find((v) => v.status === "offen" || v.status === "in_bearbeitung") ??
     companyVacancies[0] ??
     null;
-  const offerEmail = openRequest ? await getOfferEmailPanel(openRequest.id) : null;
+  const offerEmail = openRequest
+    ? await getOfferEmailPanel(openRequest.id).catch(() => null)
+    : null;
 
   return (
     <div className="flex flex-col gap-4">

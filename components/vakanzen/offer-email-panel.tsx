@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import {
   type OfferEmailLifecycle,
 } from "@/lib/offers/email-approval";
 import type { OfferEmailPanelView } from "@/lib/offers/offer-email-types";
-import { cn, formatDateTime } from "@/lib/utils";
+import { formatDateTime } from "@/lib/utils";
 
 function fileToAttachment(file: File) {
   return new Promise<{
@@ -90,6 +90,7 @@ export function OfferEmailPanel({
   const lifecycle = panel.lifecycle as OfferEmailLifecycle;
   const status = OFFER_EMAIL_LIFECYCLE_LABELS[lifecycle];
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [recipientEmail, setRecipientEmail] = useState(email?.recipientEmail ?? panel.contactEmail);
   const [recipientName, setRecipientName] = useState(email?.recipientName ?? panel.contactName);
   const [subject, setSubject] = useState(
@@ -116,6 +117,24 @@ CMS Talents`
   const sent = Boolean(email?.sentAt);
   const readOnly = sent || !panel.canEdit;
   const recipientLabel = recipientEmail || panel.contactEmail;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
 
   const draft = useMemo(
     () => ({
@@ -316,7 +335,11 @@ CMS Talents`
               >
                 Jetzt an Kunden senden
               </Button>
-            ) : null}
+            ) : (
+              <p className="text-sm text-ink-muted">
+                Versand an den Kunden nach Freigabe durch KAM oder Geschäftsleitung.
+              </p>
+            )}
           </div>
         ) : (
           <p className="text-sm text-ink">
@@ -438,17 +461,67 @@ CMS Talents`
     </div>
   );
 
+  const windowUi =
+    open && mounted
+      ? createPortal(
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6">
+            <button
+              type="button"
+              aria-label="Schließen"
+              className="absolute inset-0 bg-[#0A111B]/55"
+              onClick={() => setOpen(false)}
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="offer-email-title"
+              className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border border-[#E8E4DC] bg-white shadow-2xl"
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-[#E4572E] bg-[#F7F4EE] px-5 py-4">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+                    Angebots-E-Mail
+                  </p>
+                  <h2 id="offer-email-title" className="mt-1 text-base font-semibold text-ink">
+                    Neue E-Mail an die Anfrage
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    An {recipientLabel || "die Anfrage-Adresse"}
+                    {subject ? ` · ${subject}` : ""}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                  <button
+                    type="button"
+                    className="rounded-md p-1.5 text-ink-muted hover:bg-white hover:text-ink"
+                    onClick={() => setOpen(false)}
+                  >
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">Schließen</span>
+                  </button>
+                </div>
+              </div>
+              {composer}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+    <>
       {variant === "cta" ? (
-        <DialogPrimitive.Trigger asChild>
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E4572E]"
-          >
-            Angebot per Mail senden
-          </button>
-        </DialogPrimitive.Trigger>
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E4572E]"
+          onClick={() => {
+            setError(null);
+            setOpen(true);
+          }}
+        >
+          Angebot per Mail senden
+        </button>
       ) : (
         <section className="crm-panel overflow-hidden">
           <div className="flex flex-col gap-3 bg-[#F7F4EE] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -465,45 +538,21 @@ CMS Talents`
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={status.variant}>{status.label}</Badge>
-              <DialogPrimitive.Trigger asChild>
-                <Button type="button" className="min-h-11">
-                  {sent ? "E-Mail ansehen" : "E-Mail-Fenster öffnen"}
-                </Button>
-              </DialogPrimitive.Trigger>
+              <Button
+                type="button"
+                className="min-h-11"
+                onClick={() => {
+                  setError(null);
+                  setOpen(true);
+                }}
+              >
+                {sent ? "E-Mail ansehen" : "E-Mail-Fenster öffnen"}
+              </Button>
             </div>
           </div>
         </section>
       )}
-
-      <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#0A111B]/45 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <DialogPrimitive.Content
-          className={cn(
-            "fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[min(56rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden border border-[#E8E4DC] bg-white shadow-2xl",
-            "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
-          )}
-        >
-          <div className="flex items-start justify-between gap-4 border-b border-[#E4572E] bg-[#F7F4EE] px-5 py-4">
-            <div>
-              <DialogPrimitive.Title className="text-base font-semibold text-ink">
-                Neue Angebots-E-Mail
-              </DialogPrimitive.Title>
-              <DialogPrimitive.Description className="mt-1 text-sm text-ink-muted">
-                An {recipientLabel || "die Anfrage-Adresse"}
-                {subject ? ` · ${subject}` : ""}
-              </DialogPrimitive.Description>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={status.variant}>{status.label}</Badge>
-              <DialogPrimitive.Close className="rounded-md p-1.5 text-ink-muted hover:bg-white hover:text-ink">
-                <X className="h-4 w-4" />
-                <span className="sr-only">Schließen</span>
-              </DialogPrimitive.Close>
-            </div>
-          </div>
-          {composer}
-        </DialogPrimitive.Content>
-      </DialogPrimitive.Portal>
-    </DialogPrimitive.Root>
+      {windowUi}
+    </>
   );
 }

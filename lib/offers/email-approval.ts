@@ -166,7 +166,13 @@ export function canDecideOfferEmailSeat(
 }
 
 export function canSendApprovedOfferEmail(actor: OfferEmailActor, createdBy: string): boolean {
-  return actor.id === createdBy || actor.role === "recruiter" || actor.role === "admin";
+  return (
+    actor.id === createdBy ||
+    actor.role === "recruiter" ||
+    actor.role === "kam" ||
+    actor.role === "geschaeftsleitung" ||
+    actor.role === "admin"
+  );
 }
 
 export function canEditOfferEmail(actor: OfferEmailActor, createdBy: string): boolean {
