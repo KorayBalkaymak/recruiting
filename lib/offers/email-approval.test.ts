@@ -12,6 +12,7 @@ import {
   evaluateSendAttempt,
   evaluateSubmitAttempt,
   fingerprintOfferEmailContent,
+  summarizeOfferApprovalForList,
   type OfferEmailActor,
   type OfferEmailApprovalState,
   type OfferEmailContent,
@@ -309,5 +310,41 @@ describe("offer email dual approval", () => {
       state: state({ submittedAt: null }),
     });
     assert.equal(submit.ok, true);
+  });
+
+  it("summarizes list approval including rejection reason", () => {
+    const pending = summarizeOfferApprovalForList({
+      submittedAt: "2026-12-04T10:00:00.000Z",
+      sentAt: null,
+      kamStatus: "pending",
+      glStatus: "pending",
+      kamReason: null,
+      glReason: null,
+    });
+    assert.equal(pending.kind, "pending");
+    assert.equal(pending.label, "Freigabe offen");
+
+    const approved = summarizeOfferApprovalForList({
+      submittedAt: "2026-12-04T10:00:00.000Z",
+      sentAt: null,
+      kamStatus: "approved",
+      glStatus: "pending",
+      kamReason: null,
+      glReason: null,
+    });
+    assert.equal(approved.kind, "approved");
+    assert.equal(approved.label, "Freigegeben");
+
+    const rejected = summarizeOfferApprovalForList({
+      submittedAt: "2026-12-04T10:00:00.000Z",
+      sentAt: null,
+      kamStatus: "rejected",
+      glStatus: "pending",
+      kamReason: "Satz zu niedrig",
+      glReason: null,
+    });
+    assert.equal(rejected.kind, "rejected");
+    assert.equal(rejected.reason, "Satz zu niedrig");
+    assert.equal(rejected.rejectedSeat, "KAM");
   });
 });

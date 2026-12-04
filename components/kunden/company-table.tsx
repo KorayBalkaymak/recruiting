@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { companyStatusLabels } from "@/lib/labels";
 import { formatDate } from "@/lib/utils";
 import type { CompanyListItem } from "@/lib/queries/companies";
+import { OfferApprovalStatus } from "@/components/kunden/offer-approval-status";
 
 export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
   if (companies.length === 0) {
@@ -17,11 +18,12 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
 
   return (
     <div className="scrollbar-thin overflow-x-auto">
-      <table className="w-full min-w-[860px] text-sm">
+      <table className="w-full min-w-[1040px] text-sm">
         <thead>
           <tr className="border-b border-[#E8E4DC] bg-[#F7F4EE] text-left text-[11px] font-medium uppercase tracking-[0.12em] text-[#0A111B]/50">
             <th className="px-5 py-3">Unternehmen</th>
             <th className="px-5 py-3">Status</th>
+            <th className="px-5 py-3">Freigabe</th>
             <th className="px-5 py-3">Offene Vakanzen</th>
             <th className="px-5 py-3">Interessenten</th>
             <th className="px-5 py-3">KAM</th>
@@ -57,6 +59,9 @@ export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
                       </span>
                     )}
                   </Link>
+                </td>
+                <td className="px-5 py-3">
+                  <OfferApprovalStatus companyId={company.id} approval={company.offer_approval} />
                 </td>
                 <td className="px-5 py-3">
                   <Link href={`/kunden/${company.id}`} className="block font-medium text-[#0A111B]">

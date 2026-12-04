@@ -75,6 +75,71 @@ export const APPROVAL_TRACK_LABELS: Record<ApprovalTrackStatus, string> = {
   rejected: "Abgelehnt",
 };
 
+export type OfferApprovalListKind = "none" | "pending" | "approved" | "rejected" | "sent";
+
+export type OfferApprovalListSummary = {
+  kind: OfferApprovalListKind;
+  label: string;
+  variant: "neutral" | "blue" | "green" | "red";
+  reason: string | null;
+  rejectedSeat: string | null;
+};
+
+export function summarizeOfferApprovalForList(input: {
+  submittedAt: string | null;
+  sentAt: string | null;
+  resendId?: string | null;
+  kamStatus: string;
+  glStatus: string;
+  kamReason: string | null;
+  glReason: string | null;
+}): OfferApprovalListSummary {
+  const lifecycle = deriveOfferEmailLifecycle({
+    version: 1,
+    contentFingerprint: "",
+    createdBy: "",
+    assignedKamId: null,
+    kam: {
+      status: input.kamStatus === "approved" || input.kamStatus === "rejected" ? input.kamStatus : "pending",
+      decidedBy: null,
+      decidedByName: null,
+      decidedAt: null,
+      reason: input.kamReason,
+    },
+    gl: {
+      status: input.glStatus === "approved" || input.glStatus === "rejected" ? input.glStatus : "pending",
+      decidedBy: null,
+      decidedByName: null,
+      decidedAt: null,
+      reason: input.glReason,
+    },
+    submittedAt: input.submittedAt,
+    sentAt: input.resendId ? input.sentAt : null,
+    sendLockAt: null,
+  });
+
+  if (lifecycle === "rejected") {
+    const fromKam = input.kamStatus === "rejected";
+    return {
+      kind: "rejected",
+      label: "Abgelehnt",
+      variant: "red",
+      reason: (fromKam ? input.kamReason : input.glReason)?.trim() || null,
+      rejectedSeat: fromKam ? "KAM" : "Geschäftsleitung",
+    };
+  }
+  if (lifecycle === "sent") {
+    return { kind: "sent", label: "Freigegeben", variant: "green", reason: null, rejectedSeat: null };
+  }
+  if (lifecycle === "fully_approved") {
+    return { kind: "approved", label: "Freigegeben", variant: "green", reason: null, rejectedSeat: null };
+  }
+  if (lifecycle === "pending_approval") {
+    return { kind: "pending", label: "Freigabe offen", variant: "blue", reason: null, rejectedSeat: null };
+  }
+  return { kind: "none", label: "–", variant: "neutral", reason: null, rejectedSeat: null };
+}
+
 export function normalizeOfferEmailContent(input: OfferEmailContent): OfferEmailContent {
   const attachments = [...input.attachments]
     .map((item) => ({

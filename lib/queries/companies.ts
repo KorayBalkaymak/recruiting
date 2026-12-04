@@ -7,12 +7,19 @@ import {
   candidates,
   companies,
   contacts,
+  offerEmails,
   profiles,
   vacancies,
   vacancySubmissions,
 } from "@/lib/db/schema";
+import { ensureOfferEmailTables } from "@/lib/db/offer-email-schema-compat";
 import { isDemoMode } from "@/lib/demo/mode";
+import { getDemoStore } from "@/lib/demo/store";
 import { toIso, toIsoRequired } from "@/lib/db/crm";
+import {
+  summarizeOfferApprovalForList,
+  type OfferApprovalListSummary,
+} from "@/lib/offers/email-approval";
 import type { CompanyStatus, VacancyStatus } from "@/types/supabase";
 
 export type CompanyContact = {
@@ -48,6 +55,7 @@ export type CompanyListItem = {
   open_vacancies_count: number;
   interest_count: number;
   interests: CompanyListInterest[];
+  offer_approval: (OfferApprovalListSummary & { vacancyId: string | null }) | null;
 };
 
 export type CompanyListInterest = {
@@ -160,6 +168,39 @@ async function enrichCompaniesLive(
   const db = getDb();
   const ids = rows.map((r) => r.id);
 
+  let offerRows: Array<{
+    companyId: string | null;
+    vacancyId: string;
+    submittedAt: Date | string | null;
+    sentAt: Date | string | null;
+    resendId: string | null;
+    kamStatus: string;
+    glStatus: string;
+    kamReason: string | null;
+    glReason: string | null;
+  }> = [];
+  try {
+    await ensureOfferEmailTables();
+    offerRows = await getDb()
+      .select({
+        companyId: vacancies.companyId,
+        vacancyId: offerEmails.vacancyId,
+        submittedAt: offerEmails.submittedAt,
+        sentAt: offerEmails.sentAt,
+        resendId: offerEmails.resendId,
+        kamStatus: offerEmails.kamStatus,
+        glStatus: offerEmails.glStatus,
+        kamReason: offerEmails.kamReason,
+        glReason: offerEmails.glReason,
+      })
+      .from(offerEmails)
+      .innerJoin(vacancies, eq(vacancies.id, offerEmails.vacancyId))
+      .where(inArray(vacancies.companyId, ids))
+      .orderBy(desc(offerEmails.updatedAt));
+  } catch {
+    offerRows = [];
+  }
+
   const [contactRows, activityRows, vacancyRows, interestRows] = await Promise.all([
     db.select().from(contacts).where(inArray(contacts.companyId, ids)),
     db
@@ -229,7 +270,45 @@ async function enrichCompaniesLive(
         vacancy_title: v.vacancyTitle,
       })),
     interest_count: interestRows.filter((v) => v.companyId === row.id).length,
+    offer_approval: latestOfferApproval(
+      offerRows.filter((item) => item.companyId === row.id)
+    ),
   }));
+}
+
+function latestOfferApproval(
+  rows: Array<{
+    vacancyId: string;
+    submittedAt: Date | string | null;
+    sentAt: Date | string | null;
+    resendId: string | null;
+    kamStatus: string;
+    glStatus: string;
+    kamReason: string | null;
+    glReason: string | null;
+  }>
+): CompanyListItem["offer_approval"] {
+  const row = rows[0];
+  if (!row) return { ...summarizeOfferApprovalForList({
+    submittedAt: null,
+    sentAt: null,
+    kamStatus: "pending",
+    glStatus: "pending",
+    kamReason: null,
+    glReason: null,
+  }), vacancyId: null };
+  return {
+    ...summarizeOfferApprovalForList({
+      submittedAt: toIso(row.submittedAt),
+      sentAt: toIso(row.sentAt),
+      resendId: row.resendId,
+      kamStatus: row.kamStatus,
+      glStatus: row.glStatus,
+      kamReason: row.kamReason,
+      glReason: row.glReason,
+    }),
+    vacancyId: row.vacancyId,
+  };
 }
 
 export async function getCompanies(
@@ -318,6 +397,23 @@ async function enrichCompaniesDemo(
     ).length,
     interests: [],
     interest_count: 0,
+    offer_approval: latestOfferApproval(
+      getDemoStore()
+        .offer_emails.filter((item) => {
+          const vacancy = getDemoStore().vacancies.find((row) => row.id === item.vacancy_id);
+          return vacancy?.company_id === row.id;
+        })
+        .map((item) => ({
+          vacancyId: String(item.vacancy_id),
+          submittedAt: (item.submitted_at as string | null) ?? null,
+          sentAt: (item.sent_at as string | null) ?? null,
+          resendId: (item.resend_id as string | null) ?? null,
+          kamStatus: String(item.kam_status ?? "pending"),
+          glStatus: String(item.gl_status ?? "pending"),
+          kamReason: (item.kam_reason as string | null) ?? null,
+          glReason: (item.gl_reason as string | null) ?? null,
+        }))
+    ),
   }));
 }
 
