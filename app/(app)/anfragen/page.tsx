@@ -1,5 +1,1 @@
-import { redirect } from "next/navigation";
-
-export default function AnfragenPage() {
-  redirect("/kunden");
-}
+export { default } from "../kunden/page";
