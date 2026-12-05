@@ -29,7 +29,7 @@ function Track({
   const tone = status === "approved" ? "green" : status === "rejected" ? "red" : "neutral";
   return (
     <div className="border border-[#E8E4DC] bg-white p-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/50">{title}</p>
         <Badge variant={tone}>{APPROVAL_TRACK_LABELS[status]}</Badge>
       </div>
@@ -72,25 +72,27 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
   }
 
   return (
-    <article className="flex min-h-full flex-col border border-[#E8E4DC] bg-white">
-      <div className="flex items-start justify-between gap-3 border-b border-[#E4572E] bg-[#F7F4EE] px-5 py-4">
+    <article className="flex min-h-full flex-col overflow-hidden border border-[#E8E4DC] bg-white">
+      <div className="flex flex-col gap-3 border-b border-[#E4572E] bg-[#F7F4EE] px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+          <p className="break-words text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
             {panel.companyName || "Unternehmen"}
           </p>
-          <h2 className="mt-1 truncate text-base font-semibold text-ink">{email.subject}</h2>
-          <p className="mt-1 truncate text-sm text-ink-muted">{panel.vacancyTitle}</p>
+          <h2 className="mt-1 break-words text-base font-semibold leading-snug text-ink">{email.subject}</h2>
+          <p className="mt-1 break-words text-sm leading-5 text-ink-muted">{panel.vacancyTitle}</p>
         </div>
-        <Badge variant={status.variant}>{status.label}</Badge>
+        <Badge className="w-fit max-w-full shrink-0 whitespace-normal" variant={status.variant}>
+          {status.label}
+        </Badge>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-5">
+      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
         <dl className="grid gap-3 text-sm">
           <div>
             <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Empfänger</dt>
-            <dd className="mt-1 text-ink">
+            <dd className="mt-1 break-words text-ink">
               {email.recipientName ? `${email.recipientName} · ` : ""}
-              {email.recipientEmail}
+              <span className="break-all">{email.recipientEmail}</span>
             </dd>
           </div>
           {email.offerDetails ? (
@@ -101,7 +103,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
           ) : null}
           <div>
             <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">E-Mail-Text</dt>
-            <dd className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-ink">
+            <dd className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-ink">
               {email.body}
             </dd>
           </div>
@@ -115,7 +117,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
           ) : null}
         </dl>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Track
             title="KAM"
             status={email.kam.status}
@@ -145,15 +147,22 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
               onChange={(event) => setRejectReason(event.target.value)}
             />
             {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               {panel.canDecideKam && email.kam.status === "pending" ? (
                 <>
-                  <Button type="button" size="sm" disabled={isPending} onClick={() => decide("kam", "approved")}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    disabled={isPending}
+                    onClick={() => decide("kam", "approved")}
+                  >
                     Freigeben
                   </Button>
                   <Button
                     type="button"
                     size="sm"
+                    className="w-full sm:w-auto"
                     variant="destructive"
                     disabled={isPending}
                     onClick={() => decide("kam", "rejected")}
@@ -167,6 +176,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
                   <Button
                     type="button"
                     size="sm"
+                    className="w-full sm:w-auto"
                     disabled={isPending}
                     onClick={() => decide("geschaeftsleitung", "approved")}
                   >
@@ -175,6 +185,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
                   <Button
                     type="button"
                     size="sm"
+                    className="w-full sm:w-auto"
                     variant="destructive"
                     disabled={isPending}
                     onClick={() => decide("geschaeftsleitung", "rejected")}
