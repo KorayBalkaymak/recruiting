@@ -10,8 +10,8 @@ export default async function KundenPage({
 }) {
   const tab = parseCompanyTab(searchParams.tab);
   const [counts, companies] = await Promise.all([
-    getCompanyTabCounts(),
-    getCompanies(tab, { search: searchParams.q }),
+    getCompanyTabCounts("kunden"),
+    getCompanies(tab, { search: searchParams.q, scope: "kunden" }),
   ]);
 
   return (
@@ -19,7 +19,7 @@ export default async function KundenPage({
       <DeskHero
         kicker="Mandanten"
         title="Kunden"
-        description="Kunden, offene Vakanzen und Interessenten in einer Pipeline — von Offen bis Geschlossen."
+        description="Bestehende Geschäftsbeziehungen. Neue Mandanten ohne Auftrag stehen unter Anfragen."
       />
 
       <CompanyTabsNav activeTab={tab} counts={counts} />

@@ -68,6 +68,13 @@ export function CompanyStatusControl({
         </Select>
       )}
 
+      {status === "neukunde" ? (
+        <p className="text-xs leading-5 text-ink-muted">
+          Neukunde steht unter Anfragen. Auf „Aktiv“ setzen, sobald ein bestehendes Geschäft läuft —
+          dann erscheint der Mandant unter Kunden.
+        </p>
+      ) : null}
+
       {error && <p className="text-xs text-status-danger">{error}</p>}
 
       {isDirty && (

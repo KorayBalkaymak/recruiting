@@ -67,6 +67,7 @@ export async function updateCompanyStatus(
   }
 
   revalidatePath("/kunden");
+  revalidatePath("/anfragen");
 }
 
 export async function addCompanyNote(companyId: string, note: string) {
@@ -102,4 +103,5 @@ export async function addCompanyNote(companyId: string, note: string) {
   }
 
   revalidatePath("/kunden");
+  revalidatePath("/anfragen");
 }

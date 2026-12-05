@@ -6,12 +6,20 @@ import { formatDate } from "@/lib/utils";
 import type { CompanyListItem } from "@/lib/queries/companies";
 import { OfferApprovalStatus } from "@/components/kunden/offer-approval-status";
 
-export function CompanyTable({ companies }: { companies: CompanyListItem[] }) {
+export function CompanyTable({
+  companies,
+  emptyTitle = "Keine Kunden in dieser Ansicht",
+  emptyDescription = "Passe den Tab oder Filter an.",
+}: {
+  companies: CompanyListItem[];
+  emptyTitle?: string;
+  emptyDescription?: string;
+}) {
   if (companies.length === 0) {
     return (
       <div className="px-5 py-16 text-center">
-        <p className="text-sm font-medium text-[#0A111B]">Keine Kunden in dieser Ansicht</p>
-        <p className="mt-1 text-sm text-[#0A111B]/55">Passe den Tab oder Filter an.</p>
+        <p className="text-sm font-medium text-[#0A111B]">{emptyTitle}</p>
+        <p className="mt-1 text-sm text-[#0A111B]/55">{emptyDescription}</p>
       </div>
     );
   }

@@ -66,6 +66,9 @@ export type CompanyListInterest = {
 };
 
 export type CompanyTab = "alle" | "offen" | "in_bearbeitung" | "geschlossen";
+export type CompanyListScope = "kunden" | "anfragen";
+
+const EXISTING_CUSTOMER_STATUSES: CompanyStatus[] = ["aktiv", "ohne_aktive_vakanz", "inaktiv"];
 
 const vacancyStatusesByTab: Record<Exclude<CompanyTab, "alle">, VacancyStatus[]> = {
   offen: ["offen"],
@@ -116,41 +119,54 @@ async function liveCompanyIdsForVacancyStatuses(statuses: VacancyStatus[]): Prom
   return rows.map((row) => row.companyId).filter(Boolean) as string[];
 }
 
-export async function getCompanyTabCounts() {
+function isExistingCustomerStatus(status: unknown) {
+  return EXISTING_CUSTOMER_STATUSES.includes(status as CompanyStatus);
+}
+
+export async function getCompanyTabCounts(scope: CompanyListScope = "kunden") {
   await requireCrmStaff();
   if (isDemoMode()) {
     const supabase = createClient();
-    const [total, offenIds, inProgressIds, closedIds] = await Promise.all([
-      supabase.from("companies").select("id", { count: "exact", head: true }),
+    const { data } = await supabase.from("companies").select("id, status");
+    const scoped = (data ?? []).filter((row: { status: string }) =>
+      scope === "anfragen" ? row.status === "neukunde" : isExistingCustomerStatus(row.status)
+    );
+    const scopedIds = new Set(scoped.map((row: { id: string }) => row.id));
+    const [offenIds, inProgressIds, closedIds] = await Promise.all([
       demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab.offen),
       demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab.in_bearbeitung),
       demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab.geschlossen),
     ]);
     return {
-      alle: total.count ?? 0,
-      offen: offenIds.length,
-      in_bearbeitung: inProgressIds.length,
-      geschlossen: closedIds.length,
+      alle: scoped.length,
+      offen: offenIds.filter((id) => scopedIds.has(id)).length,
+      in_bearbeitung: inProgressIds.filter((id) => scopedIds.has(id)).length,
+      geschlossen: closedIds.filter((id) => scopedIds.has(id)).length,
     };
   }
 
   const db = getDb();
+  const statusFilter =
+    scope === "anfragen"
+      ? eq(companies.status, "neukunde")
+      : inArray(companies.status, EXISTING_CUSTOMER_STATUSES);
   const [[total], [offen], [inProgress], [closed]] = await Promise.all([
-    db.select({ n: count() }).from(companies),
+    db.select({ n: count() }).from(companies).where(statusFilter),
     db
       .select({ n: sql<number>`count(distinct ${vacancies.companyId})` })
       .from(vacancies)
-      .where(and(isNotNull(vacancies.companyId), eq(vacancies.status, "offen"))),
+      .innerJoin(companies, eq(companies.id, vacancies.companyId))
+      .where(and(statusFilter, eq(vacancies.status, "offen"))),
     db
       .select({ n: sql<number>`count(distinct ${vacancies.companyId})` })
       .from(vacancies)
-      .where(and(isNotNull(vacancies.companyId), eq(vacancies.status, "in_bearbeitung"))),
+      .innerJoin(companies, eq(companies.id, vacancies.companyId))
+      .where(and(statusFilter, eq(vacancies.status, "in_bearbeitung"))),
     db
       .select({ n: sql<number>`count(distinct ${vacancies.companyId})` })
       .from(vacancies)
-      .where(
-        and(isNotNull(vacancies.companyId), inArray(vacancies.status, ["geschlossen", "besetzt"]))
-      ),
+      .innerJoin(companies, eq(companies.id, vacancies.companyId))
+      .where(and(statusFilter, inArray(vacancies.status, ["geschlossen", "besetzt"]))),
   ]);
 
   return {
@@ -313,9 +329,10 @@ function latestOfferApproval(
 
 export async function getCompanies(
   tab: CompanyTab,
-  options: { search?: string } = {}
+  options: { search?: string; scope?: CompanyListScope } = {}
 ): Promise<CompanyListItem[]> {
   await requireCrmStaff();
+  const scope = options.scope ?? "kunden";
   if (isDemoMode()) {
     const supabase = createClient();
     let query = supabase
@@ -325,7 +342,9 @@ export async function getCompanies(
     if (options.search) query = query.ilike("name", `%${options.search}%`);
     const { data, error } = await query;
     if (error) throw error;
-    let rows = data ?? [];
+    let rows = (data ?? []).filter((row: { status: string }) =>
+      scope === "anfragen" ? row.status === "neukunde" : isExistingCustomerStatus(row.status)
+    );
     if (tab !== "alle") {
       const ids = new Set(await demoCompanyIdsForVacancyStatuses(vacancyStatusesByTab[tab]));
       rows = rows.filter((row: { id: string }) => ids.has(row.id));
@@ -334,7 +353,11 @@ export async function getCompanies(
   }
 
   const db = getDb();
-  const filters = [];
+  const filters = [
+    scope === "anfragen"
+      ? eq(companies.status, "neukunde")
+      : inArray(companies.status, EXISTING_CUSTOMER_STATUSES),
+  ];
   if (options.search?.trim()) filters.push(ilike(companies.name, `%${options.search.trim()}%`));
   if (tab !== "alle") {
     const ids = await liveCompanyIdsForVacancyStatuses(vacancyStatusesByTab[tab]);

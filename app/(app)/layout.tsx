@@ -4,7 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { canManageUsers, canReviewOffers, getSessionCandidate, getSessionStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
-import { vacancies } from "@/lib/db/schema";
+import { companies } from "@/lib/db/schema";
 import { isDemoMode } from "@/lib/demo/mode";
 
 /** Avoid build-time prerender requiring DATABASE_URL on Vercel. */
@@ -14,16 +14,16 @@ async function getOpenRequestsCount() {
   if (isDemoMode()) {
     const supabase = createClient();
     const { count: openRequestsCount } = await supabase
-      .from("vacancies")
+      .from("companies")
       .select("id", { count: "exact", head: true })
-      .eq("status", "neue_anfrage");
+      .eq("status", "neukunde");
     return openRequestsCount ?? 0;
   }
 
   const [row] = await getDb()
     .select({ n: count() })
-    .from(vacancies)
-    .where(eq(vacancies.status, "neue_anfrage"));
+    .from(companies)
+    .where(eq(companies.status, "neukunde"));
   return Number(row?.n ?? 0);
 }
 
