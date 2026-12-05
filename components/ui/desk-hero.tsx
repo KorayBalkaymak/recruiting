@@ -12,7 +12,7 @@ export function DeskHero({
   children?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-8 text-white sm:px-8">
+    <section className="relative overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-6 text-white sm:px-8 sm:py-8">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-10 top-0 h-40 w-40 bg-[#E4572E]/20 blur-3xl"

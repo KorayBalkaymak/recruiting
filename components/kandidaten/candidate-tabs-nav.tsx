@@ -13,7 +13,7 @@ export function CandidateTabsNav({
   activeTab: string;
 }) {
   return (
-    <nav className="flex flex-wrap gap-px bg-[#E8E4DC]">
+    <nav className="flex flex-wrap gap-px overflow-x-auto bg-[#E8E4DC]">
       {tabs.map((tab) => {
         const isActive = tab.value === activeTab;
         return (

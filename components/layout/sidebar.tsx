@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { X } from "lucide-react";
 import { navItems, type NavItem } from "@/lib/nav-config";
 import { cn } from "@/lib/utils";
 
 type SidebarProps = {
+  open?: boolean;
+  onClose?: () => void;
   openRequestsCount?: number;
   pendingApprovalsCount?: number;
   canManageUsers?: boolean;
@@ -24,6 +27,8 @@ function isActivePath(pathname: string, href: string) {
 }
 
 export function Sidebar({
+  open = false,
+  onClose,
   openRequestsCount = 0,
   pendingApprovalsCount = 0,
   canManageUsers = false,
@@ -38,15 +43,29 @@ export function Sidebar({
   const byHref = new Map(visibleItems.map((item) => [item.href, item]));
 
   return (
-    <aside className="flex h-full min-h-0 w-[15.5rem] shrink-0 flex-col bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
-      <div className="flex h-[4.25rem] shrink-0 items-center gap-3 px-5">
+    <aside
+      className={cn(
+        "flex h-full min-h-0 w-[min(18rem,calc(100vw-2.5rem))] shrink-0 flex-col bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white",
+        "fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out md:static md:z-0 md:w-[15.5rem] md:translate-x-0",
+        open ? "translate-x-0" : "-translate-x-full"
+      )}
+    >
+      <div className="flex h-16 shrink-0 items-center gap-3 px-5 md:h-[4.25rem]">
         <div className="flex h-8 w-8 items-center justify-center bg-[#E4572E] text-[10px] font-semibold tracking-[0.14em] text-white">
           CMS
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-[13px] font-medium tracking-[-0.02em] text-white">CMS Talents</p>
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">Private desk</p>
         </div>
+        <button
+          type="button"
+          className="rounded-md p-1.5 text-white/70 hover:bg-white/10 hover:text-white md:hidden"
+          onClick={onClose}
+        >
+          <X className="h-5 w-5" />
+          <span className="sr-only">Menü schließen</span>
+        </button>
       </div>
 
       <nav className="scrollbar-thin flex-1 overflow-y-auto px-3 pb-6 pt-1">

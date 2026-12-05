@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { count, eq } from "drizzle-orm";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Header } from "@/components/layout/header";
+import { AppShell } from "@/components/layout/app-shell";
 import { canManageUsers, canReviewOffers, getSessionCandidate, getSessionStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
@@ -53,28 +52,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-dvh max-h-dvh overflow-hidden overscroll-none">
-      <Sidebar
-        openRequestsCount={openRequestsCount}
-        pendingApprovalsCount={pendingApprovalsCount}
-        canManageUsers={canManageUsers(staff.role)}
-        canReviewOffers={reviewer}
-      />
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <Header
-          currentUser={{
-            fullName: staff.fullName,
-            email: staff.email,
-            role: staff.role,
-          }}
-        />
-        <main
-          data-crm-scroll
-          className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-y-contain bg-surface-subtle p-4 pb-10 sm:p-6 sm:pb-12 lg:p-8"
-        >
-          {children}
-        </main>
-      </div>
-    </div>
+    <AppShell
+      currentUser={{
+        fullName: staff.fullName,
+        email: staff.email,
+        role: staff.role,
+      }}
+      openRequestsCount={openRequestsCount}
+      pendingApprovalsCount={pendingApprovalsCount}
+      canManageUsers={canManageUsers(staff.role)}
+      canReviewOffers={reviewer}
+    >
+      {children}
+    </AppShell>
   );
 }
