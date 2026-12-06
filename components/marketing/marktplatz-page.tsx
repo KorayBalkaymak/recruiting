@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import {
   paginateMarketplace,
   parseMarketplacePage,
@@ -22,11 +23,8 @@ export async function MarktplatzPage({
     <div className="landing-shell flex min-h-screen flex-col bg-white">
       <header className="border-b border-[#E8E4DC] bg-white">
         <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
-          <Link href="/" className="flex items-baseline gap-2.5 text-[#0A111B]">
-            <span className="font-heading text-[1.35rem] leading-none tracking-tight">CMS</span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
-              Talents
-            </span>
+          <Link href="/" className="flex items-center">
+            <BrandLogo className="h-10 w-auto" />
           </Link>
           <Link href="/login" className="text-[13px] text-[#0A111B]/55 transition-colors hover:text-[#0A111B]">
             Recruiter anmelden

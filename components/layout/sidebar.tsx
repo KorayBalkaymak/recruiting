@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
+import { BrandLogo } from "@/components/brand-logo";
 import { navItems, type NavItem } from "@/lib/nav-config";
 import { cn } from "@/lib/utils";
 
@@ -51,12 +52,8 @@ export function Sidebar({
       )}
     >
       <div className="flex h-16 shrink-0 items-center gap-3 px-5 md:h-[4.25rem]">
-        <div className="flex h-8 w-8 items-center justify-center bg-[#C85A32] text-[10px] font-semibold tracking-[0.14em] text-white">
-          CMS
-        </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium tracking-[-0.02em] text-white">CMS Talents</p>
-          <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">Private desk</p>
+          <BrandLogo onDark className="h-10 w-auto" />
         </div>
         <button
           type="button"

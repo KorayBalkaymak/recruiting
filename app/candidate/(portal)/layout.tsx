@@ -5,6 +5,7 @@ import {
   getSessionStaff,
   resolveCandidatePortalAccess,
 } from "@/lib/auth";
+import { BrandLogo } from "@/components/brand-logo";
 import { CandidatePortalNav } from "@/components/candidate/portal-nav";
 
 export const dynamic = "force-dynamic";
@@ -39,11 +40,8 @@ export default async function CandidatePortalLayout({
     <div className="min-h-screen bg-white">
       <header className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5">
-          <Link href="/candidate/dashboard" className="flex items-baseline gap-2.5">
-            <span className="font-heading text-[1.2rem] leading-none tracking-tight">CMS</span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
-              Talents
-            </span>
+          <Link href="/candidate/dashboard" className="flex items-center">
+            <BrandLogo onDark className="h-9 w-auto" />
           </Link>
           <div className="flex flex-wrap items-center gap-6">
             <p className="hidden text-[12px] text-white/55 sm:block">{candidate.fullName}</p>

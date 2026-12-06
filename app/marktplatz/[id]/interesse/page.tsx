@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BrandLogo } from "@/components/brand-logo";
 import { getPublicMarketplaceProfile } from "@/lib/queries/public-marketplace";
 import { MarketplaceInterestForm } from "@/components/marketing/interest-form";
 
@@ -13,11 +14,8 @@ export default async function MarketplaceInterestPage({ params }: { params: { id
     <div className="landing-shell flex min-h-screen flex-col">
       <header className="landing-header landing-on-light">
         <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
-          <Link href="/" className="landing-ink flex items-baseline gap-2.5">
-            <span className="font-heading text-[1.35rem] leading-none tracking-tight">CMS</span>
-            <span className="landing-gold text-[11px] font-medium uppercase tracking-[0.22em]">
-              Talents
-            </span>
+          <Link href="/" className="flex items-center">
+            <BrandLogo className="h-10 w-auto" />
           </Link>
           <Link href="/marktplatz" className="text-[13px] text-ink-muted hover:text-navy">
             Zurück zum Marktplatz
