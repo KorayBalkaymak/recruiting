@@ -53,7 +53,7 @@ function ChipList({ items }: { items: string[] }) {
   return (
     <ul className="mt-2 flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <li key={item} className="bg-[#F7F4EE] px-2 py-1 text-xs text-ink">
+        <li key={item} className="bg-white/[0.08] px-2 py-1 text-xs text-white/80">
           {item}
         </li>
       ))}
@@ -65,8 +65,8 @@ function Fact({ label, value }: { label: string; value: string | null | undefine
   if (!value) return null;
   return (
     <div>
-      <dt className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-ink">{value}</dd>
+      <dt className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">{label}</dt>
+      <dd className="mt-1 break-words text-sm text-white/90">{value}</dd>
     </div>
   );
 }
@@ -82,25 +82,35 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
     <article
       className={
         profile.linkedToOffer
-          ? "border-l-4 border-l-[#E4572E] bg-white px-3 py-4 sm:px-4"
-          : "border-l-4 border-l-[#C9C2B6] bg-white px-3 py-4 sm:px-4"
+          ? "border-l-[3px] border-l-[#E4572E] bg-white/[0.06] px-3 py-4 sm:px-4"
+          : "border-l-[3px] border-l-white/20 bg-white/[0.03] px-3 py-4 sm:px-4"
       }
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#0A111B] text-[11px] font-semibold text-white">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#E4572E] text-[11px] font-semibold text-white">
           {initials(profile.firstName, profile.lastName) || "K"}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {profile.linkedToOffer ? (
-              <Badge variant="brand">Profil mit Interesse</Badge>
+              <span className="bg-[#E4572E] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
+                Profil mit Interesse
+              </span>
             ) : (
-              <Badge variant="neutral">Weiteres Profil</Badge>
+              <span className="bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">
+                Weiteres Profil
+              </span>
             )}
-            {profile.publicName ? <Badge variant="blue">{profile.publicName}</Badge> : null}
+            {profile.publicName ? (
+              <span className="bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/70">
+                {profile.publicName}
+              </span>
+            ) : null}
           </div>
-          <h3 className="mt-2 break-words text-lg font-semibold leading-snug text-ink">{name}</h3>
-          <p className="mt-1 break-words text-sm leading-6 text-ink">
+          <h3 className="mt-2 break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-white">
+            {name}
+          </h3>
+          <p className="mt-1 break-words text-sm leading-6 text-white/55">
             {profile.desiredRole || profile.title || "Rolle offen"}
           </p>
         </div>
@@ -124,52 +134,52 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
 
       {profile.summary ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Kurzprofil</p>
-          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-ink">{profile.summary}</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Kurzprofil</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-white/85">{profile.summary}</p>
         </div>
       ) : null}
 
       {profile.skills.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Skills</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Skills</p>
           <ChipList items={profile.skills} />
         </div>
       ) : null}
       {profile.keywords.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Schlagworte</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Schlagworte</p>
           <ChipList items={profile.keywords} />
         </div>
       ) : null}
       {profile.qualifications.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Qualifikationen</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Qualifikationen</p>
           <ChipList items={profile.qualifications} />
         </div>
       ) : null}
       {profile.industryExperience.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Branchenerfahrung</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Branchenerfahrung</p>
           <ChipList items={profile.industryExperience} />
         </div>
       ) : null}
       {profile.certificates.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Zertifikate</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Zertifikate</p>
           <ChipList items={profile.certificates} />
         </div>
       ) : null}
 
       {profile.workHistory.length > 0 ? (
         <div className="mt-4">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Berufsweg</p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Berufsweg</p>
           <ul className="mt-2 space-y-3">
             {profile.workHistory.map((item, index) => (
-              <li key={`${item.role}-${index}`} className="border border-[#E8E4DC] bg-[#F7F4EE] p-3">
-                <p className="text-sm font-medium text-ink">{item.role || "Station"}</p>
-                {item.period ? <p className="mt-0.5 text-xs text-ink-muted">{item.period}</p> : null}
+              <li key={`${item.role}-${index}`} className="bg-white/[0.06] p-3">
+                <p className="text-sm font-medium text-white">{item.role || "Station"}</p>
+                {item.period ? <p className="mt-0.5 text-xs text-white/40">{item.period}</p> : null}
                 {item.description ? (
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{item.description}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/75">{item.description}</p>
                 ) : null}
               </li>
             ))}
@@ -187,7 +197,7 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
         <Link
           href={`/kandidaten/${profile.id}/pdf`}
           target="_blank"
-          className="text-sm font-medium text-[#E4572E] underline-offset-2 hover:underline"
+          className="text-sm font-medium text-white/55 underline-offset-2 hover:text-white hover:underline"
         >
           Exposé als PDF
         </Link>
@@ -198,21 +208,22 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
 
 function InterestProfiles({ profiles }: { profiles: OfferInterestProfile[] }) {
   return (
-    <section className="border border-[#E4572E]/35 bg-[#F7F4EE]">
-      <div className="border-b border-[#E4572E]/25 px-3 py-3 sm:px-4">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+    <section className="overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
+      <div className="border-b border-white/10 px-3 py-3 sm:px-4">
+        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/30">Talente</p>
+        <p className="mt-1 text-[13px] font-medium tracking-[-0.02em] text-white">
           Kandidatenprofil mit Interesse
         </p>
-        <p className="mt-1 text-xs leading-5 text-ink-muted">
+        <p className="mt-1 text-xs leading-5 text-white/40">
           Getrennt vom Angebotstext: vollständiges Profil, damit KAM und Geschäftsleitung sehen, um wen es geht.
         </p>
       </div>
       {profiles.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-ink-muted sm:px-4">
+        <p className="px-3 py-3 text-sm text-white/45 sm:px-4">
           Kein Kandidatenprofil gefunden. Bitte in der Anfrage den Kandidaten zum Angebot zuordnen.
         </p>
       ) : (
-        <div className="divide-y divide-[#E8E4DC]">
+        <div className="divide-y divide-white/10">
           {profiles.map((profile) => (
             <FullInterestProfile key={profile.id} profile={profile} />
           ))}
