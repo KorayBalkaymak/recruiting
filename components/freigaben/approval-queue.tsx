@@ -1,17 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { decideOfferEmailAction } from "@/app/(app)/vakanzen/offer-email-actions";
 import {
   APPROVAL_TRACK_LABELS,
   OFFER_EMAIL_LIFECYCLE_LABELS,
 } from "@/lib/offers/email-approval";
 import type { OfferEmailPanelView, OfferInterestProfile } from "@/lib/offers/offer-email-types";
-import { formatCurrency, formatDate, formatDateTime, initials } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, formatDateTime, initials } from "@/lib/utils";
 
 function Track({
   title,
@@ -26,23 +23,25 @@ function Track({
   decidedAt: string | null;
   reason: string | null;
 }) {
-  const tone = status === "approved" ? "green" : status === "rejected" ? "red" : "neutral";
+  const pip =
+    status === "approved" ? "bg-emerald-400" : status === "rejected" ? "bg-red-400" : "bg-white/30";
   return (
-    <div className="border border-[#E8E4DC] bg-white p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/50">{title}</p>
-        <Badge variant={tone}>{APPROVAL_TRACK_LABELS[status]}</Badge>
+    <div className="min-w-0">
+      <div className="flex items-center gap-2">
+        <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", pip)} />
+        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/35">{title}</p>
       </div>
+      <p className="mt-2 text-sm text-white">{APPROVAL_TRACK_LABELS[status]}</p>
       {decidedByName ? (
-        <p className="mt-2 text-xs text-ink">
+        <p className="mt-1 text-xs leading-5 text-white/45">
           {decidedByName}
           {decidedAt ? ` · ${formatDateTime(decidedAt)}` : ""}
         </p>
       ) : (
-        <p className="mt-2 text-xs text-ink-muted">Ausstehend</p>
+        <p className="mt-1 text-xs text-white/35">Noch offen</p>
       )}
       {status === "rejected" && reason ? (
-        <p className="mt-2 text-xs leading-5 text-red-700">{reason}</p>
+        <p className="mt-2 text-xs leading-5 text-red-300">{reason}</p>
       ) : null}
     </div>
   );
@@ -51,9 +50,12 @@ function Track({
 function ChipList({ items }: { items: string[] }) {
   if (items.length === 0) return null;
   return (
-    <ul className="mt-2 flex flex-wrap gap-1.5">
+    <ul className="mt-3 flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <li key={item} className="bg-white/[0.08] px-2 py-1 text-xs text-white/80">
+        <li
+          key={item}
+          className="border border-white/10 px-2.5 py-1 text-[11px] tracking-[-0.01em] text-white/75"
+        >
           {item}
         </li>
       ))}
@@ -64,9 +66,24 @@ function ChipList({ items }: { items: string[] }) {
 function Fact({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
   return (
-    <div>
-      <dt className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-white/90">{value}</dd>
+    <div className="border-t border-white/10 py-3">
+      <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/30">{label}</dt>
+      <dd className="mt-1.5 break-words text-sm leading-6 text-white/90">{value}</dd>
+    </div>
+  );
+}
+
+function ProfileField({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="mt-6">
+      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/30">{label}</p>
+      <div className="mt-2">{children}</div>
     </div>
   );
 }
@@ -79,44 +96,32 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
       : null;
   const place = [profile.postalCode, profile.city || profile.location, profile.country].filter(Boolean).join(" ");
   return (
-    <article
-      className={
-        profile.linkedToOffer
-          ? "border-l-[3px] border-l-[#E4572E] bg-white/[0.06] px-3 py-4 sm:px-4"
-          : "border-l-[3px] border-l-white/20 bg-white/[0.03] px-3 py-4 sm:px-4"
-      }
-    >
-      <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#E4572E] text-[11px] font-semibold text-white">
+    <div className="px-5 py-6 sm:px-7 sm:py-7">
+      <div className="flex items-start gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-white/15 text-[13px] font-medium tracking-[0.12em] text-white">
           {initials(profile.firstName, profile.lastName) || "K"}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {profile.linkedToOffer ? (
-              <span className="bg-[#E4572E] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white">
-                Profil mit Interesse
-              </span>
-            ) : (
-              <span className="bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/60">
-                Weiteres Profil
-              </span>
-            )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+              {profile.linkedToOffer ? "Profil mit Interesse" : "Weiteres Profil"}
+            </span>
             {profile.publicName ? (
-              <span className="bg-white/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-white/70">
+              <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/40">
                 {profile.publicName}
               </span>
             ) : null}
           </div>
-          <h3 className="mt-2 break-words text-lg font-semibold leading-snug tracking-[-0.02em] text-white">
+          <h3 className="mt-2 font-heading text-[1.65rem] font-normal leading-[1.08] tracking-[-0.04em] text-white">
             {name}
           </h3>
-          <p className="mt-1 break-words text-sm leading-6 text-white/55">
+          <p className="mt-2 max-w-[36ch] text-sm leading-6 text-white/55">
             {profile.desiredRole || profile.title || "Rolle offen"}
           </p>
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8">
         <Fact label="E-Mail" value={profile.email} />
         <Fact label="Telefon" value={profile.phone} />
         <Fact label="Ort" value={place || profile.location} />
@@ -133,103 +138,93 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
       </dl>
 
       {profile.summary ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Kurzprofil</p>
-          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-white/85">{profile.summary}</p>
-        </div>
+        <ProfileField label="Kurzprofil">
+          <p className="max-w-[52ch] whitespace-pre-wrap text-sm leading-7 text-white/80">{profile.summary}</p>
+        </ProfileField>
       ) : null}
-
       {profile.skills.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Skills</p>
+        <ProfileField label="Skills">
           <ChipList items={profile.skills} />
-        </div>
+        </ProfileField>
       ) : null}
       {profile.keywords.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Schlagworte</p>
+        <ProfileField label="Schlagworte">
           <ChipList items={profile.keywords} />
-        </div>
+        </ProfileField>
       ) : null}
       {profile.qualifications.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Qualifikationen</p>
+        <ProfileField label="Qualifikationen">
           <ChipList items={profile.qualifications} />
-        </div>
+        </ProfileField>
       ) : null}
       {profile.industryExperience.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Branchenerfahrung</p>
+        <ProfileField label="Branchenerfahrung">
           <ChipList items={profile.industryExperience} />
-        </div>
+        </ProfileField>
       ) : null}
       {profile.certificates.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Zertifikate</p>
+        <ProfileField label="Zertifikate">
           <ChipList items={profile.certificates} />
-        </div>
+        </ProfileField>
       ) : null}
 
       {profile.workHistory.length > 0 ? (
-        <div className="mt-4">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/35">Berufsweg</p>
-          <ul className="mt-2 space-y-3">
+        <ProfileField label="Berufsweg">
+          <ol className="relative space-y-5 border-l border-white/15 pl-4">
             {profile.workHistory.map((item, index) => (
-              <li key={`${item.role}-${index}`} className="bg-white/[0.06] p-3">
-                <p className="text-sm font-medium text-white">{item.role || "Station"}</p>
-                {item.period ? <p className="mt-0.5 text-xs text-white/40">{item.period}</p> : null}
+              <li key={`${item.role}-${index}`}>
+                <span className="absolute -left-[3.5px] mt-1.5 h-1.5 w-1.5 rounded-full bg-[#E4572E]" />
+                <p className="text-sm font-medium tracking-[-0.01em] text-white">{item.role || "Station"}</p>
+                {item.period ? <p className="mt-0.5 text-xs text-white/35">{item.period}</p> : null}
                 {item.description ? (
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-white/75">{item.description}</p>
+                  <p className="mt-2 max-w-[48ch] whitespace-pre-wrap text-sm leading-6 text-white/65">
+                    {item.description}
+                  </p>
                 ) : null}
               </li>
             ))}
-          </ul>
-        </div>
+          </ol>
+        </ProfileField>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5">
         <Link
           href={`/kandidaten/${profile.id}`}
-          className="text-sm font-medium text-[#E4572E] underline-offset-2 hover:underline"
+          className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#E4572E] hover:text-white"
         >
-          Komplettes CRM-Profil öffnen
+          CRM-Profil
         </Link>
         <Link
           href={`/kandidaten/${profile.id}/pdf`}
           target="_blank"
-          className="text-sm font-medium text-white/55 underline-offset-2 hover:text-white hover:underline"
+          className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/40 hover:text-white"
         >
-          Exposé als PDF
+          Exposé PDF
         </Link>
       </div>
-    </article>
+    </div>
   );
 }
 
 function InterestProfiles({ profiles }: { profiles: OfferInterestProfile[] }) {
-  return (
-    <section className="overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
-      <div className="border-b border-white/10 px-3 py-3 sm:px-4">
-        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/30">Talente</p>
-        <p className="mt-1 text-[13px] font-medium tracking-[-0.02em] text-white">
-          Kandidatenprofil mit Interesse
-        </p>
-        <p className="mt-1 text-xs leading-5 text-white/40">
-          Getrennt vom Angebotstext: vollständiges Profil, damit KAM und Geschäftsleitung sehen, um wen es geht.
+  if (profiles.length === 0) {
+    return (
+      <div className="border-t border-white/10 px-5 py-8 sm:px-7">
+        <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">Kandidatenprofil</p>
+        <p className="mt-3 max-w-[40ch] text-sm leading-6 text-white/50">
+          Kein Profil zugeordnet. In der Anfrage den Kandidaten zum Angebot legen, dann erscheint das vollständige
+          Dossier hier.
         </p>
       </div>
-      {profiles.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-white/45 sm:px-4">
-          Kein Kandidatenprofil gefunden. Bitte in der Anfrage den Kandidaten zum Angebot zuordnen.
-        </p>
-      ) : (
-        <div className="divide-y divide-white/10">
-          {profiles.map((profile) => (
-            <FullInterestProfile key={profile.id} profile={profile} />
-          ))}
-        </div>
-      )}
-    </section>
+    );
+  }
+
+  return (
+    <div className="divide-y divide-white/10 border-t border-white/10">
+      {profiles.map((profile) => (
+        <FullInterestProfile key={profile.id} profile={profile} />
+      ))}
+    </div>
   );
 }
 
@@ -241,6 +236,9 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
   if (!email) return null;
   const fingerprint = email.contentFingerprint;
   const status = OFFER_EMAIL_LIFECYCLE_LABELS[panel.lifecycle];
+  const canDecide =
+    (panel.canDecideKam && email.kam.status === "pending") ||
+    (panel.canDecideGl && email.gl.status === "pending");
 
   function decide(seat: "kam" | "geschaeftsleitung", decision: "approved" | "rejected") {
     setError(null);
@@ -257,144 +255,136 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
   }
 
   return (
-    <article className="flex min-h-full flex-col overflow-hidden border border-[#E8E4DC] bg-white">
-      <div className="flex flex-col gap-3 border-b border-[#E4572E] bg-[#F7F4EE] px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
-        <div className="min-w-0">
-          <p className="break-words text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
-            {panel.companyName || "Unternehmen"}
-          </p>
-          <h2 className="mt-1 break-words text-base font-semibold leading-snug text-ink">{email.subject}</h2>
-          <p className="mt-1 break-words text-sm leading-5 text-ink-muted">{panel.vacancyTitle}</p>
-        </div>
-        <Badge className="w-fit max-w-full shrink-0 whitespace-normal" variant={status.variant}>
-          {status.label}
-        </Badge>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
-        <InterestProfiles profiles={panel.interestProfiles} />
-
-        <dl className="grid gap-3 text-sm">
-          <div>
-            <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Empfänger</dt>
-            <dd className="mt-1 break-words text-ink">
-              {email.recipientName ? `${email.recipientName} · ` : ""}
-              <span className="break-all">{email.recipientEmail}</span>
-            </dd>
+    <article className="flex min-h-full flex-col overflow-hidden bg-white shadow-[0_18px_50px_-28px_rgba(10,19,28,0.45)]">
+      <header className="relative overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 bg-[#E4572E]/15 blur-3xl"
+        />
+        <div className="relative px-5 pb-2 pt-6 sm:px-7 sm:pt-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+              {panel.companyName || "Unternehmen"}
+            </p>
+            <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/40">{status.label}</p>
           </div>
+          <h2 className="mt-4 max-w-[28ch] font-heading text-[1.45rem] font-normal leading-[1.12] tracking-[-0.04em] sm:text-[1.7rem]">
+            {email.subject}
+          </h2>
+          <p className="mt-3 max-w-[42ch] text-sm leading-6 text-white/50">{panel.vacancyTitle}</p>
+        </div>
+        <InterestProfiles profiles={panel.interestProfiles} />
+      </header>
+
+      <div className="flex flex-1 flex-col bg-[#F7F4EE]">
+        <section className="px-5 py-6 sm:px-7 sm:py-7">
+          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">Angebotsschreiben</p>
+          <p className="mt-4 text-[15px] tracking-[-0.02em] text-[#0A111B]">
+            {email.recipientName || "Empfänger"}
+          </p>
+          <p className="mt-1 break-all text-sm text-[#0A111B]/45">{email.recipientEmail}</p>
           {email.offerDetails ? (
-            <div>
-              <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Konditionen</dt>
-              <dd className="mt-1 whitespace-pre-wrap text-ink">{email.offerDetails}</dd>
-            </div>
+            <p className="mt-5 whitespace-pre-wrap border-t border-[#0A111B]/10 pt-5 text-sm leading-7 text-[#0A111B]/80">
+              {email.offerDetails}
+            </p>
           ) : null}
-          <div>
-            <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">E-Mail-Text</dt>
-            <dd className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-ink">
-              {email.body}
-            </dd>
+          <div className="mt-5 max-h-56 overflow-y-auto border-t border-[#0A111B]/10 pt-5">
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#0A111B]/80">{email.body}</p>
           </div>
           {email.attachments.length > 0 ? (
-            <div>
-              <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Anhänge</dt>
-              <dd className="mt-1 text-sm text-ink">
-                {email.attachments.map((attachment) => attachment.fileName).join(", ")}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Track
-            title="KAM"
-            status={email.kam.status}
-            decidedByName={email.kam.decidedByName}
-            decidedAt={email.kam.decidedAt}
-            reason={email.kam.reason}
-          />
-          <Track
-            title="Geschäftsleitung"
-            status={email.gl.status}
-            decidedByName={email.gl.decidedByName}
-            decidedAt={email.gl.decidedAt}
-            reason={email.gl.reason}
-          />
-        </div>
-
-        {(panel.canDecideKam && email.kam.status === "pending") ||
-        (panel.canDecideGl && email.gl.status === "pending") ? (
-          <div className="border border-[#E8E4DC] bg-[#F7F4EE] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]/55">
-              Ihre Entscheidung
+            <p className="mt-5 text-xs leading-5 text-[#0A111B]/45">
+              {email.attachments.map((attachment) => attachment.fileName).join(" · ")}
             </p>
-            <Textarea
-              className="mt-3 min-h-16"
-              placeholder="Begründung bei Ablehnung (Pflicht)"
-              value={rejectReason}
-              onChange={(event) => setRejectReason(event.target.value)}
-            />
-            {error ? <p className="mt-2 text-sm text-red-700">{error}</p> : null}
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              {panel.canDecideKam && email.kam.status === "pending" ? (
-                <>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    disabled={isPending}
-                    onClick={() => decide("kam", "approved")}
-                  >
-                    Freigeben
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    variant="destructive"
-                    disabled={isPending}
-                    onClick={() => decide("kam", "rejected")}
-                  >
-                    Ablehnen
-                  </Button>
-                </>
-              ) : null}
-              {panel.canDecideGl && email.gl.status === "pending" ? (
-                <>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    disabled={isPending}
-                    onClick={() => decide("geschaeftsleitung", "approved")}
-                  >
-                    Freigeben
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    className="w-full sm:w-auto"
-                    variant="destructive"
-                    disabled={isPending}
-                    onClick={() => decide("geschaeftsleitung", "rejected")}
-                  >
-                    Ablehnen
-                  </Button>
-                </>
-              ) : null}
-            </div>
-          </div>
-        ) : (
-          <p className="text-sm text-ink-muted">Für diese Version liegt Ihre Entscheidung bereits vor.</p>
-        )}
-      </div>
+          ) : null}
+        </section>
 
-      {panel.companyId ? (
-        <div className="border-t border-[#E8E4DC] px-5 py-3">
-          <Link href={`/kunden/${panel.companyId}`} className="text-xs font-medium text-[#E4572E] hover:underline">
-            Zur Anfrage
-          </Link>
-        </div>
-      ) : null}
+        <section className="mt-auto bg-[linear-gradient(165deg,#0a131c_0%,#102230_55%,#1c3d50_100%)] px-5 py-6 text-white sm:px-7">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <Track
+              title="KAM"
+              status={email.kam.status}
+              decidedByName={email.kam.decidedByName}
+              decidedAt={email.kam.decidedAt}
+              reason={email.kam.reason}
+            />
+            <Track
+              title="Geschäftsleitung"
+              status={email.gl.status}
+              decidedByName={email.gl.decidedByName}
+              decidedAt={email.gl.decidedAt}
+              reason={email.gl.reason}
+            />
+          </div>
+
+          {canDecide ? (
+            <div className="mt-6 border-t border-white/10 pt-5">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/35">Entscheidung</p>
+              <textarea
+                className="mt-3 min-h-[4.5rem] w-full resize-y border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-[#E4572E]/70"
+                placeholder="Begründung bei Ablehnung"
+                value={rejectReason}
+                onChange={(event) => setRejectReason(event.target.value)}
+              />
+              {error ? <p className="mt-2 text-sm text-red-300">{error}</p> : null}
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                {panel.canDecideKam && email.kam.status === "pending" ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => decide("kam", "approved")}
+                      className="inline-flex h-11 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+                    >
+                      Freigeben
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => decide("kam", "rejected")}
+                      className="inline-flex h-11 items-center justify-center border border-white/15 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/80 hover:bg-white/5 disabled:opacity-50"
+                    >
+                      Ablehnen
+                    </button>
+                  </>
+                ) : null}
+                {panel.canDecideGl && email.gl.status === "pending" ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => decide("geschaeftsleitung", "approved")}
+                      className="inline-flex h-11 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+                    >
+                      Freigeben
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => decide("geschaeftsleitung", "rejected")}
+                      className="inline-flex h-11 items-center justify-center border border-white/15 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/80 hover:bg-white/5 disabled:opacity-50"
+                    >
+                      Ablehnen
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-white/40">
+              Ihre Entscheidung zu dieser Version liegt vor.
+            </p>
+          )}
+
+          {panel.companyId ? (
+            <Link
+              href={`/kunden/${panel.companyId}`}
+              className="mt-6 inline-flex text-[11px] font-medium uppercase tracking-[0.16em] text-white/40 hover:text-[#E4572E]"
+            >
+              Zur Anfrage
+            </Link>
+          ) : null}
+        </section>
+      </div>
     </article>
   );
 }
@@ -402,15 +392,17 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
 export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
   if (panels.length === 0) {
     return (
-      <div className="border border-[#E8E4DC] bg-white px-5 py-16 text-center">
-        <p className="text-sm font-medium text-ink">Keine offenen Freigaben</p>
-        <p className="mt-1 text-sm text-ink-muted">Eingereichte Angebots-E-Mails erscheinen hier nebeneinander.</p>
+      <div className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-16 text-center text-white">
+        <p className="font-heading text-2xl tracking-[-0.04em]">Keine offenen Freigaben</p>
+        <p className="mx-auto mt-3 max-w-[36ch] text-sm leading-6 text-white/50">
+          Eingereichte Angebots-E-Mails erscheinen hier zur Prüfung durch KAM und Geschäftsleitung.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-4 xl:grid-cols-2 2xl:grid-cols-3">
+    <div className="grid gap-6 xl:grid-cols-2 2xl:grid-cols-3">
       {panels.map((panel) => (
         <ApprovalCard key={panel.email?.id ?? panel.vacancyId} panel={panel} />
       ))}
