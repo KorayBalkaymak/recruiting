@@ -10,7 +10,7 @@ import {
   APPROVAL_TRACK_LABELS,
   OFFER_EMAIL_LIFECYCLE_LABELS,
 } from "@/lib/offers/email-approval";
-import type { OfferEmailPanelView } from "@/lib/offers/offer-email-types";
+import type { OfferEmailPanelView, OfferInterestProfile } from "@/lib/offers/offer-email-types";
 import { formatCurrency, formatDate, formatDateTime, initials } from "@/lib/utils";
 
 function Track({
@@ -48,79 +48,175 @@ function Track({
   );
 }
 
-function InterestProfiles({
-  profiles,
-}: {
-  profiles: OfferEmailPanelView["interestProfiles"];
-}) {
+function ChipList({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
   return (
-    <section className="border border-[#E4572E]/30 bg-[#F7F4EE]">
-      <div className="border-b border-[#E4572E]/25 px-3 py-2 sm:px-4">
+    <ul className="mt-2 flex flex-wrap gap-1.5">
+      {items.map((item) => (
+        <li key={item} className="bg-[#F7F4EE] px-2 py-1 text-xs text-ink">
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string | null | undefined }) {
+  if (!value) return null;
+  return (
+    <div>
+      <dt className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">{label}</dt>
+      <dd className="mt-1 break-words text-sm text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
+  const name = `${profile.firstName} ${profile.lastName}`.trim() || "Kandidat";
+  const salary =
+    profile.desiredSalaryMin || profile.desiredSalaryMax
+      ? `${formatCurrency(profile.desiredSalaryMin)} – ${formatCurrency(profile.desiredSalaryMax)}`
+      : null;
+  const place = [profile.postalCode, profile.city || profile.location, profile.country].filter(Boolean).join(" ");
+  return (
+    <article
+      className={
+        profile.linkedToOffer
+          ? "border-l-4 border-l-[#E4572E] bg-white px-3 py-4 sm:px-4"
+          : "border-l-4 border-l-[#C9C2B6] bg-white px-3 py-4 sm:px-4"
+      }
+    >
+      <div className="flex items-start gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#0A111B] text-[11px] font-semibold text-white">
+          {initials(profile.firstName, profile.lastName) || "K"}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            {profile.linkedToOffer ? (
+              <Badge variant="brand">Profil mit Interesse</Badge>
+            ) : (
+              <Badge variant="neutral">Weiteres Profil</Badge>
+            )}
+            {profile.publicName ? <Badge variant="blue">{profile.publicName}</Badge> : null}
+          </div>
+          <h3 className="mt-2 break-words text-lg font-semibold leading-snug text-ink">{name}</h3>
+          <p className="mt-1 break-words text-sm leading-6 text-ink">
+            {profile.desiredRole || profile.title || "Rolle offen"}
+          </p>
+        </div>
+      </div>
+
+      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Fact label="E-Mail" value={profile.email} />
+        <Fact label="Telefon" value={profile.phone} />
+        <Fact label="Ort" value={place || profile.location} />
+        <Fact label="Verfügbar ab" value={profile.availabilityDate ? formatDate(profile.availabilityDate) : null} />
+        <Fact
+          label="Stundensatz"
+          value={profile.hourlyRateNet != null ? `${formatCurrency(profile.hourlyRateNet)} / Std.` : null}
+        />
+        <Fact label="Gehaltsvorstellung" value={salary} />
+        <Fact
+          label="Berufserfahrung"
+          value={profile.yearsExperience != null ? `${profile.yearsExperience} Jahre` : null}
+        />
+      </dl>
+
+      {profile.summary ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Kurzprofil</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-ink">{profile.summary}</p>
+        </div>
+      ) : null}
+
+      {profile.skills.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Skills</p>
+          <ChipList items={profile.skills} />
+        </div>
+      ) : null}
+      {profile.keywords.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Schlagworte</p>
+          <ChipList items={profile.keywords} />
+        </div>
+      ) : null}
+      {profile.qualifications.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Qualifikationen</p>
+          <ChipList items={profile.qualifications} />
+        </div>
+      ) : null}
+      {profile.industryExperience.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Branchenerfahrung</p>
+          <ChipList items={profile.industryExperience} />
+        </div>
+      ) : null}
+      {profile.certificates.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Zertifikate</p>
+          <ChipList items={profile.certificates} />
+        </div>
+      ) : null}
+
+      {profile.workHistory.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Berufsweg</p>
+          <ul className="mt-2 space-y-3">
+            {profile.workHistory.map((item, index) => (
+              <li key={`${item.role}-${index}`} className="border border-[#E8E4DC] bg-[#F7F4EE] p-3">
+                <p className="text-sm font-medium text-ink">{item.role || "Station"}</p>
+                {item.period ? <p className="mt-0.5 text-xs text-ink-muted">{item.period}</p> : null}
+                {item.description ? (
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink">{item.description}</p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link
+          href={`/kandidaten/${profile.id}`}
+          className="text-sm font-medium text-[#E4572E] underline-offset-2 hover:underline"
+        >
+          Komplettes CRM-Profil öffnen
+        </Link>
+        <Link
+          href={`/kandidaten/${profile.id}/pdf`}
+          target="_blank"
+          className="text-sm font-medium text-[#E4572E] underline-offset-2 hover:underline"
+        >
+          Exposé als PDF
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function InterestProfiles({ profiles }: { profiles: OfferInterestProfile[] }) {
+  return (
+    <section className="border border-[#E4572E]/35 bg-[#F7F4EE]">
+      <div className="border-b border-[#E4572E]/25 px-3 py-3 sm:px-4">
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
-          Profil mit Interesse
+          Kandidatenprofil mit Interesse
         </p>
         <p className="mt-1 text-xs leading-5 text-ink-muted">
-          Getrennt vom Angebotstext: hier sehen KAM und Geschäftsleitung, um welches Kandidatenprofil es geht.
+          Getrennt vom Angebotstext: vollständiges Profil, damit KAM und Geschäftsleitung sehen, um wen es geht.
         </p>
       </div>
       {profiles.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-ink-muted sm:px-4">Kein Kandidatenprofil verknüpft.</p>
+        <p className="px-3 py-3 text-sm text-ink-muted sm:px-4">
+          Kein Kandidatenprofil gefunden. Bitte in der Anfrage den Kandidaten zum Angebot zuordnen.
+        </p>
       ) : (
-        <ul className="divide-y divide-[#E8E4DC]">
-          {profiles.map((profile) => {
-            const name = `${profile.firstName} ${profile.lastName}`.trim() || "Kandidat";
-            return (
-              <li
-                key={profile.id}
-                className={
-                  profile.linkedToOffer
-                    ? "border-l-4 border-l-[#E4572E] bg-white px-3 py-3 sm:px-4"
-                    : "border-l-4 border-l-[#C9C2B6] bg-white/70 px-3 py-3 sm:px-4"
-                }
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#0A111B] text-[11px] font-semibold text-white">
-                    {initials(profile.firstName, profile.lastName) || "K"}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="break-words text-sm font-semibold text-ink">{name}</p>
-                      {profile.linkedToOffer ? (
-                        <Badge variant="brand">Angebot gilt für dieses Profil</Badge>
-                      ) : (
-                        <Badge variant="neutral">Kundeninteresse</Badge>
-                      )}
-                    </div>
-                    {profile.title ? (
-                      <p className="mt-1 break-words text-sm leading-5 text-ink">{profile.title}</p>
-                    ) : null}
-                    <p className="mt-1 break-words text-xs leading-5 text-ink-muted">
-                      {profile.location || "Ort offen"}
-                      {" · "}
-                      {formatCurrency(profile.hourlyRateNet)}
-                      {" · verfügbar "}
-                      {formatDate(profile.availabilityDate)}
-                    </p>
-                    {profile.summary ? (
-                      <p className="mt-2 text-sm leading-6 text-ink">{profile.summary}</p>
-                    ) : null}
-                    {profile.skills.length > 0 ? (
-                      <p className="mt-2 break-words text-xs leading-5 text-ink-muted">
-                        {profile.skills.slice(0, 8).join(" · ")}
-                      </p>
-                    ) : null}
-                    <Link
-                      href={`/kandidaten/${profile.id}`}
-                      className="mt-2 inline-block text-xs font-medium text-[#E4572E] underline-offset-2 hover:underline"
-                    >
-                      Vollständiges Profil öffnen
-                    </Link>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="divide-y divide-[#E8E4DC]">
+          {profiles.map((profile) => (
+            <FullInterestProfile key={profile.id} profile={profile} />
+          ))}
+        </div>
       )}
     </section>
   );

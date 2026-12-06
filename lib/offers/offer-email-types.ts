@@ -1,5 +1,39 @@
 import type { ApprovalTrack, OfferEmailLifecycle, StoredOfferAttachment } from "./email-approval";
 
+export type OfferInterestWorkItem = {
+  role: string;
+  period: string;
+  description: string;
+};
+
+export type OfferInterestProfile = {
+  id: string;
+  publicName: string | null;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  title: string | null;
+  desiredRole: string | null;
+  location: string | null;
+  city: string | null;
+  postalCode: string | null;
+  country: string | null;
+  hourlyRateNet: number | null;
+  desiredSalaryMin: number | null;
+  desiredSalaryMax: number | null;
+  availabilityDate: string | null;
+  yearsExperience: number | null;
+  summary: string | null;
+  skills: string[];
+  keywords: string[];
+  qualifications: string[];
+  industryExperience: string[];
+  certificates: string[];
+  workHistory: OfferInterestWorkItem[];
+  linkedToOffer: boolean;
+};
+
 export type OfferEmailRecord = {
   id: string;
   vacancyId: string;
@@ -37,18 +71,7 @@ export type OfferEmailPanelView = {
   senderName: string;
   senderEmail: string;
   candidates: Array<{ id: string; label: string }>;
-  interestProfiles: Array<{
-    id: string;
-    firstName: string;
-    lastName: string;
-    title: string | null;
-    location: string | null;
-    hourlyRateNet: number | null;
-    availabilityDate: string | null;
-    summary: string | null;
-    skills: string[];
-    linkedToOffer: boolean;
-  }>;
+  interestProfiles: OfferInterestProfile[];
   calculations: Array<{ id: string; label: string }>;
   email: OfferEmailRecord | null;
   lifecycle: OfferEmailLifecycle;
