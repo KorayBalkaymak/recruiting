@@ -42,7 +42,7 @@ export function OfferApprovalStatus({
         <div className="mt-2 whitespace-pre-wrap text-xs leading-5 text-red-700">
           {approval.rejectedSeat ? `${approval.rejectedSeat}: ` : ""}
           {approval.reason || "Keine Begründung hinterlegt."}
-          <Link href={href} className="mt-1 block text-[#E4572E] hover:underline">
+          <Link href={href} className="mt-1 block text-[#C85A32] hover:underline">
             Zur Anfrage
           </Link>
         </div>

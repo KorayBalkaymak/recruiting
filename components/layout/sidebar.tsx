@@ -51,7 +51,7 @@ export function Sidebar({
       )}
     >
       <div className="flex h-16 shrink-0 items-center gap-3 px-5 md:h-[4.25rem]">
-        <div className="flex h-8 w-8 items-center justify-center bg-[#E4572E] text-[10px] font-semibold tracking-[0.14em] text-white">
+        <div className="flex h-8 w-8 items-center justify-center bg-[#C85A32] text-[10px] font-semibold tracking-[0.14em] text-white">
           CMS
         </div>
         <div className="min-w-0 flex-1">
@@ -104,12 +104,12 @@ export function Sidebar({
                           <span
                             className={cn(
                               "h-4 w-px shrink-0",
-                              active ? "bg-[#E4572E]" : "bg-transparent"
+                              active ? "bg-[#C85A32]" : "bg-transparent"
                             )}
                             aria-hidden
                           />
                           <Icon
-                            className={cn("h-4 w-4 shrink-0", active ? "text-[#E4572E]" : "text-white/40")}
+                            className={cn("h-4 w-4 shrink-0", active ? "text-[#C85A32]" : "text-white/40")}
                             strokeWidth={1.6}
                           />
                           <span className="truncate tracking-[-0.01em]">{item.label}</span>
@@ -118,7 +118,7 @@ export function Sidebar({
                           <span
                             className={cn(
                               "flex h-5 min-w-5 items-center justify-center px-1.5 text-[10px] font-semibold tabular-nums",
-                              active ? "bg-[#E4572E] text-white" : "bg-white/10 text-white/70"
+                              active ? "bg-[#C85A32] text-white" : "bg-white/10 text-white/70"
                             )}
                           >
                             {badgeCount}

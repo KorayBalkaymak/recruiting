@@ -70,7 +70,7 @@ export function ContractDocuments({
       <SheetTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-2 border border-[#E4572E] bg-white px-2.5 py-1.5 text-left hover:bg-[#E4572E] hover:text-white"
+          className="inline-flex items-center gap-2 border border-[#C85A32] bg-white px-2.5 py-1.5 text-left hover:bg-[#C85A32] hover:text-white"
         >
           <FolderOpen className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
@@ -80,7 +80,7 @@ export function ContractDocuments({
       </SheetTrigger>
       <SheetContent className="bg-white">
         <SheetHeader>
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C85A32]">
             Dokumentenbunker
           </p>
           <SheetTitle className="mt-1">{contractNumber}</SheetTitle>
@@ -90,7 +90,7 @@ export function ContractDocuments({
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
           <label
             className={`flex min-h-[10rem] cursor-pointer flex-col items-center justify-center border border-dashed px-5 text-center ${
-              dragging ? "border-[#E4572E] bg-[#E4572E]/10" : "border-[#E4572E]/50 bg-[#F7F4EE]"
+              dragging ? "border-[#C85A32] bg-[#C85A32]/10" : "border-[#C85A32]/50 bg-[#F7F4EE]"
             }`}
             onDragOver={(event) => {
               event.preventDefault();
@@ -103,8 +103,8 @@ export function ContractDocuments({
               upload(event.dataTransfer.files[0]);
             }}
           >
-            <Upload className="h-5 w-5 text-[#E4572E]" strokeWidth={1.75} />
-            <span className="mt-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#E4572E]">
+            <Upload className="h-5 w-5 text-[#C85A32]" strokeWidth={1.75} />
+            <span className="mt-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#C85A32]">
               {isPending ? "Wird gespeichert…" : "Datei wählen oder hierher ziehen"}
             </span>
             <span className="mt-2 text-sm text-ink-muted">PDF, DOC oder DOCX · max. 8 MB</span>
@@ -121,7 +121,7 @@ export function ContractDocuments({
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
               Hinterlegt auf dieser Seite
             </p>
             {documents.length === 0 ? (
@@ -132,14 +132,14 @@ export function ContractDocuments({
                   <li key={doc.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                     <a
                       href={`/api/vertraege/${contractId}/dokumente/${doc.id}`}
-                      className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-[#0a131c] hover:text-[#E4572E]"
+                      className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-[#0a131c] hover:text-[#C85A32]"
                     >
-                      <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#E4572E]" strokeWidth={1.75} />
+                      <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#C85A32]" strokeWidth={1.75} />
                       <span className="truncate">{doc.fileName}</span>
                     </a>
                     <button
                       type="button"
-                      className="shrink-0 text-ink-muted hover:text-[#E4572E] disabled:opacity-50"
+                      className="shrink-0 text-ink-muted hover:text-[#C85A32] disabled:opacity-50"
                       aria-label={`${doc.fileName} entfernen`}
                       disabled={isPending}
                       onClick={() => remove(doc.id)}

@@ -41,7 +41,7 @@ export function CandidateClaimActions({
           type="button"
           disabled={isPending}
           onClick={() => run(() => claimCandidate(candidateId))}
-          className="inline-flex min-h-10 items-center justify-center bg-[#E4572E] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+          className="inline-flex min-h-10 items-center justify-center bg-[#C85A32] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B] disabled:opacity-50"
         >
           Kandidat bearbeiten übernehmen
         </button>
@@ -72,7 +72,7 @@ export function CandidateClaimActions({
           <button
             type="button"
             disabled
-            className="inline-flex min-h-10 items-center justify-center bg-[#E4572E] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white opacity-50"
+            className="inline-flex min-h-10 items-center justify-center bg-[#C85A32] px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white opacity-50"
           >
             Kandidat bearbeiten übernehmen
           </button>

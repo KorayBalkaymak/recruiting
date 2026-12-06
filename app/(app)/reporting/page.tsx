@@ -128,7 +128,7 @@ function KpiCard({
       <p
         className={cn(
           "text-[11px] font-medium uppercase tracking-[0.16em]",
-          featured ? "text-[#E4572E]" : "text-[#0A111B]/50"
+          featured ? "text-[#C85A32]" : "text-[#0A111B]/50"
         )}
       >
         {label}

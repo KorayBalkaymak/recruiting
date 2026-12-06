@@ -22,7 +22,7 @@ export function CandidateTabsNav({
             href={tab.value === "alle" ? "/kandidaten" : `/kandidaten?tab=${tab.value}`}
             className={cn(
               "flex min-w-[6.5rem] flex-1 items-center justify-between gap-2 px-3 py-2.5",
-              isActive ? "bg-[#E4572E] text-white" : "bg-white text-[#0A111B] hover:bg-[#F7F4EE]"
+              isActive ? "bg-[#C85A32] text-white" : "bg-white text-[#0A111B] hover:bg-[#F7F4EE]"
             )}
           >
             <span className="text-[13px] font-medium">{tab.label}</span>

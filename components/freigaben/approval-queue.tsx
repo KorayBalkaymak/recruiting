@@ -103,7 +103,7 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
               {profile.linkedToOffer ? "Profil mit Interesse" : "Weiteres Profil"}
             </span>
             {profile.publicName ? (
@@ -173,7 +173,7 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
           <ol className="relative space-y-5 border-l border-white/15 pl-4">
             {profile.workHistory.map((item, index) => (
               <li key={`${item.role}-${index}`}>
-                <span className="absolute -left-[3.5px] mt-1.5 h-1.5 w-1.5 rounded-full bg-[#E4572E]" />
+                <span className="absolute -left-[3.5px] mt-1.5 h-1.5 w-1.5 rounded-full bg-[#C85A32]" />
                 <p className="text-sm font-medium tracking-[-0.01em] text-white">{item.role || "Station"}</p>
                 {item.period ? <p className="mt-0.5 text-xs text-white/35">{item.period}</p> : null}
                 {item.description ? (
@@ -190,7 +190,7 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/10 pt-5">
         <Link
           href={`/kandidaten/${profile.id}`}
-          className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#E4572E] hover:text-white"
+          className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#C85A32] hover:text-white"
         >
           CRM-Profil
         </Link>
@@ -203,7 +203,7 @@ function InterestProfiles({ profiles }: { profiles: OfferInterestProfile[] }) {
   if (profiles.length === 0) {
     return (
       <div className="border-t border-white/10 px-5 py-8 sm:px-7">
-        <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">Kandidatenprofil</p>
+        <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">Kandidatenprofil</p>
         <p className="mt-3 max-w-[40ch] text-sm leading-6 text-white/50">
           Kein Profil zugeordnet. In der Anfrage den Kandidaten zum Angebot legen, dann erscheint das vollständige
           Dossier hier.
@@ -252,11 +252,11 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
       <header className="relative overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 bg-[#E4572E]/15 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 bg-[#C85A32]/15 blur-3xl"
         />
         <div className="relative px-5 pb-2 pt-6 sm:px-7 sm:pt-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
               {panel.companyName || "Unternehmen"}
             </p>
             <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/40">{status.label}</p>

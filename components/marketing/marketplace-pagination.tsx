@@ -40,8 +40,8 @@ export function MarketplacePagination({
               aria-current={n === page ? "page" : undefined}
               className={
                 n === page
-                  ? "inline-flex min-h-10 min-w-10 items-center justify-center bg-[#E4572E] px-3 text-[12px] font-semibold text-white"
-                  : "inline-flex min-h-10 min-w-10 items-center justify-center border border-[#E8E4DC] bg-white px-3 text-[12px] text-[#0A111B]/70 hover:border-[#E4572E] hover:text-[#0A111B]"
+                  ? "inline-flex min-h-10 min-w-10 items-center justify-center bg-[#C85A32] px-3 text-[12px] font-semibold text-white"
+                  : "inline-flex min-h-10 min-w-10 items-center justify-center border border-[#E8E4DC] bg-white px-3 text-[12px] text-[#0A111B]/70 hover:border-[#C85A32] hover:text-[#0A111B]"
               }
             >
               {n}

@@ -24,7 +24,7 @@ export async function MarktplatzPage({
         <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
           <Link href="/" className="flex items-baseline gap-2.5 text-[#0A111B]">
             <span className="font-heading text-[1.35rem] leading-none tracking-tight">CMS</span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+            <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
               Talents
             </span>
           </Link>
@@ -38,10 +38,10 @@ export async function MarktplatzPage({
         <section className="relative overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-16 top-0 h-56 w-56 bg-[#E4572E]/20 blur-3xl"
+            className="pointer-events-none absolute -right-16 top-0 h-56 w-56 bg-[#C85A32]/20 blur-3xl"
           />
           <div className="landing-wrap relative py-10 md:py-14">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">Marktplatz</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">Marktplatz</p>
             <h1 className="font-heading mt-3 max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] font-normal leading-[1.05] tracking-[-0.04em]">
               Mandate entdecken
             </h1>
@@ -65,7 +65,7 @@ export async function MarktplatzPage({
                 <select
                   name="beruf"
                   defaultValue={beruf}
-                  className="h-11 w-full border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-sm text-[#0A111B] outline-none focus:border-[#E4572E]"
+                  className="h-11 w-full border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-sm text-[#0A111B] outline-none focus:border-[#C85A32]"
                 >
                   <option value="">Alle Berufe</option>
                   {roles.map((role) => (
@@ -84,12 +84,12 @@ export async function MarktplatzPage({
                   type="search"
                   defaultValue={q}
                   placeholder="z. B. TypeScript, Köln, Controlling"
-                  className="h-11 w-full border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-sm text-[#0A111B] placeholder:text-[#0A111B]/40 outline-none focus:border-[#E4572E]"
+                  className="h-11 w-full border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-sm text-[#0A111B] placeholder:text-[#0A111B]/40 outline-none focus:border-[#C85A32]"
                 />
               </label>
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
+                className="inline-flex min-h-11 items-center justify-center bg-[#C85A32] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B]"
               >
                 Filtern
               </button>
@@ -113,7 +113,7 @@ export async function MarktplatzPage({
                 </p>
                 <Link
                   href="/marktplatz/anfrage"
-                  className="mt-6 inline-flex min-h-11 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
+                  className="mt-6 inline-flex min-h-11 items-center justify-center bg-[#C85A32] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B]"
                 >
                   Trotzdem Anfrage senden
                 </Link>
@@ -138,7 +138,7 @@ export async function MarktplatzPage({
 
             <div className="mt-10 flex flex-col items-start gap-4 bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
                   Offene Suche
                 </p>
                 <p className="mt-2 font-heading text-[1.25rem] tracking-tight">
@@ -150,7 +150,7 @@ export async function MarktplatzPage({
               </div>
               <Link
                 href="/marktplatz/anfrage"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center bg-[#C85A32] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B]"
               >
                 Anfrage senden
               </Link>

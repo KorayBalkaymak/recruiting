@@ -49,7 +49,7 @@ export function CompanyTable({
                       <Building2 className="h-4 w-4" strokeWidth={1.75} />
                     </span>
                     <span>
-                      <span className="block font-medium text-[#0A111B] group-hover:text-[#E4572E]">
+                      <span className="block font-medium text-[#0A111B] group-hover:text-[#C85A32]">
                         {company.name}
                       </span>
                       <span className="block text-xs text-[#0A111B]/55">
@@ -87,7 +87,7 @@ export function CompanyTable({
                         <li key={`${interest.candidate_id}-${interest.vacancy_title}`}>
                           <Link
                             href={`/kandidaten/${interest.candidate_id}`}
-                            className="block hover:text-[#E4572E]"
+                            className="block hover:text-[#C85A32]"
                           >
                             <span className="font-medium text-[#0A111B]">
                               {interest.first_name} {interest.last_name}

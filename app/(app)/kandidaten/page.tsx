@@ -29,11 +29,11 @@ export default async function KandidatenPage({
       <section className="relative overflow-hidden bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-6 text-white sm:px-8 sm:py-8">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-10 top-0 h-40 w-40 bg-[#E4572E]/20 blur-3xl"
+          className="pointer-events-none absolute -right-10 top-0 h-40 w-40 bg-[#C85A32]/20 blur-3xl"
         />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[36rem]">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
               Talentpipeline
             </p>
             <h1 className="mt-3 font-heading text-[clamp(1.85rem,3vw,2.55rem)] font-normal leading-[1.05] tracking-[-0.04em]">
@@ -46,7 +46,7 @@ export default async function KandidatenPage({
           <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
           <Link
             href="/kandidaten/neu"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-[#E4572E] px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 bg-[#C85A32] px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B]"
           >
             <Plus className="h-4 w-4" strokeWidth={2} />
             Kandidat hinzufügen
@@ -58,7 +58,7 @@ export default async function KandidatenPage({
               name="q"
               defaultValue={query}
               placeholder="Name, Titel, E-Mail…"
-              className="h-11 w-full border border-white/15 bg-white/10 pl-10 pr-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#E4572E]"
+              className="h-11 w-full border border-white/15 bg-white/10 pl-10 pr-4 text-sm text-white placeholder:text-white/40 outline-none focus:border-[#C85A32]"
             />
           </form>
           </div>
@@ -72,8 +72,8 @@ export default async function KandidatenPage({
           className={cn(
             "flex items-center justify-between gap-4 px-4 py-3.5 transition-colors",
             missingActive
-              ? "bg-[#E4572E] text-white"
-              : "border border-[#E8E4DC] bg-white hover:border-[#E4572E]"
+              ? "bg-[#C85A32] text-white"
+              : "border border-[#E8E4DC] bg-white hover:border-[#C85A32]"
           )}
         >
           <span className="flex items-center gap-3">
@@ -110,7 +110,7 @@ export default async function KandidatenPage({
           <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">
             {missingActive ? "Fehlende Unterlagen" : candidateTabs.find((item) => item.value === tab)?.label ?? "Liste"}
           </p>
-          <p className="text-[11px] text-[#E4572E]">{candidates.length} sichtbar</p>
+          <p className="text-[11px] text-[#C85A32]">{candidates.length} sichtbar</p>
         </div>
         <CandidateTable candidates={candidates} tab={tab} />
       </section>

@@ -27,7 +27,7 @@ export function CandidateTable({
           className={
             inverted
               ? "text-[11px] font-medium uppercase tracking-[0.18em] text-white/80"
-              : "text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]"
+              : "text-[11px] font-medium uppercase tracking-[0.18em] text-[#C85A32]"
           }
         >
           Pipeline
@@ -66,7 +66,7 @@ export function CandidateTable({
                 "group grid grid-cols-1 items-center gap-2 rounded-md px-2.5 py-1.5 transition-colors sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_auto] lg:grid-cols-[minmax(0,1.5fr)_128px_132px_118px_minmax(0,0.9fr)_24px]",
                 inverted
                   ? "border border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
-                  : "border border-[#E8E4DC] bg-white hover:border-[#E4572E]"
+                  : "border border-[#E8E4DC] bg-white hover:border-[#C85A32]"
               )}
             >
               <span className="flex min-w-0 items-center gap-2.5">
@@ -91,7 +91,7 @@ export function CandidateTable({
                       {candidate.first_name} {candidate.last_name}
                     </span>
                     {inactivity.stale ? (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-[#E4572E]">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[10px] font-medium text-[#C85A32]">
                         <AlertTriangle className="h-3 w-3" strokeWidth={2} />
                         {inactivity.label}
                       </span>
@@ -116,7 +116,7 @@ export function CandidateTable({
                 ) : (
                   <>
                     <MapPin
-                      className={cn("h-3 w-3 shrink-0", inverted ? "text-[#E4572E]" : "text-[#E4572E]")}
+                      className={cn("h-3 w-3 shrink-0", inverted ? "text-[#C85A32]" : "text-[#C85A32]")}
                       strokeWidth={1.75}
                     />
                     <span className="truncate">{candidate.location ?? "Standort offen"}</span>
@@ -129,7 +129,7 @@ export function CandidateTable({
                   className={cn(
                     "inline-flex px-2 py-0.5 text-[10px] font-medium",
                     portalApproved
-                      ? "bg-[#E4572E] text-white"
+                      ? "bg-[#C85A32] text-white"
                       : inverted
                         ? "bg-white/10 text-white"
                         : "bg-[#0a131c] text-white"
@@ -160,7 +160,7 @@ export function CandidateTable({
                     )}
                   >
                     <Calendar
-                      className={cn("h-3 w-3", "text-[#E4572E]")}
+                      className={cn("h-3 w-3", "text-[#C85A32]")}
                       strokeWidth={1.75}
                     />
                     {candidate.availability_date ? formatDate(candidate.availability_date) : "Datum offen"}
@@ -186,7 +186,7 @@ export function CandidateTable({
 
               <span
                 className={cn(
-                  "hidden h-6 w-6 items-center justify-center rounded-full transition-colors group-hover:bg-[#E4572E] group-hover:text-white lg:flex",
+                  "hidden h-6 w-6 items-center justify-center rounded-full transition-colors group-hover:bg-[#C85A32] group-hover:text-white lg:flex",
                   inverted ? "bg-white/10 text-white" : "bg-[#0a131c] text-white"
                 )}
               >

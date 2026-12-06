@@ -14,7 +14,7 @@ export default function NewCandidatePage() {
       </Link>
 
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#E4572E]">Pipeline</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#C85A32]">Pipeline</p>
         <h1 className="mt-2 font-heading text-[1.85rem] font-normal tracking-tight text-[#0A111B]">
           Kandidat hinzufügen
         </h1>

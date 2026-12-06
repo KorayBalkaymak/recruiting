@@ -99,7 +99,7 @@ export function ProfileEditor({
     <div className="overflow-hidden border border-[#E8E4DC] bg-white">
       <div className="flex flex-wrap items-end justify-between gap-3 bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-5">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C85A32]">
             Portal-Freigabe
           </p>
           <h2 className="mt-2 text-[1.35rem] font-normal tracking-tight text-white">
@@ -107,7 +107,7 @@ export function ProfileEditor({
           </h2>
         </div>
         {publicName ? (
-          <p className="bg-[#E4572E] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white">
+          <p className="bg-[#C85A32] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white">
             {publicName}
           </p>
         ) : null}
@@ -178,7 +178,7 @@ export function ProfileEditor({
           htmlFor="expose-file"
           className={cn(
             "inline-flex h-9 cursor-pointer items-center gap-2 border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-xs font-medium text-[#0A111B]",
-            dragging && "border-[#E4572E] bg-[#E4572E]/10"
+            dragging && "border-[#C85A32] bg-[#C85A32]/10"
           )}
           onDragOver={(event) => {
             event.preventDefault();
@@ -198,7 +198,7 @@ export function ProfileEditor({
           type="button"
           disabled={isUploading || !pickedName}
           onClick={uploadPicked}
-          className="inline-flex h-9 items-center gap-1.5 bg-[#E4572E] px-3 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:opacity-40"
+          className="inline-flex h-9 items-center gap-1.5 bg-[#C85A32] px-3 text-xs font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B] disabled:opacity-40"
         >
           <Upload className="h-3.5 w-3.5" />
           {isUploading ? "Wird gespeichert…" : "Hochladen"}
@@ -217,7 +217,7 @@ export function ProfileEditor({
 
       {approved ? (
         <div className="flex h-11 items-center justify-center gap-2 bg-[#0a131c] text-[12px] font-semibold uppercase tracking-[0.16em] text-white">
-          <Check className="h-4 w-4 text-[#E4572E]" strokeWidth={2.2} />
+          <Check className="h-4 w-4 text-[#C85A32]" strokeWidth={2.2} />
           Freigegeben{publicName ? ` · ${publicName}` : ""}
         </div>
       ) : (
@@ -226,8 +226,8 @@ export function ProfileEditor({
           onClick={approve}
           disabled={isApproving || !canApprove}
           className={cn(
-            "flex h-11 w-full items-center justify-center bg-[#E4572E] text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors",
-            canApprove ? "hover:bg-[#c94a26]" : "cursor-not-allowed opacity-45"
+            "flex h-11 w-full items-center justify-center bg-[#C85A32] text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors",
+            canApprove ? "hover:bg-[#B04E2B]" : "cursor-not-allowed opacity-45"
           )}
         >
           {isApproving ? "Wird freigegeben…" : "Fürs Kandidatenportal freigeben"}

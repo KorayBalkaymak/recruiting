@@ -34,7 +34,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
           className="marketplace-card-face absolute inset-x-0 top-0 flex w-full flex-col gap-3 border border-[#E8E4DC] bg-[#F7F4EE] px-4 py-4 [backface-visibility:hidden]"
           style={{ pointerEvents: flipped ? "none" : "auto" }}
         >
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
             {profile.desiredRole || "Profil"}
           </p>
           <h2 className="font-heading text-[1.35rem] font-normal leading-[1.1] tracking-tight text-[#0A111B]">
@@ -69,7 +69,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
             <button
               type="button"
               onClick={() => setFlipped(true)}
-              className="inline-flex min-h-9 items-center justify-center bg-[#E4572E] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26]"
+              className="inline-flex min-h-9 items-center justify-center bg-[#C85A32] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B]"
             >
               Interesse
             </button>
@@ -77,7 +77,7 @@ export function MarketplaceProfileCard({ profile }: { profile: PublicMarketplace
         </div>
 
         <div
-          className="absolute inset-0 overflow-y-auto overscroll-contain bg-[#E4572E] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 overflow-y-auto overscroll-contain bg-[#C85A32] [backface-visibility:hidden] [transform:rotateY(180deg)]"
           style={{ pointerEvents: flipped ? "auto" : "none" }}
         >
           <MarketplaceInterestForm

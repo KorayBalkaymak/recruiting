@@ -75,11 +75,11 @@ function Chip({
             : "border-white/25 bg-white/15 text-white hover:border-white/50 hover:bg-white/25"
             : onDark
             ? selected
-              ? "border-[#E4572E] bg-[#E4572E] text-white"
+              ? "border-[#C85A32] bg-[#C85A32] text-white"
               : "border-white/15 bg-white/[0.06] text-white hover:border-white/40 hover:bg-white/12"
             : selected
-              ? "border-[#E4572E] bg-[#E4572E] text-white"
-              : "border-[#E8E4DC] bg-white text-[#0A111B] hover:border-[#E4572E]/50",
+              ? "border-[#C85A32] bg-[#C85A32] text-white"
+              : "border-[#E8E4DC] bg-white text-[#0A111B] hover:border-[#C85A32]/50",
         disabled && "cursor-not-allowed opacity-60"
       )}
     >
@@ -168,11 +168,11 @@ export function KeywordCatalogPicker({
           disabled={disabled}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Position oder Gewerk suchen"
-          className="border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/45 focus:border-[#E4572E] focus:outline-none disabled:opacity-60"
+          className="border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/45 focus:border-[#C85A32] focus:outline-none disabled:opacity-60"
         />
 
         <section>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
             Positionen
           </h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -190,7 +190,7 @@ export function KeywordCatalogPicker({
         </section>
 
         <section>
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
             Fachbereiche / Gewerke
           </h3>
           <div className="mt-2 flex flex-wrap gap-1.5">

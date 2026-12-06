@@ -17,7 +17,7 @@ export function TopCustomersChart({ data }: { data: { name: string; count: numbe
           width={140}
         />
         <Tooltip contentStyle={{ fontSize: 12, border: "1px solid #E8E4DC", background: "#F7F4EE" }} cursor={{ fill: "#F7F4EE" }} />
-        <Bar dataKey="count" fill="#E4572E" radius={[0, 0, 0, 0]} maxBarSize={20} />
+        <Bar dataKey="count" fill="#C85A32" radius={[0, 0, 0, 0]} maxBarSize={20} />
       </BarChart>
     </ResponsiveContainer>
   );

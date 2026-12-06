@@ -10,11 +10,11 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#E4572E",
-          hover: "#B83F16",
-          light: "#FDE8E1",
-          bright: "#F07A4A",
-          deep: "#B83F16",
+          DEFAULT: "#C85A32",
+          hover: "#B04E2B",
+          light: "#F0E4DC",
+          bright: "#D47852",
+          deep: "#9A4528",
         },
         navy: {
           DEFAULT: "#0F1D2C",
@@ -38,8 +38,8 @@ const config: Config = {
           muted: "#626D78",
         },
         status: {
-          new: "#E4572E",
-          progress: "#B83F16",
+          new: "#C85A32",
+          progress: "#9A4528",
           done: "#16A34A",
           inactive: "#8A96A3",
           danger: "#DC2626",

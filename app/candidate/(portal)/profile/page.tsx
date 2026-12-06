@@ -27,7 +27,7 @@ export default async function CandidateProfilePage({
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#E4572E]">Profil</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#C85A32]">Profil</p>
         <h1 className="mt-2 font-heading text-[1.85rem] font-normal tracking-tight text-[#0A111B]">
           Angaben zur Prüfung
         </h1>

@@ -72,9 +72,9 @@ export function ContractTable({
               <td className="px-5 py-3">
                 <a
                   href={`/api/vertraege/dokumente/${doc.id}`}
-                  className="inline-flex max-w-[280px] items-center gap-2 font-medium text-ink hover:text-[#E4572E]"
+                  className="inline-flex max-w-[280px] items-center gap-2 font-medium text-ink hover:text-[#C85A32]"
                 >
-                  <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#E4572E]" strokeWidth={1.75} />
+                  <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#C85A32]" strokeWidth={1.75} />
                   <span className="truncate">{doc.fileName}</span>
                 </a>
               </td>
@@ -86,13 +86,13 @@ export function ContractTable({
                 <div className="flex items-center gap-2">
                   <a
                     href={`/api/vertraege/dokumente/${doc.id}`}
-                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4572E] hover:underline"
+                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C85A32] hover:underline"
                   >
                     Öffnen
                   </a>
                   <button
                     type="button"
-                    className="text-ink-muted hover:text-[#E4572E] disabled:opacity-50"
+                    className="text-ink-muted hover:text-[#C85A32] disabled:opacity-50"
                     aria-label={`${doc.fileName} entfernen`}
                     disabled={isPending}
                     onClick={() => removeVaultDocument(doc.id)}

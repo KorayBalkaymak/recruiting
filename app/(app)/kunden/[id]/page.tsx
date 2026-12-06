@@ -174,7 +174,7 @@ export default async function CompanyDetailPage({
           </div>
 
           {openRequest ? (
-            <div className="crm-panel bg-[#E4572E] p-5 text-white">
+            <div className="crm-panel bg-[#C85A32] p-5 text-white">
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Anfrage</p>
               <h2 className="mt-1 text-lg font-semibold text-white">{openRequest.title}</h2>
               <p className="mt-1 text-sm text-white/80">
@@ -198,7 +198,7 @@ export default async function CompanyDetailPage({
           <div className="crm-panel">
             <div className="flex items-center justify-between border-b border-surface-border px-5 py-3">
               <h2 className="text-sm font-medium text-ink">Vakanzen</h2>
-              <Link href="/vakanzen/neu" className="text-xs font-medium text-[#E4572E] hover:underline">
+              <Link href="/vakanzen/neu" className="text-xs font-medium text-[#C85A32] hover:underline">
                 Vakanz anlegen
               </Link>
             </div>

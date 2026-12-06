@@ -245,8 +245,8 @@ export function CandidateProfileForm({
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-[13px] transition-colors",
                   active
-                    ? "border-[#E4572E] bg-[#E4572E] text-white"
-                    : "border-[#E8E4DC] bg-white text-[#0A111B] hover:border-[#E4572E]/50",
+                    ? "border-[#C85A32] bg-[#C85A32] text-white"
+                    : "border-[#E8E4DC] bg-white text-[#0A111B] hover:border-[#C85A32]/50",
                   !canEdit && "cursor-not-allowed opacity-60"
                 )}
               >
@@ -293,7 +293,7 @@ export function CandidateProfileForm({
         <button
           type="button"
           disabled={isPending || !canSubmit || sent}
-          className="bg-[#E4572E] px-4 py-2 text-sm font-medium uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+          className="bg-[#C85A32] px-4 py-2 text-sm font-medium uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B] disabled:opacity-50"
           onClick={() =>
             startTransition(async () => {
               setError(null);

@@ -30,7 +30,7 @@ export function CandidatePortalNav() {
           >
             {link.label}
             {active ? (
-              <span className="absolute inset-x-3 -bottom-px h-px bg-[#E4572E]" />
+              <span className="absolute inset-x-3 -bottom-px h-px bg-[#C85A32]" />
             ) : null}
           </Link>
         );

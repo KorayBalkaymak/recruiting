@@ -15,7 +15,7 @@ export function MarketplaceOpenRequestForm() {
 
   if (done) {
     return (
-      <div className="bg-[#E4572E] px-5 py-6 text-white">
+      <div className="bg-[#C85A32] px-5 py-6 text-white">
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Gesendet</p>
         <p className="mt-2 text-sm leading-6 text-white">
           Danke. Ihre offene Anfrage ist beim Recruiting-Team eingegangen.
@@ -33,7 +33,7 @@ export function MarketplaceOpenRequestForm() {
 
   return (
     <form
-      className="flex flex-col gap-3 bg-[#E4572E] p-5 text-white"
+      className="flex flex-col gap-3 bg-[#C85A32] p-5 text-white"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);

@@ -53,7 +53,7 @@ export function VacancyTable({ tab, vacancies }: { tab: string; vacancies: any[]
           {vacancies.map((v) => (
             <tr key={v.id} className="group hover:bg-[#F7F4EE]">
               <td className="px-5 py-3">
-                <Link href={`/vakanzen/${v.id}`} className="font-medium text-[#0A111B] group-hover:text-[#E4572E]">
+                <Link href={`/vakanzen/${v.id}`} className="font-medium text-[#0A111B] group-hover:text-[#C85A32]">
                   {v.title}
                 </Link>
                 <p className="text-xs text-[#0A111B]/55">{employmentTypeLabels[v.employment_type]}</p>

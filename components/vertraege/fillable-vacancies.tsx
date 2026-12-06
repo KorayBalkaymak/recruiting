@@ -15,7 +15,7 @@ export function FillableVacancies({ vacancies }: { vacancies: any[] }) {
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">
           Besetzte Vakanzen ohne Vertrag
         </p>
-        <p className="text-[11px] text-[#E4572E]">{vacancies.length} offen</p>
+        <p className="text-[11px] text-[#C85A32]">{vacancies.length} offen</p>
       </div>
       <ul className="divide-y divide-[#E8E4DC]">
         {vacancies.map((v) => (
@@ -32,7 +32,7 @@ export function FillableVacancies({ vacancies }: { vacancies: any[] }) {
               type="button"
               disabled={isPending}
               onClick={() => startTransition(() => createContractFromVacancy(v.id))}
-              className="inline-flex min-h-9 items-center bg-[#E4572E] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+              className="inline-flex min-h-9 items-center bg-[#C85A32] px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B] disabled:opacity-50"
             >
               Vertrag anlegen
             </button>

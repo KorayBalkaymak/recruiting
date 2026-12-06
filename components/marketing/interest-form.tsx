@@ -37,7 +37,7 @@ export function MarketplaceInterestForm({
 
   if (done) {
     return (
-      <div className={`bg-[#E4572E] text-white ${compact ? "flex h-full flex-col justify-center px-3.5 py-3" : "px-5 py-6"}`}>
+      <div className={`bg-[#C85A32] text-white ${compact ? "flex h-full flex-col justify-center px-3.5 py-3" : "px-5 py-6"}`}>
         <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/80">Gesendet</p>
         <p className={`mt-2 text-white ${compact ? "text-[12px] leading-5" : "text-sm leading-6"}`}>
           Danke. Ihre Anfrage zu {displayName} ist beim Recruiting-Team eingegangen.
@@ -55,7 +55,7 @@ export function MarketplaceInterestForm({
 
   return (
     <form
-      className={`flex flex-col bg-[#E4572E] text-white ${compact ? "min-h-full gap-1 p-3" : "gap-3 p-5"}`}
+      className={`flex flex-col bg-[#C85A32] text-white ${compact ? "min-h-full gap-1 p-3" : "gap-3 p-5"}`}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);

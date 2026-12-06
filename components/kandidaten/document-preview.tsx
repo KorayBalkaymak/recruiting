@@ -29,12 +29,12 @@ export function DocumentPreview({
     <div className="overflow-hidden border border-[#E8E4DC] bg-white">
       <div className="flex items-center justify-between gap-3 border-b border-[#E8E4DC] bg-[#F7F4EE] px-4 py-2.5">
         <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-[#0A111B]">
-          <FileText className="h-4 w-4 shrink-0 text-[#E4572E]" strokeWidth={1.75} />
+          <FileText className="h-4 w-4 shrink-0 text-[#C85A32]" strokeWidth={1.75} />
           <span className="truncate">{title}</span>
         </p>
         <a
           href={href}
-          className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4572E] hover:underline"
+          className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C85A32] hover:underline"
         >
           Herunterladen
         </a>

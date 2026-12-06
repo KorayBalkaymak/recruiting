@@ -89,7 +89,7 @@ export function Calculator({
             onClick={() => setMode("stundensatz")}
             className={cn(
               "flex-1 px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.08em]",
-              mode === "stundensatz" ? "bg-[#E4572E] text-white" : "bg-[#F7F4EE] text-[#0A111B]/70"
+              mode === "stundensatz" ? "bg-[#C85A32] text-white" : "bg-[#F7F4EE] text-[#0A111B]/70"
             )}
           >
             Stundensatz
@@ -99,7 +99,7 @@ export function Calculator({
             onClick={() => setMode("gehalt")}
             className={cn(
               "flex-1 px-4 py-3 text-[12px] font-semibold uppercase tracking-[0.08em]",
-              mode === "gehalt" ? "bg-[#E4572E] text-white" : "bg-[#F7F4EE] text-[#0A111B]/70"
+              mode === "gehalt" ? "bg-[#C85A32] text-white" : "bg-[#F7F4EE] text-[#0A111B]/70"
             )}
           >
             Gehalt
@@ -203,8 +203,8 @@ export function Calculator({
                     className={cn(
                       "border p-3 text-left transition-colors",
                       factorTier === tier
-                        ? "border-[#E4572E] bg-[#E4572E] text-white"
-                        : "border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B] hover:border-[#E4572E]/50"
+                        ? "border-[#C85A32] bg-[#C85A32] text-white"
+                        : "border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B] hover:border-[#C85A32]/50"
                     )}
                   >
                     <div className="flex items-center justify-between">
@@ -227,7 +227,7 @@ export function Calculator({
 
       <aside className="flex min-w-0 flex-col gap-3 overflow-hidden xl:sticky xl:top-4">
         <div className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] p-5 text-white">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
             Empfohlener Satz
           </p>
           <p className="mt-2 font-heading text-[2rem] font-normal tracking-tight">
@@ -258,7 +258,7 @@ export function Calculator({
           type="button"
           onClick={handleSave}
           disabled={isPending}
-          className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#E4572E] px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+          className="inline-flex min-h-11 items-center justify-center gap-2 bg-[#C85A32] px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white hover:bg-[#B04E2B] disabled:opacity-50"
         >
           <Save className="h-4 w-4" strokeWidth={2} />
           {isPending ? "Speichert…" : "Angebot übernehmen"}

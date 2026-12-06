@@ -12,7 +12,7 @@ export async function OffersList() {
 
   return (
     <div className="overflow-hidden rounded-lg border border-[#E8E4DC] bg-white">
-      <div className="flex items-center justify-between border-b border-[#E4572E] px-5 py-3">
+      <div className="flex items-center justify-between border-b border-[#C85A32] px-5 py-3">
         <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#0A111B]">
           Letzte Angebote
         </h2>

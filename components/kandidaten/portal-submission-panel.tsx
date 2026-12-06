@@ -20,7 +20,7 @@ export function PortalSubmissionPanel({
     return (
       <section className="overflow-hidden border border-[#E8E4DC] bg-white">
         <div className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-5">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C85A32]">
             Portal-Einreichung
           </p>
           <h2 className="mt-2 text-[1.35rem] font-normal tracking-tight text-white">
@@ -40,7 +40,7 @@ export function PortalSubmissionPanel({
     <section className="overflow-hidden border border-[#E8E4DC] bg-white">
       <div className="flex flex-wrap items-end justify-between gap-4 bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-6 py-5">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E4572E]">
+          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C85A32]">
             Portal-Einreichung
           </p>
           <h2 className="mt-2 text-[1.35rem] font-normal tracking-tight text-white">
@@ -50,7 +50,7 @@ export function PortalSubmissionPanel({
             Originalangaben und Dateien aus dem Kandidatenportal.
           </p>
         </div>
-        <span className="bg-[#E4572E] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+        <span className="bg-[#C85A32] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
           {portalStatusLabels[profile.status]}
         </span>
       </div>

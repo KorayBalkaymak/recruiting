@@ -27,7 +27,7 @@ export function RevenueDonutChart({
           cy="60"
           r={RADIUS}
           fill="none"
-          stroke="#FDE8E1"
+          stroke="#F0E4DC"
           strokeWidth={STROKE}
         />
         <circle
@@ -35,17 +35,17 @@ export function RevenueDonutChart({
           cy="60"
           r={RADIUS}
           fill="none"
-          stroke="#E4572E"
+          stroke="#C85A32"
           strokeWidth={STROKE}
           strokeDasharray={`${candidateDash} ${CIRCUMFERENCE - candidateDash}`}
           strokeLinecap="butt"
         />
       </svg>
       <div className="flex w-full min-w-0 flex-col gap-2 text-[12px]">
-        <LegendRow color="#E4572E" label="Kandidaten-Stundensatz" value={formatCurrency(candidateShare, currency)} />
+        <LegendRow color="#C85A32" label="Kandidaten-Stundensatz" value={formatCurrency(candidateShare, currency)} />
         <LegendRow
-          color="#FDE8E1"
-          textColor="#E4572E"
+          color="#F0E4DC"
+          textColor="#C85A32"
           label="Unternehmensdeckung"
           value={formatCurrency(marginShare, currency)}
         />

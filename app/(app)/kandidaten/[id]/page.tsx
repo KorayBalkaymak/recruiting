@@ -49,7 +49,7 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
               {initials(candidate.first_name, candidate.last_name)}
             </span>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#C85A32]">
                 Internes Profil
               </p>
               <h1 className="mt-2 text-[clamp(1.65rem,3vw,2.35rem)] font-normal leading-[1.05] tracking-[-0.04em]">
@@ -62,7 +62,7 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
                   : "Stundensatz offen"}
               </p>
               {inactivity.stale ? (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#E4572E]">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#C85A32]">
                   <AlertTriangle className="h-3.5 w-3.5" strokeWidth={2} />
                   {inactivity.label}
                   <span className="font-normal text-[#0A111B]/50">
@@ -131,7 +131,7 @@ export default async function CandidateDetailPage({ params }: { params: { id: st
           <ul className="divide-y divide-[#E8E4DC]">
             {candidate.submissions.map((submission: { id: string; match_score?: number | null; status: string; vacancy?: { id: string; title?: string | null } | null }) => (
               <li key={submission.id} className="flex items-center justify-between px-5 py-3 text-sm">
-                <Link href={`/vakanzen/${submission.vacancy?.id}`} className="text-[#0A111B] hover:text-[#E4572E]">
+                <Link href={`/vakanzen/${submission.vacancy?.id}`} className="text-[#0A111B] hover:text-[#C85A32]">
                   {submission.vacancy?.title ?? "Unbekannte Vakanz"}
                 </Link>
                 <div className="flex items-center gap-3">

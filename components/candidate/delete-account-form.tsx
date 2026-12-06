@@ -46,7 +46,7 @@ export function DeleteCandidateAccountForm({
             aria-labelledby="delete-account-title"
             className="relative w-full max-w-md border border-[#E8E4DC] bg-white p-6 shadow-xl"
           >
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
               Bestätigung
             </p>
             <h2 id="delete-account-title" className="mt-2 text-lg tracking-tight text-[#0A111B]">
@@ -67,14 +67,14 @@ export function DeleteCandidateAccountForm({
                   autoComplete="off"
                   autoFocus
                   placeholder={CONFIRM_WORD}
-                  className="h-11 border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-sm text-[#0A111B] outline-none focus:border-[#E4572E]"
+                  className="h-11 border border-[#E8E4DC] bg-[#F7F4EE] px-3 text-sm text-[#0A111B] outline-none focus:border-[#C85A32]"
                 />
               </label>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="submit"
                   disabled={!matches}
-                  className="inline-flex min-h-11 items-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-11 items-center bg-[#C85A32] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Endgültig löschen
                 </button>

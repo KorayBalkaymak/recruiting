@@ -249,7 +249,7 @@ ${panel.senderName || "CMS Talents"}`
               onChange={(event) => setOfferDetails(event.target.value)}
               placeholder="Angebotsdetails und Konditionen (wird mitgesendet)"
             />
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-[#E4572E]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-[#C85A32]">
               <Paperclip className="h-4 w-4" />
               Anhang hinzufügen
               <input
@@ -321,7 +321,7 @@ ${panel.senderName || "CMS Talents"}`
           {readyToSend ? (
             <Button
               type="button"
-              className="min-h-10 bg-[#E4572E] px-5 text-white hover:bg-[#c94a26] hover:text-white"
+              className="min-h-10 bg-[#C85A32] px-5 text-white hover:bg-[#B04E2B] hover:text-white"
               disabled={isPending}
               onClick={() =>
                 run(
@@ -364,7 +364,7 @@ ${panel.senderName || "CMS Talents"}`
       {variant === "cta" ? (
         <button
           type="button"
-          className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#E4572E]"
+          className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#C85A32]"
           onClick={openWindow}
         >
           Angebot per Mail senden
@@ -373,7 +373,7 @@ ${panel.senderName || "CMS Talents"}`
         <section className="crm-panel overflow-hidden">
           <div className="flex flex-col gap-3 bg-[#F7F4EE] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">
                 Angebot per Mail senden
               </p>
               <h2 className="mt-1 text-base font-semibold text-ink">Nachricht an die Anfrage</h2>

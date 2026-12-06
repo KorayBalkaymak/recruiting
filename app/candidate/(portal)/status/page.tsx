@@ -22,7 +22,7 @@ export default async function CandidateStatusPage({
     <div className="flex flex-col gap-6">
       <SubmitSuccessToast show={searchParams.sent === "1"} />
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#E4572E]">Prüfung</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#C85A32]">Prüfung</p>
         <h1 className="mt-2 font-heading text-[1.85rem] font-normal tracking-tight text-[#0A111B]">
           Aktueller Stand
         </h1>
@@ -32,12 +32,12 @@ export default async function CandidateStatusPage({
       </div>
 
       <div className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] p-6 text-white">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">Aktuell</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#C85A32]">Aktuell</p>
         <p className="mt-2 font-heading text-[1.75rem] font-normal tracking-tight">
           {profile ? portalStatusLabels[profile.status] : "Unbekannt"}
         </p>
         {profile?.reviewNote ? (
-          <p className="mt-4 border-l-2 border-[#E4572E] pl-4 text-sm leading-6 text-white/80">
+          <p className="mt-4 border-l-2 border-[#C85A32] pl-4 text-sm leading-6 text-white/80">
             {profile.reviewNote}
           </p>
         ) : null}

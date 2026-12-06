@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   },
   headerBar: {
     height: 4,
-    backgroundColor: "#E4572E",
+    backgroundColor: "#C85A32",
     marginBottom: 24,
   },
   title: {
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     fontWeight: 600,
     marginTop: 16,
     marginBottom: 6,
-    color: "#E4572E",
+    color: "#C85A32",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   chip: {
-    backgroundColor: "#FDE8E1",
-    color: "#E4572E",
+    backgroundColor: "#F0E4DC",
+    color: "#C85A32",
     fontSize: 9,
     paddingHorizontal: 8,
     paddingVertical: 3,

@@ -76,7 +76,7 @@ export function CreateCandidateForm() {
             type="date"
             value={availabilityDate}
             onChange={(event) => setAvailabilityDate(event.target.value)}
-            className="h-11 border border-[#E8E4DC] bg-white px-3 text-sm text-[#0A111B] outline-none focus:border-[#E4572E]"
+            className="h-11 border border-[#E8E4DC] bg-white px-3 text-sm text-[#0A111B] outline-none focus:border-[#C85A32]"
           />
         </label>
       </div>
@@ -86,7 +86,7 @@ export function CreateCandidateForm() {
           value={summary}
           onChange={(event) => setSummary(event.target.value)}
           rows={4}
-          className="border border-[#E8E4DC] bg-white px-3 py-2 text-sm text-[#0A111B] outline-none focus:border-[#E4572E]"
+          className="border border-[#E8E4DC] bg-white px-3 py-2 text-sm text-[#0A111B] outline-none focus:border-[#C85A32]"
         />
       </label>
 
@@ -102,7 +102,7 @@ export function CreateCandidateForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-11 w-fit items-center bg-[#E4572E] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+        className="inline-flex min-h-11 w-fit items-center bg-[#C85A32] px-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-[#B04E2B] disabled:opacity-50"
       >
         {pending ? "Wird angelegt…" : "Kandidat anlegen"}
       </button>
@@ -136,7 +136,7 @@ function Field({
         value={value}
         required={required}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 border border-[#E8E4DC] bg-white px-3 text-sm text-[#0A111B] outline-none focus:border-[#E4572E]"
+        className="h-11 border border-[#E8E4DC] bg-white px-3 text-sm text-[#0A111B] outline-none focus:border-[#C85A32]"
       />
       {hint ? <span className="text-xs text-[#0A111B]/45">{hint}</span> : null}
     </label>
