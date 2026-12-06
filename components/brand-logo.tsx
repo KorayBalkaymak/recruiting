@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export function BrandLogo({
@@ -9,13 +8,16 @@ export function BrandLogo({
   onDark?: boolean;
 }) {
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={onDark ? "/cms-talents-logo-on-dark.png" : "/cms-talents-logo.png"}
       alt="CMS Talents"
-      width={1024}
-      height={682}
-      className={cn("h-20 w-auto max-w-full object-contain sm:h-24", className)}
-      priority
+      width={500}
+      height={244}
+      className={cn(
+        "h-20 w-auto max-w-full border-0 bg-transparent object-contain shadow-none outline-none sm:h-24",
+        className
+      )}
     />
   );
 }
