@@ -39,7 +39,7 @@ export default async function CandidatePortalLayout({
   return (
     <div className="min-h-screen bg-white">
       <header className="bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-5 py-5">
+        <div className="mx-auto flex h-[4.5rem] max-w-5xl items-center justify-between gap-4 overflow-visible px-5">
           <Link href="/candidate/dashboard" className="flex items-center">
             <BrandLogo onDark className="h-[4.75rem] w-auto sm:h-24" />
           </Link>

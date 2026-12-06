@@ -49,7 +49,7 @@ export function MarketingAuthShell({
   return (
     <div className="landing-shell landing-hero min-h-screen">
       <header className="landing-header">
-        <div className="landing-wrap flex h-[6.5rem] items-center justify-between sm:h-28">
+        <div className="landing-wrap flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center">
             <BrandLogo className="h-[4.75rem] w-auto sm:h-24" />
           </Link>
