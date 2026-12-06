@@ -194,13 +194,6 @@ function FullInterestProfile({ profile }: { profile: OfferInterestProfile }) {
         >
           CRM-Profil
         </Link>
-        <Link
-          href={`/kandidaten/${profile.id}/pdf`}
-          target="_blank"
-          className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/40 hover:text-white"
-        >
-          Exposé PDF
-        </Link>
       </div>
     </div>
   );
