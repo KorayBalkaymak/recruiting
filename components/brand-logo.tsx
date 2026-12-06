@@ -14,7 +14,7 @@ export function BrandLogo({
       alt="CMS Talents"
       width={1024}
       height={682}
-      className={cn("h-9 w-auto", className)}
+      className={cn("h-20 w-auto max-w-full object-contain sm:h-24", className)}
       priority
     />
   );

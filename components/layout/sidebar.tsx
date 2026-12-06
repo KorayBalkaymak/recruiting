@@ -51,9 +51,9 @@ export function Sidebar({
         open ? "translate-x-0" : "-translate-x-full"
       )}
     >
-      <div className="flex h-16 shrink-0 items-center gap-3 px-5 md:h-[4.25rem]">
+      <div className="flex shrink-0 items-center gap-3 px-4 py-5 md:px-5">
         <div className="min-w-0 flex-1">
-          <BrandLogo onDark className="h-10 w-auto" />
+          <BrandLogo onDark className="h-[4.75rem] w-auto max-w-full" />
         </div>
         <button
           type="button"

@@ -49,9 +49,9 @@ export function MarketingAuthShell({
   return (
     <div className="landing-shell landing-hero min-h-screen">
       <header className="landing-header">
-        <div className="landing-wrap flex h-16 items-center justify-between">
+        <div className="landing-wrap flex h-[6.5rem] items-center justify-between sm:h-28">
           <Link href="/" className="flex items-center">
-            <BrandLogo className="h-9 w-auto" />
+            <BrandLogo className="h-[4.75rem] w-auto sm:h-24" />
           </Link>
           <Link href="/login" className="text-[13px] text-ink-muted transition-colors hover:text-navy">
             Recruiter anmelden

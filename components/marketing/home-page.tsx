@@ -13,9 +13,9 @@ export function HomePage() {
   return (
     <div className="landing-shell min-h-screen">
       <header className="landing-header landing-on-light">
-        <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
+        <div className="landing-wrap flex h-[6.5rem] items-center justify-between sm:h-28">
           <Link href="/" className="flex items-center">
-            <BrandLogo className="h-10 w-auto" />
+            <BrandLogo className="h-[4.75rem] w-auto sm:h-24" />
           </Link>
           <Link href="/login" className="text-[13px] text-ink-muted transition-colors hover:text-navy">
             Recruiter anmelden
