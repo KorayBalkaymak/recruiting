@@ -276,29 +276,29 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
         <InterestProfiles profiles={panel.interestProfiles} />
       </header>
 
-      <div className="flex flex-1 flex-col bg-[#F7F4EE]">
+      <div className="flex flex-1 flex-col bg-[#C85A32] text-white">
         <section className="px-5 py-6 sm:px-7 sm:py-7">
-          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#E4572E]">Angebotsschreiben</p>
-          <p className="mt-4 text-[15px] tracking-[-0.02em] text-[#0A111B]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-white/55">Angebotsschreiben</p>
+          <p className="mt-4 text-[15px] tracking-[-0.02em] text-white">
             {email.recipientName || "Empfänger"}
           </p>
-          <p className="mt-1 break-all text-sm text-[#0A111B]/45">{email.recipientEmail}</p>
+          <p className="mt-1 break-all text-sm text-white/60">{email.recipientEmail}</p>
           {email.offerDetails ? (
-            <p className="mt-5 whitespace-pre-wrap border-t border-[#0A111B]/10 pt-5 text-sm leading-7 text-[#0A111B]/80">
+            <p className="mt-5 whitespace-pre-wrap border-t border-white/15 pt-5 text-sm leading-7 text-white/90">
               {email.offerDetails}
             </p>
           ) : null}
-          <div className="mt-5 max-h-56 overflow-y-auto border-t border-[#0A111B]/10 pt-5">
-            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#0A111B]/80">{email.body}</p>
+          <div className="mt-5 max-h-56 overflow-y-auto border-t border-white/15 pt-5">
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-white/90">{email.body}</p>
           </div>
           {email.attachments.length > 0 ? (
-            <p className="mt-5 text-xs leading-5 text-[#0A111B]/45">
+            <p className="mt-5 text-xs leading-5 text-white/55">
               {email.attachments.map((attachment) => attachment.fileName).join(" · ")}
             </p>
           ) : null}
         </section>
 
-        <section className="mt-auto bg-[linear-gradient(165deg,#0a131c_0%,#102230_55%,#1c3d50_100%)] px-5 py-6 text-white sm:px-7">
+        <section className="mt-auto border-t border-white/15 px-5 py-6 sm:px-7">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Track
               title="KAM"
@@ -317,15 +317,15 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
           </div>
 
           {canDecide ? (
-            <div className="mt-6 border-t border-white/10 pt-5">
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/35">Entscheidung</p>
+            <div className="mt-6 border-t border-white/15 pt-5">
+              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/55">Entscheidung</p>
               <textarea
-                className="mt-3 min-h-[4.5rem] w-full resize-y border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-white/30 focus:border-[#E4572E]/70"
+                className="mt-3 min-h-[4.5rem] w-full resize-y border border-white/20 bg-[#0a131c]/10 px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-white/45 focus:border-white/50"
                 placeholder="Begründung bei Ablehnung"
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.target.value)}
               />
-              {error ? <p className="mt-2 text-sm text-red-300">{error}</p> : null}
+              {error ? <p className="mt-2 text-sm text-white">{error}</p> : null}
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 {panel.canDecideKam && email.kam.status === "pending" ? (
                   <>
@@ -333,7 +333,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
                       type="button"
                       disabled={isPending}
                       onClick={() => decide("kam", "approved")}
-                      className="inline-flex h-11 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+                      className="inline-flex h-11 items-center justify-center bg-[#0a131c] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#102230] disabled:opacity-50"
                     >
                       Freigeben
                     </button>
@@ -341,7 +341,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
                       type="button"
                       disabled={isPending}
                       onClick={() => decide("kam", "rejected")}
-                      className="inline-flex h-11 items-center justify-center border border-white/15 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/80 hover:bg-white/5 disabled:opacity-50"
+                      className="inline-flex h-11 items-center justify-center border border-white/35 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-white/10 disabled:opacity-50"
                     >
                       Ablehnen
                     </button>
@@ -353,7 +353,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
                       type="button"
                       disabled={isPending}
                       onClick={() => decide("geschaeftsleitung", "approved")}
-                      className="inline-flex h-11 items-center justify-center bg-[#E4572E] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#c94a26] disabled:opacity-50"
+                      className="inline-flex h-11 items-center justify-center bg-[#0a131c] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#102230] disabled:opacity-50"
                     >
                       Freigeben
                     </button>
@@ -361,7 +361,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
                       type="button"
                       disabled={isPending}
                       onClick={() => decide("geschaeftsleitung", "rejected")}
-                      className="inline-flex h-11 items-center justify-center border border-white/15 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white/80 hover:bg-white/5 disabled:opacity-50"
+                      className="inline-flex h-11 items-center justify-center border border-white/35 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-white/10 disabled:opacity-50"
                     >
                       Ablehnen
                     </button>
@@ -370,7 +370,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
               </div>
             </div>
           ) : (
-            <p className="mt-6 border-t border-white/10 pt-5 text-sm text-white/40">
+            <p className="mt-6 border-t border-white/15 pt-5 text-sm text-white/70">
               Ihre Entscheidung zu dieser Version liegt vor.
             </p>
           )}
@@ -378,7 +378,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
           {panel.companyId ? (
             <Link
               href={`/kunden/${panel.companyId}`}
-              className="mt-6 inline-flex text-[11px] font-medium uppercase tracking-[0.16em] text-white/40 hover:text-[#E4572E]"
+              className="mt-6 inline-flex text-[11px] font-medium uppercase tracking-[0.16em] text-white/70 hover:text-white"
             >
               Zur Anfrage
             </Link>
