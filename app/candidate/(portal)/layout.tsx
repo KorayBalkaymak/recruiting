@@ -38,13 +38,13 @@ export default async function CandidatePortalLayout({
 
   return (
     <div className="min-h-screen bg-white">
-      <header className="bg-[#C85A32] text-white">
+      <header className="border-b border-[#E8E4DC] bg-[#F7F4EE] text-[#0A111B]">
         <div className="mx-auto flex h-[4.5rem] max-w-5xl items-center justify-between gap-4 overflow-visible px-5">
           <Link href="/candidate/dashboard" className="flex items-center">
             <BrandLogo />
           </Link>
           <div className="flex flex-wrap items-center gap-6">
-            <p className="hidden text-[12px] text-white/55 sm:block">{candidate.fullName}</p>
+            <p className="hidden text-[12px] text-[#0A111B]/50 sm:block">{candidate.fullName}</p>
             <CandidatePortalNav />
           </div>
         </div>

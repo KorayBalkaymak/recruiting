@@ -25,12 +25,12 @@ export function CandidatePortalNav() {
             href={link.href}
             className={cn(
               "relative px-3 py-2 text-[13px] tracking-wide transition-colors",
-              active ? "font-medium text-white" : "text-white/55 hover:text-white"
+              active ? "font-medium text-[#0A111B]" : "text-[#0A111B]/50 hover:text-[#0A111B]"
             )}
           >
             {link.label}
             {active ? (
-              <span className="absolute inset-x-3 -bottom-px h-px bg-white" />
+              <span className="absolute inset-x-3 -bottom-px h-px bg-[#C85A32]" />
             ) : null}
           </Link>
         );
@@ -38,7 +38,7 @@ export function CandidatePortalNav() {
       <form action={candidateLogoutAction}>
         <button
           type="submit"
-          className="px-3 py-2 text-[13px] text-white/45 transition-colors hover:text-white"
+          className="px-3 py-2 text-[13px] text-[#0A111B]/40 transition-colors hover:text-[#0A111B]"
         >
           Abmelden
         </button>
