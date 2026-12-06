@@ -28,13 +28,12 @@ async function getOpenRequestsCount() {
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const candidate = await getSessionCandidate();
-  if (candidate) {
-    redirect("/candidate/dashboard");
-  }
-
   const staff = await getSessionStaff();
   if (!staff) {
+    const candidate = await getSessionCandidate();
+    if (candidate) {
+      redirect("/candidate/dashboard");
+    }
     redirect("/login");
   }
 

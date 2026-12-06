@@ -159,10 +159,10 @@ describe("route access decisions (BA4.2)", () => {
       decideRouteAccess({ pathname: "/candidate/verify-email", principal: "candidate" }).action,
       "allow"
     );
-    assert.deepEqual(decideRouteAccess({ pathname: "/login", principal: "candidate" }), {
-      action: "redirect",
-      location: "/candidate/dashboard",
-    });
+    assert.equal(
+      decideRouteAccess({ pathname: "/login", principal: "candidate" }).action,
+      "allow"
+    );
     assert.equal(
       decideRouteAccess({ pathname: "/candidate/login", principal: "staff" }).action,
       "allow"

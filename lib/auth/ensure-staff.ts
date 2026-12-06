@@ -70,7 +70,7 @@ export async function ensureStaffCredential(input: {
   await syncAuthUserRole(profile.id, input.role);
   await db
     .update(authUser)
-    .set({ name, emailVerified: true, updatedAt: new Date() })
+    .set({ name, email: email, emailVerified: true, role: input.role, updatedAt: new Date() })
     .where(eq(authUser.id, profile.id));
 
   const hashed = await hashPassword(password);

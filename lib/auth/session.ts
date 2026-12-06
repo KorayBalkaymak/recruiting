@@ -14,7 +14,7 @@ import { verifyDemoCandidateSessionToken } from "@/lib/demo/candidate-session";
 import { verifyDemoStaffSessionToken } from "@/lib/demo/staff-session";
 import { findDemoCandidateByAccountId } from "@/lib/demo/candidate-accounts";
 import { findDemoUserById } from "@/lib/demo/store";
-import { getAuth } from "./auth";
+import { getAuth, syncAuthUserRole } from "./auth";
 import { ensureCandidatePortalRows } from "./ensure-candidate-portal";
 import {
   CANDIDATE_ROLE,
@@ -23,6 +23,27 @@ import {
   type CandidateUser,
   type StaffUser,
 } from "./roles";
+
+async function loadStaffProfile(userId: string): Promise<StaffUser | null> {
+  const [profile] = await getDb()
+    .select({
+      id: profiles.id,
+      email: profiles.email,
+      fullName: profiles.fullName,
+      role: profiles.role,
+    })
+    .from(profiles)
+    .where(eq(profiles.id, userId))
+    .limit(1);
+
+  if (!profile || !isInternalRole(profile.role)) return null;
+  return {
+    id: profile.id,
+    email: profile.email,
+    fullName: profile.fullName,
+    role: profile.role,
+  };
+}
 
 export async function getSessionStaff(): Promise<StaffUser | null> {
   if (isDemoMode()) {
@@ -43,27 +64,11 @@ export async function getSessionStaff(): Promise<StaffUser | null> {
     headers: headers(),
   });
   if (!session?.user) return null;
-  if (isCandidateRole(session.user.role)) return null;
-
-  const [profile] = await getDb()
-    .select({
-      id: profiles.id,
-      email: profiles.email,
-      fullName: profiles.fullName,
-      role: profiles.role,
-    })
-    .from(profiles)
-    .where(eq(profiles.id, session.user.id))
-    .limit(1);
-
-  if (!profile || !isInternalRole(profile.role)) return null;
-
-  return {
-    id: profile.id,
-    email: profile.email,
-    fullName: profile.fullName,
-    role: profile.role,
-  };
+  const staff = await loadStaffProfile(session.user.id);
+  if (staff && session.user.role !== staff.role) {
+    await syncAuthUserRole(staff.id, staff.role).catch(() => undefined);
+  }
+  return staff;
 }
 
 export type CandidatePortalAccess =
@@ -95,6 +100,7 @@ export async function resolveCandidatePortalAccess(): Promise<CandidatePortalAcc
     headers: headers(),
   });
   if (!session?.user) return { status: "none" };
+  if (await loadStaffProfile(session.user.id)) return { status: "none" };
   if (!isCandidateRole(session.user.role)) return { status: "none" };
   if (session.user.emailVerified !== true) return { status: "unverified" };
 

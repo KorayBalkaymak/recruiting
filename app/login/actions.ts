@@ -45,9 +45,16 @@ export async function loginAction(formData: FormData) {
     console.info(
       `[auth] staff login db ${formatDatabaseUrlDiagnosis(diagnoseConfiguredDatabaseUrl())} vercel=${process.env.VERCEL ?? "0"} env=${process.env.VERCEL_ENV ?? "n/a"}`
     );
-    await getAuth().api.signInEmail({
+    const auth = getAuth();
+    const requestHeaders = headers();
+    try {
+      await auth.api.signOut({ headers: requestHeaders });
+    } catch {
+      // No existing session is fine.
+    }
+    await auth.api.signInEmail({
       body: { email: email.toLowerCase(), password },
-      headers: headers(),
+      headers: requestHeaders,
     });
   } catch (error) {
     const { summarizeDbError } = await import("@/lib/db/database-url");

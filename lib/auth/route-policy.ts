@@ -122,9 +122,6 @@ export function decideRouteAccess(input: {
       if (input.pathname.startsWith("/login/set-password")) return { action: "allow" };
       return { action: "redirect", location: STAFF_HOME };
     }
-    if (input.principal === "candidate") {
-      return { action: "redirect", location: "/candidate/dashboard" };
-    }
     return { action: "allow" };
   }
 

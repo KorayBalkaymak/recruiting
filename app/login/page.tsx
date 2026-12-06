@@ -20,8 +20,8 @@ export default function LoginPage({
     <MarketingAuthShell
       audience="recruiter"
       kicker="Intern"
-      title="Recruiter-Anmeldung"
-      description="Zugang zum CMS-Arbeitsbereich: Kunden, Vakanzen, Pipeline und Portal-Prüfungen. Nur für das interne Team."
+      title="Team-Anmeldung"
+      description="Zugang für Recruiter, KAM und Geschäftsleitung: Kunden, Vakanzen, Pipeline und Freigaben."
     >
       {searchParams.message ? <AuthAlert tone="ok">{searchParams.message}</AuthAlert> : null}
       {searchParams.error ? <AuthAlert tone="error">{searchParams.error}</AuthAlert> : null}
