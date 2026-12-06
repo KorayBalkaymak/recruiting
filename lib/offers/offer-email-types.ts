@@ -37,6 +37,18 @@ export type OfferEmailPanelView = {
   senderName: string;
   senderEmail: string;
   candidates: Array<{ id: string; label: string }>;
+  interestProfiles: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    title: string | null;
+    location: string | null;
+    hourlyRateNet: number | null;
+    availabilityDate: string | null;
+    summary: string | null;
+    skills: string[];
+    linkedToOffer: boolean;
+  }>;
   calculations: Array<{ id: string; label: string }>;
   email: OfferEmailRecord | null;
   lifecycle: OfferEmailLifecycle;

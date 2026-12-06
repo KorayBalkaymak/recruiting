@@ -11,7 +11,7 @@ import {
   OFFER_EMAIL_LIFECYCLE_LABELS,
 } from "@/lib/offers/email-approval";
 import type { OfferEmailPanelView } from "@/lib/offers/offer-email-types";
-import { formatDateTime } from "@/lib/utils";
+import { formatCurrency, formatDate, formatDateTime, initials } from "@/lib/utils";
 
 function Track({
   title,
@@ -45,6 +45,84 @@ function Track({
         <p className="mt-2 text-xs leading-5 text-red-700">{reason}</p>
       ) : null}
     </div>
+  );
+}
+
+function InterestProfiles({
+  profiles,
+}: {
+  profiles: OfferEmailPanelView["interestProfiles"];
+}) {
+  return (
+    <section className="border border-[#E4572E]/30 bg-[#F7F4EE]">
+      <div className="border-b border-[#E4572E]/25 px-3 py-2 sm:px-4">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#E4572E]">
+          Profil mit Interesse
+        </p>
+        <p className="mt-1 text-xs leading-5 text-ink-muted">
+          Getrennt vom Angebotstext: hier sehen KAM und Geschäftsleitung, um welches Kandidatenprofil es geht.
+        </p>
+      </div>
+      {profiles.length === 0 ? (
+        <p className="px-3 py-3 text-sm text-ink-muted sm:px-4">Kein Kandidatenprofil verknüpft.</p>
+      ) : (
+        <ul className="divide-y divide-[#E8E4DC]">
+          {profiles.map((profile) => {
+            const name = `${profile.firstName} ${profile.lastName}`.trim() || "Kandidat";
+            return (
+              <li
+                key={profile.id}
+                className={
+                  profile.linkedToOffer
+                    ? "border-l-4 border-l-[#E4572E] bg-white px-3 py-3 sm:px-4"
+                    : "border-l-4 border-l-[#C9C2B6] bg-white/70 px-3 py-3 sm:px-4"
+                }
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#0A111B] text-[11px] font-semibold text-white">
+                    {initials(profile.firstName, profile.lastName) || "K"}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="break-words text-sm font-semibold text-ink">{name}</p>
+                      {profile.linkedToOffer ? (
+                        <Badge variant="brand">Angebot gilt für dieses Profil</Badge>
+                      ) : (
+                        <Badge variant="neutral">Kundeninteresse</Badge>
+                      )}
+                    </div>
+                    {profile.title ? (
+                      <p className="mt-1 break-words text-sm leading-5 text-ink">{profile.title}</p>
+                    ) : null}
+                    <p className="mt-1 break-words text-xs leading-5 text-ink-muted">
+                      {profile.location || "Ort offen"}
+                      {" · "}
+                      {formatCurrency(profile.hourlyRateNet)}
+                      {" · verfügbar "}
+                      {formatDate(profile.availabilityDate)}
+                    </p>
+                    {profile.summary ? (
+                      <p className="mt-2 text-sm leading-6 text-ink">{profile.summary}</p>
+                    ) : null}
+                    {profile.skills.length > 0 ? (
+                      <p className="mt-2 break-words text-xs leading-5 text-ink-muted">
+                        {profile.skills.slice(0, 8).join(" · ")}
+                      </p>
+                    ) : null}
+                    <Link
+                      href={`/kandidaten/${profile.id}`}
+                      className="mt-2 inline-block text-xs font-medium text-[#E4572E] underline-offset-2 hover:underline"
+                    >
+                      Vollständiges Profil öffnen
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -87,6 +165,8 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
+        <InterestProfiles profiles={panel.interestProfiles} />
+
         <dl className="grid gap-3 text-sm">
           <div>
             <dt className="text-[11px] uppercase tracking-[0.12em] text-ink-muted">Empfänger</dt>

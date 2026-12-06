@@ -207,8 +207,37 @@ type VacancyContext = {
   contactName: string;
   contactEmail: string;
   candidates: Array<{ id: string; label: string }>;
+  interestProfiles: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    title: string | null;
+    location: string | null;
+    hourlyRateNet: number | null;
+    availabilityDate: string | null;
+    summary: string | null;
+    skills: string[];
+  }>;
   calculations: Array<{ id: string; label: string }>;
 };
+
+function profileExtras(raw: unknown): { summary: string | null; skills: string[] } {
+  const payload = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const summary = typeof payload.summary === "string" && payload.summary.trim() ? payload.summary.trim() : null;
+  const skills = Array.isArray(payload.qualifications)
+    ? payload.qualifications.filter((item): item is string => typeof item === "string" && Boolean(item.trim()))
+    : [];
+  return { summary, skills };
+}
+
+function rateFrom(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
 
 function recordFromDemo(row: Record<string, unknown>, names: Record<string, string>): OfferEmailRecord {
   return {
@@ -310,6 +339,16 @@ async function loadDemoContext(vacancyId: string): Promise<VacancyContext> {
       id: String(row.id),
       label: `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim(),
     })),
+    interestProfiles: candidateRows.map((row) => ({
+      id: String(row.id),
+      firstName: String(row.first_name ?? ""),
+      lastName: String(row.last_name ?? ""),
+      title: (row.anonymized_title as string | null) ?? null,
+      location: (row.location as string | null) ?? null,
+      hourlyRateNet: rateFrom(row.hourly_rate_net),
+      availabilityDate: (row.availability_date as string | null) ?? null,
+      ...profileExtras(row.anonymized_profile),
+    })),
     calculations: calculations.map((row) => ({
       id: String(row.id),
       label: `${row.recommended_hourly_rate ?? "–"} ${row.currency ?? "EUR"}/Std.`,
@@ -342,6 +381,11 @@ async function loadLiveContext(vacancyId: string): Promise<VacancyContext> {
       id: candidates.id,
       firstName: candidates.firstName,
       lastName: candidates.lastName,
+      title: candidates.anonymizedTitle,
+      location: candidates.location,
+      hourlyRateNet: candidates.hourlyRateNet,
+      availabilityDate: candidates.availabilityDate,
+      anonymizedProfile: candidates.anonymizedProfile,
     })
     .from(candidates)
     .innerJoin(vacancySubmissions, eq(vacancySubmissions.candidateId, candidates.id))
@@ -375,6 +419,16 @@ async function loadLiveContext(vacancyId: string): Promise<VacancyContext> {
     candidates: submissionCandidates.map((item) => ({
       id: item.id,
       label: `${item.firstName} ${item.lastName}`.trim(),
+    })),
+    interestProfiles: submissionCandidates.map((item) => ({
+      id: item.id,
+      firstName: item.firstName,
+      lastName: item.lastName,
+      title: item.title,
+      location: item.location,
+      hourlyRateNet: rateFrom(item.hourlyRateNet),
+      availabilityDate: item.availabilityDate,
+      ...profileExtras(item.anonymizedProfile),
     })),
     calculations: calcs.map((item) => ({
       id: item.id,
@@ -676,6 +730,16 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
     senderName: staff.fullName,
     senderEmail: staff.email,
     candidates: ctx.candidates,
+    interestProfiles: [...ctx.interestProfiles]
+      .sort((left, right) => {
+        const leftLinked = Number(Boolean(email?.candidateId && email.candidateId === left.id));
+        const rightLinked = Number(Boolean(email?.candidateId && email.candidateId === right.id));
+        return rightLinked - leftLinked;
+      })
+      .map((profile) => ({
+        ...profile,
+        linkedToOffer: Boolean(email?.candidateId && email.candidateId === profile.id),
+      })),
     calculations: ctx.calculations,
     email,
     lifecycle,
@@ -691,10 +755,63 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
   };
 }
 
+async function attachLinkedProfile(ctx: VacancyContext, candidateId: string | null): Promise<VacancyContext> {
+  if (!candidateId || ctx.interestProfiles.some((profile) => profile.id === candidateId)) return ctx;
+  if (isDemoMode()) {
+    const row = getDemoStore().candidates.find((item) => String(item.id) === candidateId);
+    if (!row) return ctx;
+    const extra = {
+      id: String(row.id),
+      firstName: String(row.first_name ?? ""),
+      lastName: String(row.last_name ?? ""),
+      title: (row.anonymized_title as string | null) ?? null,
+      location: (row.location as string | null) ?? null,
+      hourlyRateNet: rateFrom(row.hourly_rate_net),
+      availabilityDate: (row.availability_date as string | null) ?? null,
+      ...profileExtras(row.anonymized_profile),
+    };
+    return {
+      ...ctx,
+      candidates: [{ id: extra.id, label: `${extra.firstName} ${extra.lastName}`.trim() }, ...ctx.candidates],
+      interestProfiles: [extra, ...ctx.interestProfiles],
+    };
+  }
+  const [row] = await getDb()
+    .select({
+      id: candidates.id,
+      firstName: candidates.firstName,
+      lastName: candidates.lastName,
+      title: candidates.anonymizedTitle,
+      location: candidates.location,
+      hourlyRateNet: candidates.hourlyRateNet,
+      availabilityDate: candidates.availabilityDate,
+      anonymizedProfile: candidates.anonymizedProfile,
+    })
+    .from(candidates)
+    .where(eq(candidates.id, candidateId))
+    .limit(1);
+  if (!row) return ctx;
+  const extra = {
+    id: row.id,
+    firstName: row.firstName,
+    lastName: row.lastName,
+    title: row.title,
+    location: row.location,
+    hourlyRateNet: rateFrom(row.hourlyRateNet),
+    availabilityDate: row.availabilityDate,
+    ...profileExtras(row.anonymizedProfile),
+  };
+  return {
+    ...ctx,
+    candidates: [{ id: extra.id, label: `${extra.firstName} ${extra.lastName}`.trim() }, ...ctx.candidates],
+    interestProfiles: [extra, ...ctx.interestProfiles],
+  };
+}
+
 export async function getOfferEmailPanel(vacancyId: string): Promise<OfferEmailPanelView> {
   const staff = await requireCrmStaff();
-  const ctx = await loadContext(vacancyId);
   const email = (await loadOpenEmail(vacancyId)) ?? (await loadLatestEmail(vacancyId));
+  const ctx = await attachLinkedProfile(await loadContext(vacancyId), email?.candidateId ?? null);
   return panelFrom(staff, ctx, email);
 }
 
@@ -734,8 +851,8 @@ export async function listPendingOfferApprovals(): Promise<OfferEmailPanelView[]
   const unique = [...new Set(ids)];
   const panels = await Promise.all(
     unique.map(async (vacancyId) => {
-      const ctx = await loadContext(vacancyId);
       const email = await loadOpenEmail(vacancyId);
+      const ctx = await attachLinkedProfile(await loadContext(vacancyId), email?.candidateId ?? null);
       return panelFrom(staff, ctx, email);
     })
   );
