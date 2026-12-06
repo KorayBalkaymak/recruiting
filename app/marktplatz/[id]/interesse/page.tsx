@@ -15,7 +15,7 @@ export default async function MarketplaceInterestPage({ params }: { params: { id
       <header className="landing-header landing-on-light">
         <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
           <Link href="/" className="flex items-center">
-            <BrandLogo className="h-[4.75rem] w-auto sm:h-24" />
+            <BrandLogo />
           </Link>
           <Link href="/marktplatz" className="text-[13px] text-ink-muted hover:text-navy">
             Zurück zum Marktplatz

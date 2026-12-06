@@ -15,7 +15,7 @@ export function BrandLogo({
       width={500}
       height={244}
       className={cn(
-        "h-20 w-auto max-w-full border-0 bg-transparent object-contain shadow-none outline-none sm:h-24",
+        "h-10 w-auto max-w-full border-0 bg-transparent object-contain shadow-none outline-none",
         className
       )}
     />

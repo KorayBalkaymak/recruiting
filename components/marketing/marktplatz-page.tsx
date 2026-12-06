@@ -24,7 +24,7 @@ export async function MarktplatzPage({
       <header className="border-b border-[#E8E4DC] bg-white">
         <div className="landing-wrap flex h-[4.5rem] items-center justify-between">
           <Link href="/" className="flex items-center">
-            <BrandLogo className="h-[4.75rem] w-auto sm:h-24" />
+            <BrandLogo />
           </Link>
           <Link href="/login" className="text-[13px] text-[#0A111B]/55 transition-colors hover:text-[#0A111B]">
             Recruiter anmelden

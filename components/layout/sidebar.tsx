@@ -53,7 +53,7 @@ export function Sidebar({
     >
       <div className="flex h-16 shrink-0 items-center gap-3 overflow-visible px-5 md:h-[4.25rem]">
         <div className="min-w-0 flex-1">
-          <BrandLogo onDark className="h-[4.75rem] w-auto max-w-full" />
+          <BrandLogo onDark />
         </div>
         <button
           type="button"
