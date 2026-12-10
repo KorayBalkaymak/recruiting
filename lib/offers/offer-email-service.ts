@@ -751,12 +751,7 @@ function isOpenApprovalRow(row: {
 function isQueueLifecycle(
   lifecycle: OfferEmailPanelView["lifecycle"]
 ): boolean {
-  return (
-    lifecycle === "pending_approval" ||
-    lifecycle === "kam_approved" ||
-    lifecycle === "gl_approved" ||
-    lifecycle === "fully_approved"
-  );
+  return lifecycle === "pending_approval";
 }
 
 export async function listPendingOfferApprovals(): Promise<OfferEmailPanelView[]> {

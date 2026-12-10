@@ -399,14 +399,13 @@ export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
   return (
     <section className="overflow-hidden border border-[#E8E4DC] bg-white">
       <div className="flex items-center justify-between bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-2.5">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">Freigaben</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">Wartet auf Freigabe</p>
         <p className="text-[11px] text-[#C85A32]">{panels.length} sichtbar</p>
       </div>
       <div className="divide-y divide-[#E8E4DC]">
         {panels.map((panel) => {
           const key = panel.email?.id ?? panel.vacancyId;
           const expanded = openItem === key;
-          const status = OFFER_EMAIL_LIFECYCLE_LABELS[panel.lifecycle];
           return (
             <div key={key} className="bg-white">
               <button
@@ -423,7 +422,7 @@ export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
                   <span className="mt-0.5 block text-xs text-[#0A111B]/50">{panel.vacancyTitle}</span>
                 </span>
                 <span className="shrink-0 pt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#C85A32]">
-                  {status.label}
+                  Offen
                 </span>
               </button>
               {expanded ? (
