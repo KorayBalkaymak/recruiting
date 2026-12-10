@@ -382,20 +382,7 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
   );
 }
 
-const FREIGABE_LANES = [
-  { id: "pending_approval", label: "Wartet auf Freigabe" },
-  { id: "kam_approved", label: "KAM hat freigegeben" },
-  { id: "gl_approved", label: "Geschäftsleitung hat freigegeben" },
-  { id: "fully_approved", label: "Final freigegeben" },
-] as const;
-
 export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
-  const lanes = FREIGABE_LANES.map((lane) => ({
-    ...lane,
-    items: panels.filter((panel) => panel.lifecycle === lane.id),
-  }));
-  const firstOpen = lanes.find((lane) => lane.items.length > 0)?.id ?? null;
-  const [openLane, setOpenLane] = useState<string | null>(firstOpen);
   const [openItem, setOpenItem] = useState<string | null>(null);
 
   if (panels.length === 0) {
@@ -410,68 +397,44 @@ export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
   }
 
   return (
-    <div className="overflow-hidden border border-[#E8E4DC] bg-white">
-      {lanes.map((lane) => {
-        const open = openLane === lane.id;
-        return (
-          <section key={lane.id} className="border-b border-[#E8E4DC] last:border-b-0">
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => {
-                setOpenLane(open ? null : lane.id);
-                setOpenItem(null);
-              }}
-              className="flex w-full items-center justify-between bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-2.5 text-left"
-            >
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">{lane.label}</p>
-              <p className="text-[11px] text-[#C85A32]">{lane.items.length} sichtbar</p>
-            </button>
-            {open ? (
-              lane.items.length === 0 ? (
-                <div className="px-5 py-12 text-center">
-                  <p className="text-sm font-medium text-[#0A111B]">Keine Einträge in dieser Spalte</p>
-                  <p className="mt-1 text-sm text-[#0A111B]/55">Freigaben mit diesem Status erscheinen hier.</p>
+    <section className="overflow-hidden border border-[#E8E4DC] bg-white">
+      <div className="flex items-center justify-between bg-[linear-gradient(165deg,#0a131c_0%,#102230_48%,#1c3d50_100%)] px-4 py-2.5">
+        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white">Freigaben</p>
+        <p className="text-[11px] text-[#C85A32]">{panels.length} sichtbar</p>
+      </div>
+      <div className="divide-y divide-[#E8E4DC]">
+        {panels.map((panel) => {
+          const key = panel.email?.id ?? panel.vacancyId;
+          const expanded = openItem === key;
+          const status = OFFER_EMAIL_LIFECYCLE_LABELS[panel.lifecycle];
+          return (
+            <div key={key} className="bg-white">
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setOpenItem(expanded ? null : key)}
+                className="flex w-full items-start justify-between gap-4 px-5 py-3 text-left hover:bg-[#F7F4EE]"
+              >
+                <span className="min-w-0">
+                  <span className="block font-medium text-[#0A111B]">{panel.companyName || "Unternehmen"}</span>
+                  <span className="mt-0.5 block truncate text-sm text-[#0A111B]/70">
+                    {panel.email?.subject || panel.vacancyTitle}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[#0A111B]/50">{panel.vacancyTitle}</span>
+                </span>
+                <span className="shrink-0 pt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#C85A32]">
+                  {status.label}
+                </span>
+              </button>
+              {expanded ? (
+                <div className="border-t border-[#E8E4DC] bg-[#F7F4EE] p-4 sm:p-5">
+                  <ApprovalCard panel={panel} />
                 </div>
-              ) : (
-                <div className="divide-y divide-[#E8E4DC]">
-                  {lane.items.map((panel) => {
-                    const key = panel.email?.id ?? panel.vacancyId;
-                    const expanded = openItem === key;
-                    const status = OFFER_EMAIL_LIFECYCLE_LABELS[panel.lifecycle];
-                    return (
-                      <div key={key} className="bg-white">
-                        <button
-                          type="button"
-                          aria-expanded={expanded}
-                          onClick={() => setOpenItem(expanded ? null : key)}
-                          className="flex w-full items-start justify-between gap-4 px-5 py-3 text-left hover:bg-[#F7F4EE]"
-                        >
-                          <span className="min-w-0">
-                            <span className="block font-medium text-[#0A111B]">{panel.companyName || "Unternehmen"}</span>
-                            <span className="mt-0.5 block truncate text-sm text-[#0A111B]/70">
-                              {panel.email?.subject || panel.vacancyTitle}
-                            </span>
-                            <span className="mt-0.5 block text-xs text-[#0A111B]/50">{panel.vacancyTitle}</span>
-                          </span>
-                          <span className="shrink-0 pt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#C85A32]">
-                            {status.label}
-                          </span>
-                        </button>
-                        {expanded ? (
-                          <div className="border-t border-[#E8E4DC] bg-[#F7F4EE] p-4 sm:p-5">
-                            <ApprovalCard panel={panel} />
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              )
-            ) : null}
-          </section>
-        );
-      })}
-    </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHash, randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import type { StaffUser } from "@/lib/auth/roles";
 import { getDb } from "@/lib/db";
@@ -748,47 +748,67 @@ function isOpenApprovalRow(row: {
   return Boolean(row.submitted_at) && !row.sent_at && row.kam_status !== "rejected" && row.gl_status !== "rejected";
 }
 
+function isQueueLifecycle(
+  lifecycle: OfferEmailPanelView["lifecycle"]
+): boolean {
+  return (
+    lifecycle === "pending_approval" ||
+    lifecycle === "kam_approved" ||
+    lifecycle === "gl_approved" ||
+    lifecycle === "fully_approved"
+  );
+}
+
 export async function listPendingOfferApprovals(): Promise<OfferEmailPanelView[]> {
   const staff = await requireCrmStaff();
-  const ids: string[] = [];
+  const panels: OfferEmailPanelView[] = [];
+
   if (isDemoMode()) {
-    for (const row of getDemoStore().offer_emails) {
-      if (isOpenApprovalRow(row) && typeof row.vacancy_id === "string") ids.push(row.vacancy_id);
+    const store = getDemoStore();
+    const names = Object.fromEntries(store.profiles.map((row) => [String(row.id), String(row.full_name)]));
+    for (const row of store.offer_emails) {
+      if (!isOpenApprovalRow(row) || typeof row.vacancy_id !== "string") continue;
+      const email = recordFromDemo(row, names);
+      try {
+        const ctx = await withInterestProfiles(await loadContext(email.vacancyId), email);
+        const panel = panelFrom(staff, ctx, email);
+        if (panel.email && !panel.email.sentAt && isQueueLifecycle(panel.lifecycle)) panels.push(panel);
+      } catch {
+        continue;
+      }
     }
-  } else {
-    await ensureOfferEmailTables();
-    const rows = await getDb()
-      .select({ vacancyId: offerEmails.vacancyId })
-      .from(offerEmails)
-      .where(
-        and(
-          isNotNull(offerEmails.submittedAt),
-          isNull(offerEmails.sentAt),
-          ne(offerEmails.kamStatus, "rejected"),
-          ne(offerEmails.glStatus, "rejected")
-        )
-      )
-      .orderBy(desc(offerEmails.submittedAt));
-    ids.push(...rows.map((row) => row.vacancyId));
+    return panels;
   }
 
-  const unique = [...new Set(ids)];
-  const panels = await Promise.all(
-    unique.map(async (vacancyId) => {
-      const email = await loadOpenEmail(vacancyId);
-      const ctx = await withInterestProfiles(await loadContext(vacancyId), email);
-      return panelFrom(staff, ctx, email);
+  await ensureOfferEmailTables();
+  const rows = await getDb()
+    .select({
+      email: offerEmails,
+      kamName: profiles.fullName,
     })
-  );
-  return panels.filter(
-    (panel) =>
-      panel.email &&
-      !panel.email.sentAt &&
-      (panel.lifecycle === "pending_approval" ||
-        panel.lifecycle === "kam_approved" ||
-        panel.lifecycle === "gl_approved" ||
-        panel.lifecycle === "fully_approved")
-  );
+    .from(offerEmails)
+    .leftJoin(profiles, eq(profiles.id, offerEmails.kamDecidedBy))
+    .where(
+      and(
+        isNotNull(offerEmails.submittedAt),
+        isNull(offerEmails.sentAt),
+        sql`${offerEmails.kamStatus} is distinct from 'rejected'`,
+        sql`${offerEmails.glStatus} is distinct from 'rejected'`
+      )
+    )
+    .orderBy(desc(offerEmails.submittedAt));
+
+  for (const row of rows) {
+    const email = await hydrateLiveEmail(row.email, row.kamName);
+    try {
+      const ctx = await withInterestProfiles(await loadContext(email.vacancyId), email);
+      const panel = panelFrom(staff, ctx, email);
+      if (panel.email && !panel.email.sentAt && isQueueLifecycle(panel.lifecycle)) panels.push(panel);
+    } catch {
+      continue;
+    }
+  }
+  return panels;
 }
 
 export async function countActionableOfferApprovals(): Promise<number> {
