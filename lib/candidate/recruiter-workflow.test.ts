@@ -192,5 +192,21 @@ describe("candidate claim", () => {
     assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "neu_eingegangen" }), false);
     assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "profil_fertig" }), true);
     assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "in_einreichung" }), true);
+    assert.equal(
+      isCandidateReadyToDispatch({
+        claimedById: "anna",
+        status: "neu_eingegangen",
+        portalStatus: "approved",
+      }),
+      true
+    );
+    assert.equal(
+      isCandidateReadyToDispatch({
+        claimedById: null,
+        status: "inaktiv",
+        portalStatus: "approved",
+      }),
+      false
+    );
   });
 });

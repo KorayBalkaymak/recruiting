@@ -89,15 +89,19 @@ export function firstGivenName(fullName: string) {
 export function candidateDispatchBlockReason(input: {
   claimedById?: string | null;
   status?: string | null;
+  portalStatus?: string | null;
 }): string | null {
+  if (input.status === "inaktiv") {
+    return "Inaktive Kandidaten können nicht versendet werden.";
+  }
+  if (input.portalStatus === "approved") {
+    return null;
+  }
   if (input.claimedById) {
     return "Dieser Kandidat ist noch in Bearbeitung und kann erst nach Abschluss der Bearbeitung versendet werden.";
   }
   if (input.status === "neu_eingegangen" || input.status === "in_bearbeitung") {
     return "Dieser Kandidat ist noch in Bearbeitung. Versand ist erst möglich, wenn das Profil fertig ist.";
-  }
-  if (input.status === "inaktiv") {
-    return "Inaktive Kandidaten können nicht versendet werden.";
   }
   return null;
 }
@@ -105,6 +109,7 @@ export function candidateDispatchBlockReason(input: {
 export function isCandidateReadyToDispatch(input: {
   claimedById?: string | null;
   status?: string | null;
+  portalStatus?: string | null;
 }) {
   return candidateDispatchBlockReason(input) === null;
 }

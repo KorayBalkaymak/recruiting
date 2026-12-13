@@ -1,9 +1,10 @@
-import { and, count, desc, eq, inArray, isNull, ne, notInArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm";
 import { isCandidateReadyToDispatch } from "@/lib/candidate/recruiter-workflow";
 import { createClient } from "@/lib/supabase/server";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import { getDb } from "@/lib/db";
 import {
+  candidatePortalProfiles,
   candidates,
   companies,
   contacts,
@@ -11,6 +12,7 @@ import {
   vacancies,
   vacancySubmissions,
 } from "@/lib/db/schema";
+import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
 import { isDemoMode } from "@/lib/demo/mode";
 import { num, toIso, toIsoRequired } from "@/lib/db/crm";
 import type { VacancyStatus } from "@/types/supabase";
@@ -327,6 +329,7 @@ export async function getCandidatesForMatching(excludeIds: string[]) {
       isCandidateReadyToDispatch({
         claimedById: row.claimed_by_profile_id ?? null,
         status: row.status,
+        portalStatus: getDemoPortalProfile(row.id)?.status ?? null,
       })
     );
   }
@@ -334,12 +337,23 @@ export async function getCandidatesForMatching(excludeIds: string[]) {
   const db = getDb();
   const { candidatesHaveClaimColumns } = await import("@/lib/db/candidate-schema-compat");
   const hasClaim = await candidatesHaveClaimColumns();
-  const filters = [
-    ne(candidates.status, "inaktiv"),
-    ne(candidates.status, "neu_eingegangen"),
-    ne(candidates.status, "in_bearbeitung"),
-  ];
-  if (hasClaim) filters.push(isNull(candidates.claimedByProfileId));
+  const readyFilter = hasClaim
+    ? or(
+        eq(candidatePortalProfiles.status, "approved"),
+        and(
+          ne(candidates.status, "neu_eingegangen"),
+          ne(candidates.status, "in_bearbeitung"),
+          isNull(candidates.claimedByProfileId)
+        )
+      )!
+    : or(
+        eq(candidatePortalProfiles.status, "approved"),
+        and(
+          ne(candidates.status, "neu_eingegangen"),
+          ne(candidates.status, "in_bearbeitung")
+        )
+      )!;
+  const filters = [ne(candidates.status, "inaktiv"), readyFilter];
   if (excludeIds.length > 0) filters.push(notInArray(candidates.id, excludeIds));
   const rows = await db
     .select({
@@ -352,6 +366,7 @@ export async function getCandidatesForMatching(excludeIds: string[]) {
       location: candidates.location,
     })
     .from(candidates)
+    .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
     .where(and(...filters))
     .orderBy(desc(candidates.updatedAt))
     .limit(50);

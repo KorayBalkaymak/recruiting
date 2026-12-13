@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { insertActivityLog, toIso, toIsoRequired } from "@/lib/db/crm";
 import { ensureOfferEmailTables } from "@/lib/db/offer-email-schema-compat";
 import {
+  candidatePortalProfiles,
   candidates,
   companies,
   contacts,
@@ -18,6 +19,7 @@ import {
   vacancies,
   vacancySubmissions,
 } from "@/lib/db/schema";
+import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
 import { isDemoMode } from "@/lib/demo/mode";
 import { getDemoStore } from "@/lib/demo/store";
 import {
@@ -220,6 +222,7 @@ type CandidateDispatchState = {
   id: string;
   claimedById: string | null;
   status: string | null;
+  portalStatus: string | null;
 };
 
 function uniqueIds(values: Array<string | null | undefined>) {
@@ -242,11 +245,15 @@ async function loadCandidateDispatchStates(
   if (isDemoMode()) {
     return getDemoStore()
       .candidates.filter((row) => unique.includes(String(row.id)))
-      .map((row) => ({
-        id: String(row.id),
-        claimedById: (row.claimed_by_profile_id as string | null) ?? null,
-        status: typeof row.status === "string" ? row.status : null,
-      }));
+      .map((row) => {
+        const id = String(row.id);
+        return {
+          id,
+          claimedById: (row.claimed_by_profile_id as string | null) ?? null,
+          status: typeof row.status === "string" ? row.status : null,
+          portalStatus: getDemoPortalProfile(id)?.status ?? null,
+        };
+      });
   }
 
   const db = getDb();
@@ -257,24 +264,33 @@ async function loadCandidateDispatchStates(
         id: candidates.id,
         claimedById: candidates.claimedByProfileId,
         status: candidates.status,
+        portalStatus: candidatePortalProfiles.status,
       })
       .from(candidates)
+      .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
       .where(inArray(candidates.id, unique));
     return rows.map((row) => ({
       id: row.id,
       claimedById: row.claimedById,
       status: row.status,
+      portalStatus: row.portalStatus ?? null,
     }));
   }
 
   const rows = await db
-    .select({ id: candidates.id, status: candidates.status })
+    .select({
+      id: candidates.id,
+      status: candidates.status,
+      portalStatus: candidatePortalProfiles.status,
+    })
     .from(candidates)
+    .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
     .where(inArray(candidates.id, unique));
   return rows.map((row) => ({
     id: row.id,
     claimedById: null,
     status: row.status,
+    portalStatus: row.portalStatus ?? null,
   }));
 }
 

@@ -164,6 +164,28 @@ export async function approveCandidateForPortalAction(candidateId: string, title
     throw error;
   }
 
+  if (isDemoMode()) {
+    const row = getDemoStore().candidates.find((candidate) => candidate.id === candidateId) as
+      | Record<string, unknown>
+      | undefined;
+    if (row) {
+      row.status = "profil_fertig";
+      row.claimed_by_profile_id = null;
+      row.claimed_at = null;
+    }
+  } else {
+    const { candidatesHaveClaimColumns } = await import("@/lib/db/candidate-schema-compat");
+    const hasClaim = await candidatesHaveClaimColumns();
+    await getDb()
+      .update(candidates)
+      .set({
+        status: "profil_fertig",
+        ...(hasClaim ? { claimedByProfileId: null, claimedAt: null } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(candidates.id, candidateId));
+  }
+
   await markCandidateRecruiterAction(candidateId);
   revalidateCandidate(candidateId);
   revalidatePath("/portal-pruefungen");

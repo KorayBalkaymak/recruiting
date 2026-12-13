@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { createClient } from "@/lib/supabase/server";
 import { getDb } from "@/lib/db";
-import { candidates, vacancies, vacancySubmissions } from "@/lib/db/schema";
+import { candidatePortalProfiles, candidates, vacancies, vacancySubmissions } from "@/lib/db/schema";
 import { insertActivityLog } from "@/lib/db/crm";
+import { getDemoPortalProfile } from "@/lib/demo/candidate-portal";
 import { isDemoMode } from "@/lib/demo/mode";
 import type { EmploymentType, VacancySource } from "@/types/supabase";
 import { requireStaff } from "@/lib/auth";
@@ -22,6 +23,7 @@ async function candidateMatchingBlockReason(candidateId: string) {
     return candidateDispatchBlockReason({
       claimedById: row.claimed_by_profile_id ?? null,
       status: row.status ?? null,
+      portalStatus: getDemoPortalProfile(candidateId)?.status ?? null,
     });
   }
 
@@ -32,24 +34,35 @@ async function candidateMatchingBlockReason(candidateId: string) {
       .select({
         status: candidates.status,
         claimedById: candidates.claimedByProfileId,
+        portalStatus: candidatePortalProfiles.status,
       })
       .from(candidates)
+      .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
       .where(eq(candidates.id, candidateId))
       .limit(1);
     if (!row) return "Kandidat nicht gefunden.";
     return candidateDispatchBlockReason({
       claimedById: row.claimedById,
       status: row.status,
+      portalStatus: row.portalStatus ?? null,
     });
   }
 
   const [row] = await db
-    .select({ status: candidates.status })
+    .select({
+      status: candidates.status,
+      portalStatus: candidatePortalProfiles.status,
+    })
     .from(candidates)
+    .leftJoin(candidatePortalProfiles, eq(candidatePortalProfiles.candidateId, candidates.id))
     .where(eq(candidates.id, candidateId))
     .limit(1);
   if (!row) return "Kandidat nicht gefunden.";
-  return candidateDispatchBlockReason({ claimedById: null, status: row.status });
+  return candidateDispatchBlockReason({
+    claimedById: null,
+    status: row.status,
+    portalStatus: row.portalStatus ?? null,
+  });
 }
 
 type VacancyCloseReason =

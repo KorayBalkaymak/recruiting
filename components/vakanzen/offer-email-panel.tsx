@@ -285,10 +285,7 @@ ${panel.senderName || "CMS Talents"}`
               Echter Versand ist nicht eingerichtet (RESEND_API_KEY / verifizierte EMAIL_FROM-Domain).
             </p>
           ) : null}
-          {candidateBlocked ? (
-            <p className="text-ink-muted">{panel.candidateDispatchBlockReason}</p>
-          ) : null}
-          {waiting && !candidateBlocked ? (
+          {waiting ? (
             <p className="text-ink-muted">Freigabe durch KAM oder Geschäftsleitung steht noch aus.</p>
           ) : null}
           {approved && !sent && panel.mailReady ? (
