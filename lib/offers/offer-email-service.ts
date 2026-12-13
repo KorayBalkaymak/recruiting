@@ -51,6 +51,7 @@ import {
   type OfferEmailContent,
   type StoredOfferAttachment,
 } from "@/lib/offers/email-approval";
+import { candidateDispatchBlockReason } from "@/lib/candidate/recruiter-workflow";
 import { hydrateInterestProfiles, resolveInterestCandidateIds } from "@/lib/offers/interest-profiles";
 import type {
   OfferEmailDraftInput,
@@ -212,7 +213,72 @@ type VacancyContext = {
   candidates: Array<{ id: string; label: string }>;
   interestProfiles: OfferInterestProfile[];
   calculations: Array<{ id: string; label: string }>;
+  dispatchBlockReason: string | null;
 };
+
+type CandidateDispatchState = {
+  id: string;
+  claimedById: string | null;
+  status: string | null;
+};
+
+function uniqueIds(values: Array<string | null | undefined>) {
+  return [...new Set(values.filter((value): value is string => Boolean(value && value.trim())))];
+}
+
+function firstCandidateDispatchBlock(states: CandidateDispatchState[]) {
+  for (const state of states) {
+    const reason = candidateDispatchBlockReason(state);
+    if (reason) return reason;
+  }
+  return null;
+}
+
+async function loadCandidateDispatchStates(ids: string[]): Promise<CandidateDispatchState[]> {
+  const unique = uniqueIds(ids);
+  if (unique.length === 0) return [];
+  if (isDemoMode()) {
+    return getDemoStore()
+      .candidates.filter((row) => unique.includes(String(row.id)))
+      .map((row) => ({
+        id: String(row.id),
+        claimedById: (row.claimed_by_profile_id as string | null) ?? null,
+        status: typeof row.status === "string" ? row.status : null,
+      }));
+  }
+
+  const db = getDb();
+  const { candidatesHaveClaimColumns } = await import("@/lib/db/candidate-schema-compat");
+  if (await candidatesHaveClaimColumns()) {
+    const rows = await db
+      .select({
+        id: candidates.id,
+        claimedById: candidates.claimedByProfileId,
+        status: candidates.status,
+      })
+      .from(candidates)
+      .where(inArray(candidates.id, unique));
+    return rows.map((row) => ({
+      id: row.id,
+      claimedById: row.claimedById,
+      status: row.status,
+    }));
+  }
+
+  const rows = await db
+    .select({ id: candidates.id, status: candidates.status })
+    .from(candidates)
+    .where(inArray(candidates.id, unique));
+  return rows.map((row) => ({
+    id: row.id,
+    claimedById: null,
+    status: row.status,
+  }));
+}
+
+async function dispatchBlockForCandidates(ids: string[]) {
+  return firstCandidateDispatchBlock(await loadCandidateDispatchStates(ids));
+}
 
 function recordFromDemo(row: Record<string, unknown>, names: Record<string, string>): OfferEmailRecord {
   return {
@@ -320,6 +386,7 @@ async function loadDemoContext(vacancyId: string): Promise<VacancyContext> {
       id: String(row.id),
       label: `${row.recommended_hourly_rate ?? "–"} ${row.currency ?? "EUR"}/Std.`,
     })),
+    dispatchBlockReason: null,
   };
 }
 
@@ -393,6 +460,7 @@ async function loadLiveContext(vacancyId: string): Promise<VacancyContext> {
       id: item.id,
       label: `${item.rate ?? "–"} ${item.currency}/Std.`,
     })),
+    dispatchBlockReason: null,
   };
 }
 
@@ -677,6 +745,7 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
       };
   const lifecycle = email ? deriveOfferEmailLifecycle(seed) : "draft";
   const createdBy = email?.createdBy ?? staff.id;
+  const blocked = Boolean(ctx.dispatchBlockReason);
   return {
     vacancyId: ctx.vacancyId,
     vacancyTitle: ctx.vacancyTitle,
@@ -695,13 +764,19 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
     lifecycle,
     canEdit: !seed.sentAt && canEditOfferEmail(actor, createdBy),
     canSubmit:
+      !blocked &&
       !seed.sentAt &&
       canEditOfferEmail(actor, createdBy) &&
       (lifecycle === "draft" || lifecycle === "rejected"),
-    canSend: Boolean(email) && evaluateSendAttempt({ actor, fingerprint: seed.contentFingerprint, state: seed }).ok,
+    canSend:
+      !blocked &&
+      Boolean(email) &&
+      evaluateSendAttempt({ actor, fingerprint: seed.contentFingerprint, state: seed }).ok,
     canDecideKam: Boolean(email) && canDecideOfferEmailSeat(actor, "kam", seed),
     canDecideGl: Boolean(email) && canDecideOfferEmailSeat(actor, "geschaeftsleitung", seed),
     mailReady: describeMailStatus().provider === "resend",
+    candidateDispatchBlocked: blocked,
+    candidateDispatchBlockReason: ctx.dispatchBlockReason,
   };
 }
 
@@ -725,10 +800,17 @@ async function withInterestProfiles(
       id: profile.id,
       label: `${profile.firstName} ${profile.lastName}`.trim() || profile.publicName || "Kandidat",
     }));
+  const candidates = [...extraCandidates, ...ctx.candidates];
+  const dispatchBlockReason = await dispatchBlockForCandidates([
+    ...candidates.map((item) => item.id),
+    email?.candidateId ?? null,
+    ctx.filledCandidateId,
+  ]);
   return {
     ...ctx,
-    candidates: [...extraCandidates, ...ctx.candidates],
+    candidates,
     interestProfiles,
+    dispatchBlockReason,
   };
 }
 
@@ -877,6 +959,12 @@ export async function submitOfferEmailForApproval(input: OfferEmailDraftInput) {
   const staff = await requireCrmStaff();
   await saveOfferEmailDraft(input);
   const ctx = await loadContext(input.vacancyId);
+  const dispatchBlock = await dispatchBlockForCandidates([
+    input.candidateId,
+    ctx.filledCandidateId,
+    ...ctx.candidates.map((item) => item.id),
+  ]);
+  if (dispatchBlock) throw new Error(dispatchBlock);
   const existing = await loadOpenEmail(input.vacancyId);
   if (!existing) throw new Error("E-Mail konnte nicht gespeichert werden.");
   const attachments = existing.attachments;
@@ -1016,6 +1104,12 @@ async function dispatchApprovedOfferEmail(input: {
   const ctx = await loadContext(input.vacancyId);
   const existing = await loadOpenEmail(input.vacancyId);
   if (!existing) throw new Error("Keine Angebots-E-Mail zum Versand gefunden.");
+  const dispatchBlock = await dispatchBlockForCandidates([
+    existing.candidateId,
+    ctx.filledCandidateId,
+    ...ctx.candidates.map((item) => item.id),
+  ]);
+  if (dispatchBlock) throw new Error(dispatchBlock);
   const state = stateFromRecord(existing, ctx.assignedKamId);
   const attempt = input.requireRecruiterActor
     ? evaluateSendAttempt({

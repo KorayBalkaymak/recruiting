@@ -42,16 +42,22 @@ export function MatchingPanel({
 }) {
   const [selectedCandidate, setSelectedCandidate] = useState("");
   const [matchScore, setMatchScore] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleAdd() {
     if (!selectedCandidate) return;
     startTransition(async () => {
-      await addCandidateToMatching(
+      setError(null);
+      const result = await addCandidateToMatching(
         vacancyId,
         selectedCandidate,
         matchScore ? Number(matchScore) : undefined
       );
+      if (result && "error" in result && result.error) {
+        setError(result.error);
+        return;
+      }
       setSelectedCandidate("");
       setMatchScore("");
     });
@@ -138,6 +144,7 @@ export function MatchingPanel({
           <Plus className="h-3.5 w-3.5" />
           Zur Vakanz hinzufügen
         </Button>
+        {error ? <p className="w-full text-xs text-red-700">{error}</p> : null}
       </div>
     </div>
   );

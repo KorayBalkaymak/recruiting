@@ -81,6 +81,8 @@ export type OfferEmailPanelView = {
   canDecideKam: boolean;
   canDecideGl: boolean;
   mailReady: boolean;
+  candidateDispatchBlocked: boolean;
+  candidateDispatchBlockReason: string | null;
 };
 
 export type OfferEmailDraftInput = {

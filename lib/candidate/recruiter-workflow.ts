@@ -86,6 +86,29 @@ export function firstGivenName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] || fullName;
 }
 
+export function candidateDispatchBlockReason(input: {
+  claimedById?: string | null;
+  status?: string | null;
+}): string | null {
+  if (input.claimedById) {
+    return "Dieser Kandidat ist noch in Bearbeitung und kann erst nach Abschluss der Bearbeitung versendet werden.";
+  }
+  if (input.status === "neu_eingegangen" || input.status === "in_bearbeitung") {
+    return "Dieser Kandidat ist noch in Bearbeitung. Versand ist erst möglich, wenn das Profil fertig ist.";
+  }
+  if (input.status === "inaktiv") {
+    return "Inaktive Kandidaten können nicht versendet werden.";
+  }
+  return null;
+}
+
+export function isCandidateReadyToDispatch(input: {
+  claimedById?: string | null;
+  status?: string | null;
+}) {
+  return candidateDispatchBlockReason(input) === null;
+}
+
 export function claimStatusLabel(fullName: string) {
   return `In Bearbeitung durch ${fullName}`;
 }

@@ -10,6 +10,47 @@ import { insertActivityLog } from "@/lib/db/crm";
 import { isDemoMode } from "@/lib/demo/mode";
 import type { EmploymentType, VacancySource } from "@/types/supabase";
 import { requireStaff } from "@/lib/auth";
+import { candidateDispatchBlockReason } from "@/lib/candidate/recruiter-workflow";
+import { getDemoStore } from "@/lib/demo/store";
+
+async function candidateMatchingBlockReason(candidateId: string) {
+  if (isDemoMode()) {
+    const row = getDemoStore().candidates.find((item) => item.id === candidateId) as
+      | { claimed_by_profile_id?: string | null; status?: string }
+      | undefined;
+    if (!row) return "Kandidat nicht gefunden.";
+    return candidateDispatchBlockReason({
+      claimedById: row.claimed_by_profile_id ?? null,
+      status: row.status ?? null,
+    });
+  }
+
+  const db = getDb();
+  const { candidatesHaveClaimColumns } = await import("@/lib/db/candidate-schema-compat");
+  if (await candidatesHaveClaimColumns()) {
+    const [row] = await db
+      .select({
+        status: candidates.status,
+        claimedById: candidates.claimedByProfileId,
+      })
+      .from(candidates)
+      .where(eq(candidates.id, candidateId))
+      .limit(1);
+    if (!row) return "Kandidat nicht gefunden.";
+    return candidateDispatchBlockReason({
+      claimedById: row.claimedById,
+      status: row.status,
+    });
+  }
+
+  const [row] = await db
+    .select({ status: candidates.status })
+    .from(candidates)
+    .where(eq(candidates.id, candidateId))
+    .limit(1);
+  if (!row) return "Kandidat nicht gefunden.";
+  return candidateDispatchBlockReason({ claimedById: null, status: row.status });
+}
 
 type VacancyCloseReason =
   | "kunde_storniert"
@@ -319,6 +360,8 @@ export async function addCandidateToMatching(
   matchScore?: number
 ) {
   await requireStaff();
+  const block = await candidateMatchingBlockReason(candidateId);
+  if (block) return { error: block };
 
   if (isDemoMode()) {
     const supabase = createClient();

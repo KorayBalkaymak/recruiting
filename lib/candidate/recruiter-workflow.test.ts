@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  candidateDispatchBlockReason,
   claimLiveLabel,
   claimStatusLabel,
   evaluateClaimAttempt,
   evaluateConcurrentClaims,
   evaluateReleaseAttempt,
   hasRequiredApplicationDocument,
+  isCandidateReadyToDispatch,
   isNewInRecruiterView,
   isRegisteredWithoutUploads,
   recruiterInactivity,
@@ -178,5 +180,17 @@ describe("candidate claim", () => {
   it("formats list and live copy", () => {
     assert.equal(claimStatusLabel("Koray Balkaymak"), "In Bearbeitung durch Koray Balkaymak");
     assert.equal(claimLiveLabel("Koray Balkaymak"), "Koray bearbeitet diesen Kandidaten gerade.");
+  });
+
+  it("blocks sending a candidate that is still in Bearbeitung", () => {
+    assert.equal(
+      candidateDispatchBlockReason({ claimedById: "anna", status: "profil_fertig" }) != null,
+      true
+    );
+    assert.equal(isCandidateReadyToDispatch({ claimedById: "anna", status: "profil_fertig" }), false);
+    assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "in_bearbeitung" }), false);
+    assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "neu_eingegangen" }), false);
+    assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "profil_fertig" }), true);
+    assert.equal(isCandidateReadyToDispatch({ claimedById: null, status: "in_einreichung" }), true);
   });
 });

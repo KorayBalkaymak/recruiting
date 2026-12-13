@@ -1,4 +1,5 @@
-import { and, count, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, ne, notInArray } from "drizzle-orm";
+import { isCandidateReadyToDispatch } from "@/lib/candidate/recruiter-workflow";
 import { createClient } from "@/lib/supabase/server";
 import { requireCrmStaff } from "@/lib/auth/crm-access";
 import { getDb } from "@/lib/db";
@@ -301,20 +302,34 @@ export async function getCandidatesForMatching(excludeIds: string[]) {
     const supabase = createClient();
     let query = supabase
       .from("candidates")
-      .select("id, first_name, last_name, anonymized_title, status, hourly_rate_net, location")
+      .select(
+        "id, first_name, last_name, anonymized_title, status, hourly_rate_net, location, claimed_by_profile_id"
+      )
       .neq("status", "inaktiv")
       .order("updated_at", { ascending: false })
-      .limit(50);
+      .limit(80);
     if (excludeIds.length > 0) {
       query = query.not("id", "in", `(${excludeIds.join(",")})`);
     }
     const { data, error } = await query;
     if (error) throw error;
-    return data ?? [];
+    return (data ?? []).filter((row) =>
+      isCandidateReadyToDispatch({
+        claimedById: (row as { claimed_by_profile_id?: string | null }).claimed_by_profile_id ?? null,
+        status: row.status,
+      })
+    );
   }
 
   const db = getDb();
-  const filters = [ne(candidates.status, "inaktiv")];
+  const { candidatesHaveClaimColumns } = await import("@/lib/db/candidate-schema-compat");
+  const hasClaim = await candidatesHaveClaimColumns();
+  const filters = [
+    ne(candidates.status, "inaktiv"),
+    ne(candidates.status, "neu_eingegangen"),
+    ne(candidates.status, "in_bearbeitung"),
+  ];
+  if (hasClaim) filters.push(isNull(candidates.claimedByProfileId));
   if (excludeIds.length > 0) filters.push(notInArray(candidates.id, excludeIds));
   const rows = await db
     .select({

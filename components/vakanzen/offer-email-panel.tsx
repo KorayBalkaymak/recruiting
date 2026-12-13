@@ -93,8 +93,9 @@ ${panel.senderName || "CMS Talents"}`
   const sent = Boolean(email?.sentAt);
   const approved = lifecycle === "fully_approved";
   const waiting = lifecycle === "pending_approval";
+  const candidateBlocked = panel.candidateDispatchBlocked;
   const locked = sent || approved || waiting || !panel.canEdit;
-  const readyToSend = approved && Boolean(email) && !sent;
+  const readyToSend = approved && Boolean(email) && !sent && !candidateBlocked;
   const messageBody = offerDetails.trim()
     ? `${body.trim()}\n\n---\nAngebotsdetails:\n${offerDetails.trim()}`
     : body;
@@ -284,7 +285,10 @@ ${panel.senderName || "CMS Talents"}`
               Echter Versand ist nicht eingerichtet (RESEND_API_KEY / verifizierte EMAIL_FROM-Domain).
             </p>
           ) : null}
-          {waiting ? (
+          {candidateBlocked ? (
+            <p className="text-ink-muted">{panel.candidateDispatchBlockReason}</p>
+          ) : null}
+          {waiting && !candidateBlocked ? (
             <p className="text-ink-muted">Freigabe durch KAM oder Geschäftsleitung steht noch aus.</p>
           ) : null}
           {approved && !sent && panel.mailReady ? (
@@ -308,7 +312,7 @@ ${panel.senderName || "CMS Talents"}`
               Entwurf
             </Button>
           ) : null}
-          {!sent && !approved && !waiting && panel.canSubmit ? (
+          {!sent && !approved && !waiting && !candidateBlocked && panel.canSubmit ? (
             <Button
               type="button"
               variant="secondary"
@@ -367,7 +371,13 @@ ${panel.senderName || "CMS Talents"}`
           className="inline-flex min-h-11 items-center justify-center bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#C85A32]"
           onClick={openWindow}
         >
-          Angebot per Mail senden
+          {sent
+            ? "Nachricht ansehen"
+            : waiting || candidateBlocked
+              ? "Nachricht ansehen"
+              : readyToSend
+                ? "Angebot per Mail senden"
+                : "E-Mail öffnen"}
         </button>
       ) : (
         <section className="crm-panel overflow-hidden">
