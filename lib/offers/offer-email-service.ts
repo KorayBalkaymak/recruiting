@@ -234,7 +234,9 @@ function firstCandidateDispatchBlock(states: CandidateDispatchState[]) {
   return null;
 }
 
-async function loadCandidateDispatchStates(ids: string[]): Promise<CandidateDispatchState[]> {
+async function loadCandidateDispatchStates(
+  ids: Array<string | null | undefined>
+): Promise<CandidateDispatchState[]> {
   const unique = uniqueIds(ids);
   if (unique.length === 0) return [];
   if (isDemoMode()) {
@@ -276,7 +278,7 @@ async function loadCandidateDispatchStates(ids: string[]): Promise<CandidateDisp
   }));
 }
 
-async function dispatchBlockForCandidates(ids: string[]) {
+async function dispatchBlockForCandidates(ids: Array<string | null | undefined>) {
   return firstCandidateDispatchBlock(await loadCandidateDispatchStates(ids));
 }
 
@@ -959,11 +961,13 @@ export async function submitOfferEmailForApproval(input: OfferEmailDraftInput) {
   const staff = await requireCrmStaff();
   await saveOfferEmailDraft(input);
   const ctx = await loadContext(input.vacancyId);
-  const dispatchBlock = await dispatchBlockForCandidates([
-    input.candidateId,
-    ctx.filledCandidateId,
-    ...ctx.candidates.map((item) => item.id),
-  ]);
+  const candidateIds = await resolveInterestCandidateIds({
+    submissionIds: ctx.candidates.map((item) => item.id),
+    filledCandidateId: ctx.filledCandidateId,
+    emailCandidateId: input.candidateId ?? null,
+    searchText: `${ctx.vacancyTitle}\n${input.subject}\n${input.body}`,
+  });
+  const dispatchBlock = await dispatchBlockForCandidates(candidateIds);
   if (dispatchBlock) throw new Error(dispatchBlock);
   const existing = await loadOpenEmail(input.vacancyId);
   if (!existing) throw new Error("E-Mail konnte nicht gespeichert werden.");
@@ -1104,11 +1108,13 @@ async function dispatchApprovedOfferEmail(input: {
   const ctx = await loadContext(input.vacancyId);
   const existing = await loadOpenEmail(input.vacancyId);
   if (!existing) throw new Error("Keine Angebots-E-Mail zum Versand gefunden.");
-  const dispatchBlock = await dispatchBlockForCandidates([
-    existing.candidateId,
-    ctx.filledCandidateId,
-    ...ctx.candidates.map((item) => item.id),
-  ]);
+  const candidateIds = await resolveInterestCandidateIds({
+    submissionIds: ctx.candidates.map((item) => item.id),
+    filledCandidateId: ctx.filledCandidateId,
+    emailCandidateId: existing.candidateId,
+    searchText: `${ctx.vacancyTitle}\n${existing.subject}\n${existing.body}`,
+  });
+  const dispatchBlock = await dispatchBlockForCandidates(candidateIds);
   if (dispatchBlock) throw new Error(dispatchBlock);
   const state = stateFromRecord(existing, ctx.assignedKamId);
   const attempt = input.requireRecruiterActor

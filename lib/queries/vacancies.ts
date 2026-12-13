@@ -313,9 +313,19 @@ export async function getCandidatesForMatching(excludeIds: string[]) {
     }
     const { data, error } = await query;
     if (error) throw error;
-    return (data ?? []).filter((row) =>
+    const rows = (data ?? []) as Array<{
+      id: string;
+      first_name: string;
+      last_name: string;
+      anonymized_title: string | null;
+      status: string;
+      hourly_rate_net: number | null;
+      location: string | null;
+      claimed_by_profile_id?: string | null;
+    }>;
+    return rows.filter((row) =>
       isCandidateReadyToDispatch({
-        claimedById: (row as { claimed_by_profile_id?: string | null }).claimed_by_profile_id ?? null,
+        claimedById: row.claimed_by_profile_id ?? null,
         status: row.status,
       })
     );
