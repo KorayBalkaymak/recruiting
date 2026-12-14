@@ -16,6 +16,7 @@ export function MarketplaceProjectBriefFields({
   fieldClass: string;
 }) {
   const [workMode, setWorkMode] = useState<"remote" | "onsite" | "">("");
+  const [pdfNames, setPdfNames] = useState("");
   const labelClass = compact ? "flex flex-col gap-0.5 text-[11px]" : "flex flex-col gap-1 text-sm";
   const gridClass = compact ? "grid grid-cols-2 gap-1.5" : "grid gap-3 sm:grid-cols-2";
   const choiceClass = compact
@@ -105,19 +106,35 @@ export function MarketplaceProjectBriefFields({
           />
         </label>
       ) : null}
-      <label className={labelClass}>
+      <div className={labelClass}>
         <span className="font-medium text-white">PDF hochladen</span>
-        <input
-          name="pdfs"
-          type="file"
-          accept="application/pdf,.pdf"
-          multiple
-          className={`${fieldClass} h-auto py-1.5 text-sm file:mr-3 file:border-0 file:bg-[#0a131c] file:px-3 file:py-1 file:text-[11px] file:font-semibold file:uppercase file:tracking-[0.04em] file:text-white`}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            className={`relative inline-flex cursor-pointer items-center justify-center bg-[#0a131c] font-medium text-white ${
+              compact ? "h-5 px-2 text-[9px]" : "h-6 px-2.5 text-[10px]"
+            }`}
+          >
+            Datei auswählen
+            <input
+              name="pdfs"
+              type="file"
+              accept="application/pdf,.pdf"
+              multiple
+              className="absolute inset-0 cursor-pointer opacity-0"
+              onChange={(event) => {
+                const names = Array.from(event.target.files ?? [])
+                  .map((file) => file.name)
+                  .join(", ");
+                setPdfNames(names);
+              }}
+            />
+          </label>
+          {pdfNames ? <span className="min-w-0 truncate text-[11px] text-white/90">{pdfNames}</span> : null}
+        </div>
         <span className={compact ? "text-[10px] text-white/75" : "text-xs text-white/75"}>
           Optional, nur PDF, maximal 3 Dateien.
         </span>
-      </label>
+      </div>
     </>
   );
 }
