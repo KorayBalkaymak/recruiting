@@ -18,6 +18,10 @@ import {
   parseBudgetAmount,
   parseMarketplaceProjectBrief,
 } from "@/lib/marketplace/project-brief";
+import {
+  saveVacancyRequestPdfs,
+  type MarketplacePdfUpload,
+} from "@/lib/marketplace/request-documents";
 
 type ProjectBriefInput = {
   projectStart?: string;
@@ -35,6 +39,7 @@ export type MarketplaceInterestInput = {
   email: string;
   phone: string;
   message: string;
+  pdfs?: MarketplacePdfUpload[];
 } & ProjectBriefInput;
 
 function trim(value: string | undefined, max: number) {
@@ -46,6 +51,11 @@ function splitName(full: string) {
   if (parts.length === 0) return { firstName: "Ansprechpartner", lastName: "Firma" };
   if (parts.length === 1) return { firstName: parts[0], lastName: "—" };
   return { firstName: parts[0], lastName: parts.slice(1).join(" ") };
+}
+
+function pdfAttachmentLine(pdfs: MarketplacePdfUpload[]) {
+  if (pdfs.length === 0) return null;
+  return `PDF-Anhang: ${pdfs.length} Datei${pdfs.length === 1 ? "" : "en"}`;
 }
 
 export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
@@ -73,12 +83,14 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
   }
 
   const title = `Interesse an ${profile.displayName}${profile.desiredRole ? ` · ${profile.desiredRole}` : ""}`;
+  const pdfs = raw.pdfs ?? [];
   const requirements = [
     `Marktplatz-Anfrage für ${profile.displayName}.`,
     profile.desiredRole ? `Rolle: ${profile.desiredRole}` : null,
     `Firma: ${companyName}`,
     `Kontakt: ${contactName} · ${email}${phone ? ` · ${phone}` : ""}`,
     ...formatProjectBriefLines(brief),
+    pdfAttachmentLine(pdfs),
     "",
     message,
   ]
@@ -139,6 +151,7 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
       created_at: now.toISOString(),
       updated_at: now.toISOString(),
     });
+    await saveVacancyRequestPdfs(vacancyId, pdfs);
     return { ok: true as const };
   }
 
@@ -209,6 +222,7 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
     candidateId,
     status: "angefragt",
   });
+  await saveVacancyRequestPdfs(vacancy.id, pdfs);
 
   return { ok: true as const };
 }
@@ -220,6 +234,7 @@ export type OpenMarketplaceRequestInput = {
   phone: string;
   role: string;
   message: string;
+  pdfs?: MarketplacePdfUpload[];
 } & ProjectBriefInput;
 
 export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestInput) {
@@ -242,15 +257,19 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
   if (message.length < 10) throw new Error("Bitte beschreiben, wen Sie suchen (mind. 10 Zeichen).");
 
   const title = `Offene Suche · ${role}`;
+  const pdfs = raw.pdfs ?? [];
   const requirements = [
     "Marktplatz-Anfrage ohne passendes Profil.",
     `Gesuchte Rolle: ${role}`,
     ...formatProjectBriefLines(brief),
     `Firma: ${companyName}`,
     `Kontakt: ${contactName} · ${email} · ${phone}`,
+    pdfAttachmentLine(pdfs),
     "",
     message,
-  ].join("\n");
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
 
   const { firstName, lastName } = splitName(contactName);
   const now = new Date();
@@ -298,6 +317,7 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
       created_at: now.toISOString(),
       updated_at: now.toISOString(),
     });
+    await saveVacancyRequestPdfs(vacancyId, pdfs);
     return { ok: true as const };
   }
 
@@ -325,19 +345,23 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
     })
     .returning({ id: contacts.id });
 
-  await db.insert(vacancies).values({
-    companyId: company.id,
-    contactId: contact.id,
-    title,
-    source: "portal",
-    status: "neue_anfrage",
-    employmentType: "festanstellung",
-    requirements,
-    currency: "EUR",
-    location: brief.location,
-    startDate: brief.projectStart,
-    budgetMax,
-  });
+  const [vacancy] = await db
+    .insert(vacancies)
+    .values({
+      companyId: company.id,
+      contactId: contact.id,
+      title,
+      source: "portal",
+      status: "neue_anfrage",
+      employmentType: "festanstellung",
+      requirements,
+      currency: "EUR",
+      location: brief.location,
+      startDate: brief.projectStart,
+      budgetMax,
+    })
+    .returning({ id: vacancies.id });
+  await saveVacancyRequestPdfs(vacancy.id, pdfs);
 
   return { ok: true as const };
 }

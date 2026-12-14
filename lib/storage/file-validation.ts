@@ -142,6 +142,25 @@ export function buildContractVaultStorageKey(documentId: string) {
   return `contracts/vault/${documentId}`;
 }
 
+export function assertSafePdfUpload(input: {
+  mimeType: string;
+  sizeBytes: number;
+  fileName: string;
+  buffer: Buffer;
+}): { mimeType: "application/pdf"; fileName: string; sizeBytes: number } {
+  const validated = assertSafeCvUpload(input);
+  if (validated.mimeType !== "application/pdf") {
+    throw new FileValidationError("Nur PDF-Dateien sind erlaubt.");
+  }
+  return { ...validated, mimeType: "application/pdf" };
+}
+
+export function buildVacancyRequestStorageKey(parts: { vacancyId: string; documentId: string }) {
+  assertStorageUuid(parts.vacancyId, "Anfrage-ID");
+  assertStorageUuid(parts.documentId, "Dokument-ID");
+  return `vacancies/${parts.vacancyId}/requests/${parts.documentId}`;
+}
+
 export function contentDispositionAttachment(fileName: string) {
   const safe = sanitizeUploadFileName(fileName).replace(/"/g, "");
   return `attachment; filename="${safe}"`;

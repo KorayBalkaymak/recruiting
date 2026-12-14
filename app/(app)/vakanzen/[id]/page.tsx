@@ -16,6 +16,8 @@ import {
 } from "@/components/vakanzen/vacancy-status-actions";
 import { OfferEmailPanel } from "@/components/vakanzen/offer-email-panel";
 import { getOfferEmailPanel } from "@/lib/offers/offer-email-service";
+import { listVacancyRequestDocuments } from "@/lib/marketplace/request-documents";
+import { RequestPdfList } from "@/components/vakanzen/request-pdf-list";
 
 export default async function VacancyDetailPage({ params }: { params: { id: string } }) {
   const vacancy = await getVacancyById(params.id);
@@ -25,12 +27,13 @@ export default async function VacancyDetailPage({ params }: { params: { id: stri
     .map((s: any) => s.candidate?.id)
     .filter(Boolean);
 
-  const [openVacanciesForCompany, availableCandidates, offerEmail] = await Promise.all([
+  const [openVacanciesForCompany, availableCandidates, offerEmail, requestPdfs] = await Promise.all([
     vacancy.status === "neue_anfrage"
       ? getOpenVacanciesForCompany(vacancy.company_id, vacancy.id)
       : Promise.resolve([]),
     getCandidatesForMatching(existingCandidateIds),
     getOfferEmailPanel(params.id),
+    listVacancyRequestDocuments(params.id),
   ]);
 
   return (
@@ -86,6 +89,7 @@ export default async function VacancyDetailPage({ params }: { params: { id: stri
                 <p className="whitespace-pre-line text-sm text-ink">{vacancy.requirements}</p>
               </div>
             )}
+            <RequestPdfList documents={requestPdfs} />
 
             {vacancy.status === "besetzt" && vacancy.filled_candidate && (
               <div className="mt-4 rounded-md bg-status-done/10 p-3 text-sm text-ink">

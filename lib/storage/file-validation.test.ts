@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   assertSafeCvUpload,
+  assertSafePdfUpload,
   buildContractStorageKey,
   buildContractVaultStorageKey,
   buildPrivateStorageKey,
+  buildVacancyRequestStorageKey,
   contentDispositionAttachment,
   detectCvMimeFromBuffer,
   FileValidationError,
@@ -140,5 +142,37 @@ describe("CV file validation (BA5)", () => {
       "contracts/vault/22222222-2222-2222-2222-222222222222"
     );
     assert.throws(() => buildContractVaultStorageKey("vertrag.pdf"), FileValidationError);
+  });
+
+  it("accepts only pdf for marketplace request uploads", () => {
+    const buffer = pdfBuffer();
+    const result = assertSafePdfUpload({
+      mimeType: "application/pdf",
+      sizeBytes: buffer.length,
+      fileName: "briefing.pdf",
+      buffer,
+    });
+    assert.equal(result.mimeType, "application/pdf");
+    const docx = zipDocxBuffer();
+    assert.throws(
+      () =>
+        assertSafePdfUpload({
+          mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          sizeBytes: docx.length,
+          fileName: "briefing.docx",
+          buffer: docx,
+        }),
+      FileValidationError
+    );
+  });
+
+  it("builds vacancy request storage keys without user filenames", () => {
+    assert.equal(
+      buildVacancyRequestStorageKey({
+        vacancyId: "11111111-1111-1111-1111-111111111111",
+        documentId: "22222222-2222-2222-2222-222222222222",
+      }),
+      "vacancies/11111111-1111-1111-1111-111111111111/requests/22222222-2222-2222-2222-222222222222"
+    );
   });
 });

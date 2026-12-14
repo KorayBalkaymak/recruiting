@@ -5,6 +5,7 @@ import {
   submitMarketplaceInterest,
   submitOpenMarketplaceRequest,
 } from "@/lib/marketplace/submit-interest";
+import { readMarketplacePdfFiles } from "@/lib/marketplace/request-documents";
 import { getRequestClientIp } from "@/lib/security/request-ip";
 
 export async function submitCompanyInterestAction(formData: FormData) {
@@ -36,6 +37,7 @@ export async function submitCompanyInterestAction(formData: FormData) {
       workMode: String(formData.get("workMode") ?? ""),
       workModeShare: String(formData.get("workModeShare") ?? ""),
       message: String(formData.get("message") ?? ""),
+      pdfs: await readMarketplacePdfFiles(formData),
     });
   } catch (error) {
     return {
@@ -79,6 +81,7 @@ export async function submitOpenMarketplaceRequestAction(formData: FormData) {
       workMode: String(formData.get("workMode") ?? ""),
       workModeShare: String(formData.get("workModeShare") ?? ""),
       message: String(formData.get("message") ?? ""),
+      pdfs: await readMarketplacePdfFiles(formData),
     });
   } catch (error) {
     return {

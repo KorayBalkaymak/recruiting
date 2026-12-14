@@ -15,7 +15,9 @@ import { CompanyStatusControl } from "@/components/kunden/company-status-control
 import { CompanyNoteForm } from "@/components/kunden/company-note-form";
 import { RequestClaimButton } from "@/components/kunden/request-claim-button";
 import { OfferEmailPanel } from "@/components/vakanzen/offer-email-panel";
+import { RequestPdfList } from "@/components/vakanzen/request-pdf-list";
 import { getOfferEmailPanel } from "@/lib/offers/offer-email-service";
+import { listVacancyRequestDocuments } from "@/lib/marketplace/request-documents";
 
 async function getCompanyDetailExtras(companyId: string) {
   if (isDemoMode()) {
@@ -135,6 +137,7 @@ export default async function CompanyDetailPage({
   const offerEmail = openRequest
     ? await getOfferEmailPanel(openRequest.id).catch(() => null)
     : null;
+  const requestPdfs = openRequest ? await listVacancyRequestDocuments(openRequest.id) : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -183,6 +186,7 @@ export default async function CompanyDetailPage({
               {openRequest.requirements ? (
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-white/90">{openRequest.requirements}</p>
               ) : null}
+              <RequestPdfList documents={requestPdfs} variant="onOrange" />
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <RequestClaimButton
                   vacancyId={openRequest.id}

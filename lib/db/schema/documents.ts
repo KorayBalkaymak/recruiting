@@ -12,7 +12,7 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { candidateAccounts } from "./accounts";
-import { candidates, companies, contracts, createdAt, profiles, updatedAt } from "./internal";
+import { candidates, companies, contracts, createdAt, profiles, updatedAt, vacancies } from "./internal";
 
 const tz = { withTimezone: true } as const;
 
@@ -158,5 +158,25 @@ export const contractVaultDocuments = pgTable(
     uploadedByProfileId: uuid("uploaded_by_profile_id").references(() => profiles.id),
     createdAt: createdAt(),
   },
-  (table) => [uniqueIndex("contract_vault_documents_bucket_path").on(table.storageBucket, table.storagePath)]
+  (table) => [    uniqueIndex("contract_vault_documents_bucket_path").on(table.storageBucket, table.storagePath)]
+);
+
+export const vacancyRequestDocuments = pgTable(
+  "vacancy_request_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    vacancyId: uuid("vacancy_id")
+      .notNull()
+      .references(() => vacancies.id, { onDelete: "cascade" }),
+    storageBucket: text("storage_bucket").notNull(),
+    storagePath: text("storage_path").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("vacancy_request_documents_bucket_path").on(table.storageBucket, table.storagePath),
+    index("idx_vacancy_request_documents_vacancy").on(table.vacancyId),
+  ]
 );

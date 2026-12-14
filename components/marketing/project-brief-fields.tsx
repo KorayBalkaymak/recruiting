@@ -105,6 +105,19 @@ export function MarketplaceProjectBriefFields({
           />
         </label>
       ) : null}
+      <label className={labelClass}>
+        <span className="font-medium text-white">PDF hochladen</span>
+        <input
+          name="pdfs"
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          className={`${fieldClass} h-auto py-1.5 text-sm file:mr-3 file:border-0 file:bg-[#0a131c] file:px-3 file:py-1 file:text-[11px] file:font-semibold file:uppercase file:tracking-[0.04em] file:text-white`}
+        />
+        <span className={compact ? "text-[10px] text-white/75" : "text-xs text-white/75"}>
+          Optional, nur PDF, maximal 3 Dateien.
+        </span>
+      </label>
     </>
   );
 }
