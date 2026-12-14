@@ -6,18 +6,31 @@ import {
 } from "./project-brief.ts";
 
 describe("marketplace project brief", () => {
-  it("accepts a complete brief whose remote and onsite share is 100%", () => {
-    const brief = parseMarketplaceProjectBrief({
+  it("fills the other share after choosing remote or onsite", () => {
+    const remote = parseMarketplaceProjectBrief({
       projectStart: "2027-02-01",
       projectDuration: "6 Monate",
       billingRateBudget: "95 EUR/Std.",
       location: "München",
-      remotePercent: "40",
-      onsitePercent: "60",
+      workMode: "remote",
+      workModeShare: "80",
     });
-    assert.equal(brief.remotePercent, 40);
-    assert.equal(brief.onsitePercent, 60);
-    assert.equal(parseBudgetAmount(brief.billingRateBudget), "95.00");
+    assert.equal(remote.workMode, "remote");
+    assert.equal(remote.remotePercent, 80);
+    assert.equal(remote.onsitePercent, 20);
+    assert.equal(parseBudgetAmount(remote.billingRateBudget), "95.00");
+
+    const onsite = parseMarketplaceProjectBrief({
+      projectStart: "2027-02-01",
+      projectDuration: "6 Monate",
+      billingRateBudget: "95 EUR/Std.",
+      location: "München",
+      workMode: "onsite",
+      workModeShare: "100",
+    });
+    assert.equal(onsite.workMode, "onsite");
+    assert.equal(onsite.onsitePercent, 100);
+    assert.equal(onsite.remotePercent, 0);
   });
 
   it("rejects missing project fields", () => {
@@ -28,14 +41,14 @@ describe("marketplace project brief", () => {
           projectDuration: "6 Monate",
           billingRateBudget: "95 EUR/Std.",
           location: "München",
-          remotePercent: "40",
-          onsitePercent: "60",
+          workMode: "remote",
+          workModeShare: "80",
         }),
       /Projektstart/
     );
   });
 
-  it("rejects remote and onsite that do not add up to 100", () => {
+  it("rejects a missing work-mode choice", () => {
     assert.throws(
       () =>
         parseMarketplaceProjectBrief({
@@ -43,10 +56,9 @@ describe("marketplace project brief", () => {
           projectDuration: "6 Monate",
           billingRateBudget: "95 EUR/Std.",
           location: "München",
-          remotePercent: "70",
-          onsitePercent: "70",
+          workModeShare: "80",
         }),
-      /100 %/
+      /Remote oder Onsite/
     );
   });
 });

@@ -33,8 +33,8 @@ export async function submitCompanyInterestAction(formData: FormData) {
       projectDuration: String(formData.get("projectDuration") ?? ""),
       billingRateBudget: String(formData.get("billingRateBudget") ?? ""),
       location: String(formData.get("location") ?? ""),
-      remotePercent: String(formData.get("remotePercent") ?? ""),
-      onsitePercent: String(formData.get("onsitePercent") ?? ""),
+      workMode: String(formData.get("workMode") ?? ""),
+      workModeShare: String(formData.get("workModeShare") ?? ""),
       message: String(formData.get("message") ?? ""),
     });
   } catch (error) {
@@ -76,8 +76,8 @@ export async function submitOpenMarketplaceRequestAction(formData: FormData) {
       projectDuration: String(formData.get("projectDuration") ?? ""),
       billingRateBudget: String(formData.get("billingRateBudget") ?? ""),
       location: String(formData.get("location") ?? ""),
-      remotePercent: String(formData.get("remotePercent") ?? ""),
-      onsitePercent: String(formData.get("onsitePercent") ?? ""),
+      workMode: String(formData.get("workMode") ?? ""),
+      workModeShare: String(formData.get("workModeShare") ?? ""),
       message: String(formData.get("message") ?? ""),
     });
   } catch (error) {

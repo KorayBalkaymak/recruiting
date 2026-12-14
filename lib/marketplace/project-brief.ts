@@ -1,8 +1,11 @@
+export type MarketplaceWorkMode = "remote" | "onsite";
+
 export type MarketplaceProjectBrief = {
   projectStart: string;
   projectDuration: string;
   billingRateBudget: string;
   location: string;
+  workMode: MarketplaceWorkMode;
   remotePercent: number;
   onsitePercent: number;
 };
@@ -40,6 +43,8 @@ export function parseMarketplaceProjectBrief(input: {
   projectDuration?: string;
   billingRateBudget?: string;
   location?: string;
+  workMode?: string;
+  workModeShare?: string;
   remotePercent?: string;
   onsitePercent?: string;
 }): MarketplaceProjectBrief {
@@ -47,8 +52,7 @@ export function parseMarketplaceProjectBrief(input: {
   const projectDuration = trim(input.projectDuration, 80);
   const billingRateBudget = trim(input.billingRateBudget, 80);
   const location = trim(input.location, 80);
-  const remotePercent = parsePercent(input.remotePercent);
-  const onsitePercent = parsePercent(input.onsitePercent);
+  const workMode = trim(input.workMode, 12).toLowerCase();
 
   if (!isIsoDateOnly(projectStart)) throw new Error("Bitte den Projektstart als Datum angeben.");
   if (projectDuration.length < 2) throw new Error("Bitte die Projektlaufzeit angeben.");
@@ -56,21 +60,24 @@ export function parseMarketplaceProjectBrief(input: {
     throw new Error("Bitte den Verrechnungssatz bzw. das Budget angeben.");
   }
   if (location.length < 2) throw new Error("Bitte den Standort angeben.");
-  if (remotePercent == null || onsitePercent == null) {
-    throw new Error("Bitte Remote- und Onsite-Anteil in Prozent angeben.");
+  if (workMode !== "remote" && workMode !== "onsite") {
+    throw new Error("Bitte Remote oder Onsite auswählen.");
   }
-  if (remotePercent < 0 || remotePercent > 100 || onsitePercent < 0 || onsitePercent > 100) {
-    throw new Error("Remote- und Onsite-Anteil müssen zwischen 0 und 100 % liegen.");
+
+  const share = parsePercent(input.workModeShare);
+  if (share == null || share < 0 || share > 100) {
+    throw new Error("Bitte den Anteil in Prozent angeben (0–100).");
   }
-  if (Math.round(remotePercent + onsitePercent) !== 100) {
-    throw new Error("Remote und Onsite müssen zusammen 100 % ergeben.");
-  }
+
+  const remotePercent = workMode === "remote" ? share : 100 - share;
+  const onsitePercent = workMode === "onsite" ? share : 100 - share;
 
   return {
     projectStart,
     projectDuration,
     billingRateBudget,
     location,
+    workMode,
     remotePercent,
     onsitePercent,
   };
@@ -82,6 +89,7 @@ export function formatProjectBriefLines(brief: MarketplaceProjectBrief) {
     `Projektlaufzeit: ${brief.projectDuration}`,
     `Verrechnungssatz / Budget: ${brief.billingRateBudget}`,
     `Standort: ${brief.location}`,
+    `Einsatzmodell: ${brief.workMode === "remote" ? "Remote" : "Onsite"}`,
     `Remote: ${brief.remotePercent} %`,
     `Onsite: ${brief.onsitePercent} %`,
   ];
@@ -92,6 +100,6 @@ export const MARKETPLACE_PROJECT_FIELD_NAMES = [
   "projectDuration",
   "billingRateBudget",
   "location",
-  "remotePercent",
-  "onsitePercent",
+  "workMode",
+  "workModeShare",
 ] as const;

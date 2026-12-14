@@ -1,4 +1,8 @@
-const REQUIRED = ["projectStart", "projectDuration", "billingRateBudget", "location", "remotePercent", "onsitePercent"];
+"use client";
+
+import { useState } from "react";
+
+const REQUIRED = ["projectStart", "projectDuration", "billingRateBudget", "location", "workMode", "workModeShare"];
 
 export function marketplaceProjectFieldsMissing(data: FormData) {
   return REQUIRED.some((name) => !String(data.get(name) ?? "").trim());
@@ -11,8 +15,12 @@ export function MarketplaceProjectBriefFields({
   compact?: boolean;
   fieldClass: string;
 }) {
+  const [workMode, setWorkMode] = useState<"remote" | "onsite" | "">("");
   const labelClass = compact ? "flex flex-col gap-0.5 text-[11px]" : "flex flex-col gap-1 text-sm";
   const gridClass = compact ? "grid grid-cols-2 gap-1.5" : "grid gap-3 sm:grid-cols-2";
+  const choiceClass = compact
+    ? "inline-flex min-h-8 items-center justify-center border-2 px-3 text-[11px] font-semibold uppercase tracking-[0.06em]"
+    : "inline-flex min-h-10 items-center justify-center border-2 px-4 text-[12px] font-semibold uppercase tracking-[0.06em]";
 
   return (
     <>
@@ -55,36 +63,48 @@ export function MarketplaceProjectBriefFields({
           className={fieldClass}
         />
       </label>
-      <div className={gridClass}>
+      <fieldset className={labelClass}>
+        <legend className="font-medium text-white">Remote / Onsite *</legend>
+        <input type="hidden" name="workMode" value={workMode} required aria-required="true" />
+        <div className={gridClass}>
+          <button
+            type="button"
+            className={`${choiceClass} ${
+              workMode === "remote" ? "border-white bg-white text-[#0A111B]" : "border-white/70 bg-transparent text-white"
+            }`}
+            onClick={() => setWorkMode("remote")}
+          >
+            Remote
+          </button>
+          <button
+            type="button"
+            className={`${choiceClass} ${
+              workMode === "onsite" ? "border-white bg-white text-[#0A111B]" : "border-white/70 bg-transparent text-white"
+            }`}
+            onClick={() => setWorkMode("onsite")}
+          >
+            Onsite
+          </button>
+        </div>
+      </fieldset>
+      {workMode ? (
         <label className={labelClass}>
-          <span className="font-medium text-white">Remote % *</span>
+          <span className="font-medium text-white">
+            {workMode === "remote" ? "Wie viel Remote? *" : "Wie viel Onsite? *"}
+          </span>
           <input
-            name="remotePercent"
+            name="workModeShare"
             type="number"
             required
             aria-required="true"
             min={0}
             max={100}
             step={1}
-            placeholder="z. B. 40"
+            placeholder="Anteil in % (z. B. 80)"
             className={fieldClass}
           />
         </label>
-        <label className={labelClass}>
-          <span className="font-medium text-white">Onsite % *</span>
-          <input
-            name="onsitePercent"
-            type="number"
-            required
-            aria-required="true"
-            min={0}
-            max={100}
-            step={1}
-            placeholder="z. B. 60"
-            className={fieldClass}
-          />
-        </label>
-      </div>
+      ) : null}
     </>
   );
 }

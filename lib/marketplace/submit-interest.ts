@@ -24,8 +24,8 @@ type ProjectBriefInput = {
   projectDuration?: string;
   billingRateBudget?: string;
   location?: string;
-  remotePercent?: string;
-  onsitePercent?: string;
+  workMode?: string;
+  workModeShare?: string;
 };
 
 export type MarketplaceInterestInput = {
