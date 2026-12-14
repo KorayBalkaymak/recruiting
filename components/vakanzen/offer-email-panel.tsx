@@ -20,6 +20,7 @@ import {
   defaultOfferEmailBodyText,
 } from "@/lib/offers/billing-rate-offer";
 import type { OfferEmailPanelView } from "@/lib/offers/offer-email-types";
+import { EmbeddedRateCalculator } from "@/components/rechner/embedded-rate-calculator";
 
 function fileToAttachment(file: File) {
   return new Promise<{
@@ -91,6 +92,16 @@ export function OfferEmailPanel({
   const [offerDetails, setOfferDetails] = useState(
     email?.offerDetails ?? defaultOfferDetailsFromRate(panel.billingRate)
   );
+  const [candidateId, setCandidateId] = useState<string | null>(
+    email?.candidateId ?? panel.candidates[0]?.id ?? null
+  );
+  const [offerCalculationId, setOfferCalculationId] = useState(email?.offerCalculationId ?? null);
+  const [calculatorPdf, setCalculatorPdf] = useState<{
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    contentBase64: string;
+  } | null>(null);
   const [files, setFiles] = useState<FileList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -103,8 +114,25 @@ export function OfferEmailPanel({
   const messageBody = offerDetails.trim()
     ? `${body.trim()}\n\n---\nAngebotsdetails:\n${offerDetails.trim()}`
     : body;
+  const calculatorCandidates = useMemo(() => {
+    const byId = new Map(
+      panel.interestProfiles.map((profile) => [
+        profile.id,
+        {
+          id: profile.id,
+          label: `${profile.firstName} ${profile.lastName}`.trim() || profile.publicName || "Kandidat",
+          hourlyRateNet: profile.hourlyRateNet,
+        },
+      ])
+    );
+    for (const item of panel.candidates) {
+      if (!byId.has(item.id)) byId.set(item.id, { id: item.id, label: item.label, hourlyRateNet: null });
+    }
+    return [...byId.values()];
+  }, [panel.candidates, panel.interestProfiles]);
   const attachmentNames = [
     ...(email?.attachments.map((item) => item.fileName) ?? []),
+    ...(calculatorPdf ? [calculatorPdf.fileName] : []),
     ...(files ? Array.from(files).map((file) => file.name) : []),
   ];
 
@@ -134,8 +162,8 @@ export function OfferEmailPanel({
       subject,
       body,
       offerDetails,
-      candidateId: email?.candidateId ?? null,
-      offerCalculationId: email?.offerCalculationId ?? null,
+      candidateId,
+      offerCalculationId,
     }),
     [
       panel.vacancyId,
@@ -144,16 +172,17 @@ export function OfferEmailPanel({
       subject,
       body,
       offerDetails,
-      email?.candidateId,
-      email?.offerCalculationId,
+      candidateId,
+      offerCalculationId,
     ]
   );
 
   async function withAttachments() {
-    const attachments = files?.length
+    const uploaded = files?.length
       ? await Promise.all(Array.from(files).map((file) => fileToAttachment(file)))
-      : undefined;
-    return { ...draft, attachments };
+      : [];
+    const attachments = [...(calculatorPdf ? [calculatorPdf] : []), ...uploaded];
+    return { ...draft, attachments: attachments.length > 0 ? attachments : undefined };
   }
 
   function run(action: () => Promise<{ error?: string } | { ok: true }>, closeOnOk = false) {
@@ -243,8 +272,23 @@ export function OfferEmailPanel({
           <pre className="whitespace-pre-wrap font-sans text-sm leading-6 text-ink">{messageBody}</pre>
         ) : (
           <div className="flex flex-col gap-3">
+            <EmbeddedRateCalculator
+              vacancyId={panel.vacancyId}
+              companyId={panel.companyId}
+              requestedRate={panel.billingRate}
+              initialLocation={panel.assignmentLocation}
+              initialDurationMonths={panel.assignmentDurationMonths}
+              candidates={calculatorCandidates}
+              onApplied={({ offerDetails: nextDetails, bodyUpdater, candidateId: nextCandidate, offerCalculationId: nextCalc, pdf }) => {
+                setOfferDetails(nextDetails);
+                setBody((current) => bodyUpdater(current));
+                setCandidateId(nextCandidate);
+                setOfferCalculationId(nextCalc);
+                setCalculatorPdf(pdf ?? null);
+              }}
+            />
             <textarea
-              className="min-h-52 w-full resize-y bg-transparent text-sm leading-6 text-ink outline-none"
+              className="min-h-40 w-full resize-y bg-transparent text-sm leading-6 text-ink outline-none"
               value={body}
               onChange={(event) => setBody(event.target.value)}
             />

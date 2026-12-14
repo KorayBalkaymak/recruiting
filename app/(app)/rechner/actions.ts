@@ -55,6 +55,8 @@ export async function saveOfferCalculation(input: {
       .single();
     if (error) throw error;
     revalidatePath("/rechner");
+    revalidatePath("/kunden");
+    revalidatePath("/vakanzen");
     return data.id as string;
   }
 
@@ -85,6 +87,8 @@ export async function saveOfferCalculation(input: {
     .returning({ id: offersCalculations.id });
 
   revalidatePath("/rechner");
+  revalidatePath("/kunden");
+  revalidatePath("/vakanzen");
   return created.id;
 }
 

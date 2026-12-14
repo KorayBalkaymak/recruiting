@@ -57,6 +57,7 @@ import { candidateDispatchBlockReason } from "@/lib/candidate/recruiter-workflow
 import {
   defaultOfferDetailsFromRate,
   defaultOfferEmailBodyText,
+  extractVacancyAssignmentHints,
   extractVacancyBillingRate,
 } from "@/lib/offers/billing-rate-offer";
 import { hydrateInterestProfiles, resolveInterestCandidateIds } from "@/lib/offers/interest-profiles";
@@ -220,6 +221,8 @@ type VacancyContext = {
   interestProfiles: OfferInterestProfile[];
   calculations: Array<{ id: string; label: string }>;
   billingRate: string | null;
+  assignmentLocation: string | null;
+  assignmentDurationMonths: string | null;
   dispatchBlockReason: string | null;
 };
 
@@ -414,6 +417,16 @@ async function loadDemoContext(vacancyId: string): Promise<VacancyContext> {
       budgetMax: (vacancy.budget_max as string | number | null) ?? null,
       currency: typeof vacancy.currency === "string" ? vacancy.currency : "EUR",
     }),
+    ...(() => {
+      const hints = extractVacancyAssignmentHints({
+        requirements: typeof vacancy.requirements === "string" ? vacancy.requirements : null,
+        location: typeof vacancy.location === "string" ? vacancy.location : null,
+      });
+      return {
+        assignmentLocation: hints.location,
+        assignmentDurationMonths: hints.durationMonths,
+      };
+    })(),
     dispatchBlockReason: null,
   };
 }
@@ -493,6 +506,16 @@ async function loadLiveContext(vacancyId: string): Promise<VacancyContext> {
       budgetMax: row.vacancy.budgetMax,
       currency: row.vacancy.currency,
     }),
+    ...(() => {
+      const hints = extractVacancyAssignmentHints({
+        requirements: row.vacancy.requirements,
+        location: row.vacancy.location,
+      });
+      return {
+        assignmentLocation: hints.location,
+        assignmentDurationMonths: hints.durationMonths,
+      };
+    })(),
     dispatchBlockReason: null,
   };
 }
@@ -791,6 +814,8 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
     senderName: staff.fullName,
     senderEmail: staff.email,
     billingRate: ctx.billingRate,
+    assignmentLocation: ctx.assignmentLocation,
+    assignmentDurationMonths: ctx.assignmentDurationMonths,
     candidates: ctx.candidates,
     interestProfiles: ctx.interestProfiles,
     calculations: ctx.calculations,
