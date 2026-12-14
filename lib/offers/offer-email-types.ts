@@ -70,6 +70,7 @@ export type OfferEmailPanelView = {
   contactEmail: string;
   senderName: string;
   senderEmail: string;
+  billingRate: string | null;
   candidates: Array<{ id: string; label: string }>;
   interestProfiles: OfferInterestProfile[];
   calculations: Array<{ id: string; label: string }>;

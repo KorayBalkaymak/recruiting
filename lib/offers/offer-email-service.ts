@@ -54,6 +54,11 @@ import {
   type StoredOfferAttachment,
 } from "@/lib/offers/email-approval";
 import { candidateDispatchBlockReason } from "@/lib/candidate/recruiter-workflow";
+import {
+  defaultOfferDetailsFromRate,
+  defaultOfferEmailBodyText,
+  extractVacancyBillingRate,
+} from "@/lib/offers/billing-rate-offer";
 import { hydrateInterestProfiles, resolveInterestCandidateIds } from "@/lib/offers/interest-profiles";
 import type {
   OfferEmailDraftInput,
@@ -181,22 +186,21 @@ function defaultDraftContent(ctx: {
   vacancyTitle: string;
   contactName: string;
   contactEmail: string;
+  billingRate?: string | null;
+  senderName?: string;
   candidateLabel?: string;
 }): OfferEmailContent {
-  const candidate = ctx.candidateLabel ?? "den vorgeschlagenen Kandidaten";
   return {
     recipientEmail: ctx.contactEmail,
     recipientName: ctx.contactName,
     subject: `Angebot: ${ctx.vacancyTitle}`,
-    body: `Guten Tag ${ctx.contactName || "Damen und Herren"},
-
-vielen Dank für Ihre Anfrage „${ctx.vacancyTitle}“. Anbei erhalten Sie unser Angebot für den Einsatz von ${candidate}.
-
-Für Rückfragen stehen wir Ihnen gerne zur Verfügung.
-
-Mit freundlichen Grüßen
-CMS Talents`,
-    offerDetails: "",
+    body: defaultOfferEmailBodyText({
+      contactName: ctx.contactName,
+      vacancyTitle: ctx.vacancyTitle,
+      billingRate: ctx.billingRate ?? null,
+      senderName: ctx.senderName,
+    }),
+    offerDetails: defaultOfferDetailsFromRate(ctx.billingRate ?? null),
     attachments: [],
   };
 }
@@ -215,6 +219,7 @@ type VacancyContext = {
   candidates: Array<{ id: string; label: string }>;
   interestProfiles: OfferInterestProfile[];
   calculations: Array<{ id: string; label: string }>;
+  billingRate: string | null;
   dispatchBlockReason: string | null;
 };
 
@@ -404,6 +409,11 @@ async function loadDemoContext(vacancyId: string): Promise<VacancyContext> {
       id: String(row.id),
       label: `${row.recommended_hourly_rate ?? "–"} ${row.currency ?? "EUR"}/Std.`,
     })),
+    billingRate: extractVacancyBillingRate({
+      requirements: typeof vacancy.requirements === "string" ? vacancy.requirements : null,
+      budgetMax: (vacancy.budget_max as string | number | null) ?? null,
+      currency: typeof vacancy.currency === "string" ? vacancy.currency : "EUR",
+    }),
     dispatchBlockReason: null,
   };
 }
@@ -478,6 +488,11 @@ async function loadLiveContext(vacancyId: string): Promise<VacancyContext> {
       id: item.id,
       label: `${item.rate ?? "–"} ${item.currency}/Std.`,
     })),
+    billingRate: extractVacancyBillingRate({
+      requirements: row.vacancy.requirements,
+      budgetMax: row.vacancy.budgetMax,
+      currency: row.vacancy.currency,
+    }),
     dispatchBlockReason: null,
   };
 }
@@ -775,6 +790,7 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
     contactEmail: ctx.contactEmail,
     senderName: staff.fullName,
     senderEmail: staff.email,
+    billingRate: ctx.billingRate,
     candidates: ctx.candidates,
     interestProfiles: ctx.interestProfiles,
     calculations: ctx.calculations,
@@ -916,6 +932,9 @@ export async function saveOfferEmailDraft(input: OfferEmailDraftInput) {
   const ctx = await loadContext(input.vacancyId);
   if (!input.recipientEmail.trim() && ctx.contactEmail) {
     input = { ...input, recipientEmail: ctx.contactEmail };
+  }
+  if (!input.offerDetails.trim() && ctx.billingRate) {
+    input = { ...input, offerDetails: defaultOfferDetailsFromRate(ctx.billingRate) };
   }
   const existing = await loadOpenEmail(input.vacancyId);
   const attachments = normalizeAttachments(input.attachments, existing?.attachments ?? []);
@@ -1254,6 +1273,8 @@ export function defaultOfferEmailBody(ctx: {
   vacancyTitle: string;
   contactName: string;
   contactEmail: string;
+  billingRate?: string | null;
+  senderName?: string;
   candidateLabel?: string;
 }) {
   return defaultDraftContent(ctx);

@@ -15,6 +15,10 @@ import {
   OFFER_EMAIL_LIFECYCLE_LABELS,
   type OfferEmailLifecycle,
 } from "@/lib/offers/email-approval";
+import {
+  defaultOfferDetailsFromRate,
+  defaultOfferEmailBodyText,
+} from "@/lib/offers/billing-rate-offer";
 import type { OfferEmailPanelView } from "@/lib/offers/offer-email-types";
 
 function fileToAttachment(file: File) {
@@ -77,16 +81,16 @@ export function OfferEmailPanel({
   );
   const [body, setBody] = useState(
     email?.body ??
-      `Guten Tag ${panel.contactName || "Damen und Herren"},
-
-vielen Dank für Ihre Anfrage „${panel.vacancyTitle}“. Anbei erhalten Sie unser Angebot.
-
-Für Rückfragen stehen wir Ihnen gerne zur Verfügung.
-
-Mit freundlichen Grüßen
-${panel.senderName || "CMS Talents"}`
+      defaultOfferEmailBodyText({
+        contactName: panel.contactName,
+        vacancyTitle: panel.vacancyTitle,
+        billingRate: panel.billingRate,
+        senderName: panel.senderName,
+      })
   );
-  const [offerDetails, setOfferDetails] = useState(email?.offerDetails ?? "");
+  const [offerDetails, setOfferDetails] = useState(
+    email?.offerDetails ?? defaultOfferDetailsFromRate(panel.billingRate)
+  );
   const [files, setFiles] = useState<FileList | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -244,12 +248,17 @@ ${panel.senderName || "CMS Talents"}`
               value={body}
               onChange={(event) => setBody(event.target.value)}
             />
-            <textarea
-              className="min-h-24 w-full resize-y border border-[#E8E4DC] bg-[#F7F4EE] px-3 py-2 text-sm leading-6 text-ink outline-none"
-              value={offerDetails}
-              onChange={(event) => setOfferDetails(event.target.value)}
-              placeholder="Angebotsdetails und Konditionen (wird mitgesendet)"
-            />
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#0A111B]/45">
+                Angebot — Verrechnungssatz
+              </span>
+              <textarea
+                className="min-h-24 w-full resize-y border border-[#E8E4DC] bg-[#F7F4EE] px-3 py-2 text-sm leading-6 text-ink outline-none"
+                value={offerDetails}
+                onChange={(event) => setOfferDetails(event.target.value)}
+                placeholder="Angebot&#10;Verrechnungssatz: …"
+              />
+            </label>
             <label className="flex cursor-pointer items-center gap-2 text-sm text-[#C85A32]">
               <Paperclip className="h-4 w-4" />
               Anhang hinzufügen
@@ -374,7 +383,7 @@ ${panel.senderName || "CMS Talents"}`
               ? "Nachricht ansehen"
               : readyToSend
                 ? "Angebot per Mail senden"
-                : "E-Mail öffnen"}
+                : "E-Mail-Antwort erstellen"}
         </button>
       ) : (
         <section className="crm-panel overflow-hidden">
@@ -393,7 +402,7 @@ ${panel.senderName || "CMS Talents"}`
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={status.variant}>{status.label}</Badge>
               <Button type="button" className="min-h-11" onClick={openWindow}>
-                {sent ? "Nachricht ansehen" : "E-Mail öffnen"}
+                {sent ? "Nachricht ansehen" : "E-Mail-Antwort erstellen"}
               </Button>
             </div>
           </div>
