@@ -13,6 +13,20 @@ import {
 import { isDemoMode } from "@/lib/demo/mode";
 import { getDemoStore } from "@/lib/demo/store";
 import { getPublicMarketplaceProfile } from "@/lib/queries/public-marketplace";
+import {
+  formatProjectBriefLines,
+  parseBudgetAmount,
+  parseMarketplaceProjectBrief,
+} from "@/lib/marketplace/project-brief";
+
+type ProjectBriefInput = {
+  projectStart?: string;
+  projectDuration?: string;
+  billingRateBudget?: string;
+  location?: string;
+  remotePercent?: string;
+  onsitePercent?: string;
+};
 
 export type MarketplaceInterestInput = {
   candidateId: string;
@@ -20,9 +34,8 @@ export type MarketplaceInterestInput = {
   contactName: string;
   email: string;
   phone: string;
-  location?: string;
   message: string;
-};
+} & ProjectBriefInput;
 
 function trim(value: string | undefined, max: number) {
   return (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -41,8 +54,9 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
   const contactName = trim(raw.contactName, 80);
   const email = trim(raw.email, 180).toLowerCase();
   const phone = trim(raw.phone, 40);
-  const location = trim(raw.location, 80);
   const message = trim(raw.message, 2000);
+  const brief = parseMarketplaceProjectBrief(raw);
+  const budgetMax = parseBudgetAmount(brief.billingRateBudget);
 
   if (!candidateId) throw new Error("Ungültiges Profil.");
   if (companyName.length < 2) throw new Error("Bitte den Firmennamen angeben.");
@@ -64,7 +78,7 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
     profile.desiredRole ? `Rolle: ${profile.desiredRole}` : null,
     `Firma: ${companyName}`,
     `Kontakt: ${contactName} · ${email}${phone ? ` · ${phone}` : ""}`,
-    location ? `Einsatzort: ${location}` : null,
+    ...formatProjectBriefLines(brief),
     "",
     message,
   ]
@@ -83,7 +97,7 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
       id: companyId,
       name: companyName,
       status: "neukunde",
-      city: location || null,
+      city: brief.location || null,
       country: "Deutschland",
       notes: "Anfrage über den öffentlichen Marktplatz.",
       created_at: now.toISOString(),
@@ -110,7 +124,9 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
       employment_type: "festanstellung",
       requirements,
       currency: "EUR",
-      location: location || profile.city,
+      location: brief.location,
+      start_date: brief.projectStart,
+      budget_max: budgetMax,
       filled_candidate_id: candidateId,
       created_at: now.toISOString(),
       updated_at: now.toISOString(),
@@ -151,7 +167,7 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
     .insert(companies)
     .values({
       name: companyName,
-      city: location || profile.city,
+      city: brief.location || profile.city,
       country: "Deutschland",
       status: "neukunde",
       notes: "Anfrage über den öffentlichen Marktplatz.",
@@ -181,7 +197,9 @@ export async function submitMarketplaceInterest(raw: MarketplaceInterestInput) {
       employmentType: "festanstellung",
       requirements,
       currency: "EUR",
-      location: location || profile.city,
+      location: brief.location,
+      startDate: brief.projectStart,
+      budgetMax,
       filledCandidateId: candidateId,
     })
     .returning({ id: vacancies.id });
@@ -201,9 +219,8 @@ export type OpenMarketplaceRequestInput = {
   email: string;
   phone: string;
   role: string;
-  location: string;
   message: string;
-};
+} & ProjectBriefInput;
 
 export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestInput) {
   const companyName = trim(raw.companyName, 120);
@@ -211,8 +228,9 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
   const email = trim(raw.email, 180).toLowerCase();
   const phone = trim(raw.phone, 40);
   const role = trim(raw.role, 120);
-  const location = trim(raw.location, 80);
   const message = trim(raw.message, 2000);
+  const brief = parseMarketplaceProjectBrief(raw);
+  const budgetMax = parseBudgetAmount(brief.billingRateBudget);
 
   if (companyName.length < 2) throw new Error("Bitte den Firmennamen angeben.");
   if (contactName.length < 2) throw new Error("Bitte einen Ansprechpartner angeben.");
@@ -221,14 +239,13 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
   }
   if (phone.length < 6) throw new Error("Bitte eine Telefonnummer angeben.");
   if (role.length < 2) throw new Error("Bitte die gesuchte Rolle angeben.");
-  if (location.length < 2) throw new Error("Bitte den Einsatzort angeben.");
   if (message.length < 10) throw new Error("Bitte beschreiben, wen Sie suchen (mind. 10 Zeichen).");
 
   const title = `Offene Suche · ${role}`;
   const requirements = [
     "Marktplatz-Anfrage ohne passendes Profil.",
     `Gesuchte Rolle: ${role}`,
-    `Einsatzort: ${location}`,
+    ...formatProjectBriefLines(brief),
     `Firma: ${companyName}`,
     `Kontakt: ${contactName} · ${email} · ${phone}`,
     "",
@@ -247,7 +264,7 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
       id: companyId,
       name: companyName,
       status: "neukunde",
-      city: location,
+      city: brief.location,
       country: "Deutschland",
       notes: "Offene Suche über den öffentlichen Marktplatz.",
       created_at: now.toISOString(),
@@ -274,7 +291,9 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
       employment_type: "festanstellung",
       requirements,
       currency: "EUR",
-      location,
+      location: brief.location,
+      start_date: brief.projectStart,
+      budget_max: budgetMax,
       filled_candidate_id: null,
       created_at: now.toISOString(),
       updated_at: now.toISOString(),
@@ -287,7 +306,7 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
     .insert(companies)
     .values({
       name: companyName,
-      city: location,
+      city: brief.location,
       country: "Deutschland",
       status: "neukunde",
       notes: "Offene Suche über den öffentlichen Marktplatz.",
@@ -315,7 +334,9 @@ export async function submitOpenMarketplaceRequest(raw: OpenMarketplaceRequestIn
     employmentType: "festanstellung",
     requirements,
     currency: "EUR",
-    location,
+    location: brief.location,
+    startDate: brief.projectStart,
+    budgetMax,
   });
 
   return { ok: true as const };

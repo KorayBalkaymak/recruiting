@@ -3,6 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitCompanyInterestAction } from "@/app/marktplatz/actions";
+import {
+  MarketplaceProjectBriefFields,
+  marketplaceProjectFieldsMissing,
+} from "@/components/marketing/project-brief-fields";
 
 const fieldClass =
   "h-10 border border-white/30 bg-white px-3 text-[#0A111B] placeholder:text-[#0A111B]/45";
@@ -59,9 +63,10 @@ export function MarketplaceInterestForm({
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        const missing = ["companyName", "contactName", "email", "phone", "message"].some(
-          (name) => !String(data.get(name) ?? "").trim()
-        );
+        const missing =
+          ["companyName", "contactName", "email", "phone", "message"].some(
+            (name) => !String(data.get(name) ?? "").trim()
+          ) || marketplaceProjectFieldsMissing(data);
         if (missing) {
           setError("Bitte alle Felder ausfüllen.");
           return;
@@ -121,6 +126,7 @@ export function MarketplaceInterestForm({
           <input name="phone" type="tel" required minLength={6} aria-required="true" className={inputClass} />
         </label>
       </div>
+      <MarketplaceProjectBriefFields compact={compact} fieldClass={inputClass} />
       <label className={`flex flex-col ${compact ? "gap-0.5 text-[11px]" : "gap-1 text-sm"}`}>
         <span className="font-medium text-white">Ihre Anfrage *</span>
         <textarea

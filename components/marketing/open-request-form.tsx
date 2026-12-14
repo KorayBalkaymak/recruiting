@@ -3,6 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitOpenMarketplaceRequestAction } from "@/app/marktplatz/actions";
+import {
+  MarketplaceProjectBriefFields,
+  marketplaceProjectFieldsMissing,
+} from "@/components/marketing/project-brief-fields";
 
 const fieldClass =
   "h-10 border border-white/30 bg-white px-3 text-[#0A111B] placeholder:text-[#0A111B]/45";
@@ -37,15 +41,10 @@ export function MarketplaceOpenRequestForm() {
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
-        const missing = [
-          "companyName",
-          "contactName",
-          "email",
-          "phone",
-          "role",
-          "location",
-          "message",
-        ].some((name) => !String(data.get(name) ?? "").trim());
+        const missing =
+          ["companyName", "contactName", "email", "phone", "role", "message"].some(
+            (name) => !String(data.get(name) ?? "").trim()
+          ) || marketplaceProjectFieldsMissing(data);
         if (missing) {
           setError("Bitte alle Felder ausfüllen.");
           return;
@@ -97,10 +96,7 @@ export function MarketplaceOpenRequestForm() {
           className={fieldClass}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium text-white">Einsatzort *</span>
-        <input name="location" required minLength={2} aria-required="true" className={fieldClass} />
-      </label>
+      <MarketplaceProjectBriefFields fieldClass={fieldClass} />
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium text-white">Was suchen Sie? *</span>
         <textarea
