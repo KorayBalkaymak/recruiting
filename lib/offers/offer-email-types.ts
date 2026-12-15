@@ -83,6 +83,7 @@ export type OfferEmailPanelView = {
   canSend: boolean;
   canDecideKam: boolean;
   canDecideGl: boolean;
+  viewerRole: "recruiter" | "kam" | "geschaeftsleitung" | "admin";
   mailReady: boolean;
   candidateDispatchBlocked: boolean;
   candidateDispatchBlockReason: string | null;

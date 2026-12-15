@@ -210,10 +210,8 @@ export function emptyApprovalTrack(): ApprovalTrack {
   };
 }
 
-export function canActAsAssignedKam(actor: OfferEmailActor, assignedKamId: string | null): boolean {
-  if (actor.role !== "kam") return false;
-  if (!assignedKamId) return true;
-  return actor.id === assignedKamId;
+export function canActAsAssignedKam(actor: OfferEmailActor, _assignedKamId: string | null): boolean {
+  return actor.role === "kam";
 }
 
 export function canActAsManagement(actor: OfferEmailActor): boolean {

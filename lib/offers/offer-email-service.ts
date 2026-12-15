@@ -833,6 +833,7 @@ function panelFrom(staff: StaffUser, ctx: VacancyContext, email: OfferEmailRecor
       evaluateSendAttempt({ actor, fingerprint: seed.contentFingerprint, state: seed }).ok,
     canDecideKam: Boolean(email) && canDecideOfferEmailSeat(actor, "kam", seed),
     canDecideGl: Boolean(email) && canDecideOfferEmailSeat(actor, "geschaeftsleitung", seed),
+    viewerRole: staff.role,
     mailReady: describeMailStatus().provider === "resend",
     candidateDispatchBlocked: blocked,
     candidateDispatchBlockReason: ctx.dispatchBlockReason,

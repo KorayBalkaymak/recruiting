@@ -154,7 +154,7 @@ describe("offer email dual approval", () => {
     if (!selfKam.ok) assert.equal(selfKam.reason, "self_approval");
   });
 
-  it("only the assigned KAM may decide the KAM seat", () => {
+  it("lets any KAM decide the KAM seat", () => {
     const other = evaluateDecisionAttempt({
       actor: otherKam,
       seat: "kam",
@@ -162,8 +162,7 @@ describe("offer email dual approval", () => {
       fingerprint: state().contentFingerprint,
       state: state(),
     });
-    assert.equal(other.ok, false);
-    if (!other.ok) assert.equal(other.reason, "forbidden");
+    assert.equal(other.ok, true);
 
     const assigned = evaluateDecisionAttempt({
       actor: kam,
@@ -173,6 +172,9 @@ describe("offer email dual approval", () => {
       state: state(),
     });
     assert.equal(assigned.ok, true);
+    assert.equal(canDecideOfferEmailSeat(otherKam, "kam", state()), true);
+    assert.equal(canDecideOfferEmailSeat(gl, "kam", state()), false);
+    assert.equal(canDecideOfferEmailSeat(gl, "geschaeftsleitung", state()), true);
   });
 
   it("requires a rejection reason and prevents double decisions", () => {

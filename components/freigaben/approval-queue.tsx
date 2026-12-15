@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { decideOfferEmailAction } from "@/app/(app)/vakanzen/offer-email-actions";
 import {
   APPROVAL_TRACK_LABELS,
@@ -221,17 +222,28 @@ function InterestProfiles({ profiles }: { profiles: OfferInterestProfile[] }) {
   );
 }
 
-function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
+function DecisionActions({
+  panel,
+  variant = "onOrange",
+}: {
+  panel: OfferEmailPanelView;
+  variant?: "onOrange" | "onLight";
+}) {
+  const router = useRouter();
   const email = panel.email;
   const [rejectReason, setRejectReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   if (!email) return null;
   const fingerprint = email.contentFingerprint;
-  const status = OFFER_EMAIL_LIFECYCLE_LABELS[panel.lifecycle];
-  const canDecide =
-    (panel.canDecideKam && email.kam.status === "pending") ||
-    (panel.canDecideGl && email.gl.status === "pending");
+
+  const showKam =
+    email.kam.status === "pending" && (panel.canDecideKam || panel.viewerRole === "kam");
+  const showGl =
+    email.gl.status === "pending" &&
+    (panel.canDecideGl || panel.viewerRole === "geschaeftsleitung" || panel.viewerRole === "admin");
+  const canDecide = showKam || showGl;
+  const onLight = variant === "onLight";
 
   function decide(seat: "kam" | "geschaeftsleitung", decision: "approved" | "rejected") {
     setError(null);
@@ -243,9 +255,94 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
         reason: rejectReason,
         fingerprint,
       });
-      if ("error" in result && result.error) setError(result.error);
+      if ("error" in result && result.error) {
+        setError(result.error);
+        return;
+      }
+      router.refresh();
     });
   }
+
+  if (!canDecide) {
+    return (
+      <p className={onLight ? "text-sm text-[#0A111B]/60" : "text-sm text-white/70"}>
+        Für Ihre Rolle liegt hier gerade keine offene Entscheidung.
+      </p>
+    );
+  }
+
+  const approveClass = onLight
+    ? "inline-flex h-10 items-center justify-center bg-[#0a131c] px-4 text-[11px] font-medium uppercase tracking-[0.12em] text-white hover:bg-[#102230] disabled:opacity-50"
+    : "inline-flex h-11 items-center justify-center bg-[#0a131c] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#102230] disabled:opacity-50";
+  const rejectClass = onLight
+    ? "inline-flex h-10 items-center justify-center border border-[#0A111B]/25 px-4 text-[11px] font-medium uppercase tracking-[0.12em] text-[#0A111B] hover:bg-white disabled:opacity-50"
+    : "inline-flex h-11 items-center justify-center border border-white/35 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-white/10 disabled:opacity-50";
+
+  return (
+    <div>
+      <p
+        className={
+          onLight
+            ? "text-[10px] font-medium uppercase tracking-[0.2em] text-[#0A111B]/45"
+            : "text-[10px] font-medium uppercase tracking-[0.2em] text-white/55"
+        }
+      >
+        Entscheidung
+      </p>
+      <textarea
+        className={
+          onLight
+            ? "mt-2 min-h-[3.25rem] w-full resize-y border border-[#E8E4DC] bg-white px-3 py-2 text-sm leading-5 text-[#0A111B] outline-none placeholder:text-[#0A111B]/40"
+            : "mt-3 min-h-[4.5rem] w-full resize-y border border-white/20 bg-[#0a131c]/10 px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-white/45 focus:border-white/50"
+        }
+        placeholder="Begründung bei Ablehnung"
+        value={rejectReason}
+        onChange={(event) => setRejectReason(event.target.value)}
+        onClick={(event) => event.stopPropagation()}
+      />
+      {error ? (
+        <p className={onLight ? "mt-2 text-sm text-red-700" : "mt-2 text-sm text-white"}>{error}</p>
+      ) : null}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {showKam ? (
+          <>
+            <button type="button" disabled={isPending} onClick={() => decide("kam", "approved")} className={approveClass}>
+              Freigeben
+            </button>
+            <button type="button" disabled={isPending} onClick={() => decide("kam", "rejected")} className={rejectClass}>
+              Ablehnen
+            </button>
+          </>
+        ) : null}
+        {showGl ? (
+          <>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => decide("geschaeftsleitung", "approved")}
+              className={approveClass}
+            >
+              Freigeben
+            </button>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => decide("geschaeftsleitung", "rejected")}
+              className={rejectClass}
+            >
+              Ablehnen
+            </button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
+  const email = panel.email;
+  if (!email) return null;
+  const status = OFFER_EMAIL_LIFECYCLE_LABELS[panel.lifecycle];
 
   return (
     <article className="flex min-h-full flex-col overflow-hidden bg-white shadow-[0_18px_50px_-28px_rgba(10,19,28,0.45)]">
@@ -309,64 +406,9 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
             />
           </div>
 
-          {canDecide ? (
-            <div className="mt-6 border-t border-white/15 pt-5">
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-white/55">Entscheidung</p>
-              <textarea
-                className="mt-3 min-h-[4.5rem] w-full resize-y border border-white/20 bg-[#0a131c]/10 px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-white/45 focus:border-white/50"
-                placeholder="Begründung bei Ablehnung"
-                value={rejectReason}
-                onChange={(event) => setRejectReason(event.target.value)}
-              />
-              {error ? <p className="mt-2 text-sm text-white">{error}</p> : null}
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                {panel.canDecideKam && email.kam.status === "pending" ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => decide("kam", "approved")}
-                      className="inline-flex h-11 items-center justify-center bg-[#0a131c] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#102230] disabled:opacity-50"
-                    >
-                      Freigeben
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => decide("kam", "rejected")}
-                      className="inline-flex h-11 items-center justify-center border border-white/35 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-white/10 disabled:opacity-50"
-                    >
-                      Ablehnen
-                    </button>
-                  </>
-                ) : null}
-                {panel.canDecideGl && email.gl.status === "pending" ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => decide("geschaeftsleitung", "approved")}
-                      className="inline-flex h-11 items-center justify-center bg-[#0a131c] px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-[#102230] disabled:opacity-50"
-                    >
-                      Freigeben
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => decide("geschaeftsleitung", "rejected")}
-                      className="inline-flex h-11 items-center justify-center border border-white/35 px-5 text-[12px] font-medium uppercase tracking-[0.14em] text-white hover:bg-white/10 disabled:opacity-50"
-                    >
-                      Ablehnen
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <p className="mt-6 border-t border-white/15 pt-5 text-sm text-white/70">
-              Ihre Entscheidung zu dieser Version liegt vor.
-            </p>
-          )}
+          <div className="mt-6 border-t border-white/15 pt-5">
+            <DecisionActions panel={panel} />
+          </div>
 
           {panel.companyId ? (
             <Link
@@ -383,7 +425,9 @@ function ApprovalCard({ panel }: { panel: OfferEmailPanelView }) {
 }
 
 export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
-  const [openItem, setOpenItem] = useState<string | null>(null);
+  const [openItem, setOpenItem] = useState<string | null>(
+    () => panels[0]?.email?.id ?? panels[0]?.vacancyId ?? null
+  );
 
   if (panels.length === 0) {
     return (
@@ -408,23 +452,23 @@ export function ApprovalQueue({ panels }: { panels: OfferEmailPanelView[] }) {
           const expanded = openItem === key;
           return (
             <div key={key} className="bg-white">
-              <button
-                type="button"
-                aria-expanded={expanded}
-                onClick={() => setOpenItem(expanded ? null : key)}
-                className="flex w-full items-start justify-between gap-4 px-5 py-3 text-left hover:bg-[#F7F4EE]"
-              >
-                <span className="min-w-0">
+              <div className="flex flex-col gap-3 px-5 py-3 sm:flex-row sm:items-start sm:justify-between">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setOpenItem(expanded ? null : key)}
+                  className="min-w-0 flex-1 text-left hover:opacity-80"
+                >
                   <span className="block font-medium text-[#0A111B]">{panel.companyName || "Unternehmen"}</span>
                   <span className="mt-0.5 block truncate text-sm text-[#0A111B]/70">
                     {panel.email?.subject || panel.vacancyTitle}
                   </span>
                   <span className="mt-0.5 block text-xs text-[#0A111B]/50">{panel.vacancyTitle}</span>
-                </span>
-                <span className="shrink-0 pt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-[#C85A32]">
-                  Offen
-                </span>
-              </button>
+                </button>
+                <div className="w-full shrink-0 sm:max-w-sm">
+                  <DecisionActions panel={panel} variant="onLight" />
+                </div>
+              </div>
               {expanded ? (
                 <div className="border-t border-[#E8E4DC] bg-[#F7F4EE] p-4 sm:p-5">
                   <ApprovalCard panel={panel} />
